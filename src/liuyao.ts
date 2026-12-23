@@ -20,6 +20,7 @@ export interface NaJiaLine {
   changedElement?: FiveElement;
   changedKin?: SixKin;
 }
+export interface FuShenLine { position: number; kin: SixKin; stem: string; branch: string; element: FiveElement; }
 export interface LiuYaoChart {
   hexagram: HexagramInfo;
   palace: TrigramName;
@@ -28,6 +29,7 @@ export interface LiuYaoChart {
   shiPosition: number;
   yingPosition: number;
   voidBranches: [string, string];
+  hiddenLines: FuShenLine[];
   lines: NaJiaLine[];
 }
 
@@ -42,6 +44,7 @@ const NAJIA: Record<TrigramName, { inner: NajiaPair; outer: NajiaPair }> = {
   "艮": { inner: { stem: "丙", branches: ["辰","午","申"] }, outer: { stem: "丙", branches: ["戌","子","寅"] } },
   "兑": { inner: { stem: "丁", branches: ["巳","卯","丑"] }, outer: { stem: "丁", branches: ["亥","酉","未"] } }
 };
+const TRIGRAM_BITS: Record<TrigramName, string> = { "乾":"111", "兑":"110", "离":"101", "震":"100", "巽":"011", "坎":"010", "艮":"001", "坤":"000" };
 const TRIGRAM_ELEMENT: Record<TrigramName, FiveElement> = {
   "乾":"金", "兑":"金", "离":"火", "震":"木", "巽":"木", "坎":"水", "艮":"土", "坤":"土"
 };
@@ -109,5 +112,22 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
       ...(changing ? { changedStem: changedPair.stem, changedBranch, changedElement, changedKin: sixKin(palaceElement, changedElement) } : {})
     };
   });
-  return { hexagram, palace: palaceInfo.trigram, palaceElement, palaceSequence: palaceInfo.sequence, shiPosition, yingPosition, voidBranches, lines };
+  const palacePureBits = TRIGRAM_BITS[palaceInfo.trigram].repeat(2);
+  const palacePureHexagram = hexagramFromBits(palacePureBits);
+  const palaceLower = NAJIA[palacePureHexagram.lower].inner;
+  const palaceUpper = NAJIA[palacePureHexagram.upper].outer;
+  const palaceLines = Array.from({length:6},(_,index)=>{
+    const pair=index<3?palaceLower:palaceUpper;
+    const branch=pair.branches[index%3];
+    const element=BRANCH_ELEMENT[branch];
+    return {position:index+1,kin:sixKin(palaceElement,element),stem:pair.stem,branch,element};
+  });
+  const presentKin = new Set(lines.map(line=>line.kin));
+  const hiddenLines: FuShenLine[] = [];
+  for (const kin of ["父母","兄弟","子孙","妻财","官鬼"] as SixKin[]) {
+    if (presentKin.has(kin)) continue;
+    const hidden = palaceLines.find(line=>line.kin===kin);
+    if (hidden) hiddenLines.push(hidden);
+  }
+  return { hexagram, palace: palaceInfo.trigram, palaceElement, palaceSequence: palaceInfo.sequence, shiPosition, yingPosition, voidBranches, hiddenLines, lines };
 }
