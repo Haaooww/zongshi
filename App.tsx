@@ -12,7 +12,8 @@ const tabs=["首页","命理推演","易经起卦","小六壬","大六壬","实�
 const lineLabel=(v:number)=>v===6?"老阴（动）":v===7?"少阳":v===8?"少阴":"老阳（动）";
 export default function App(){
  const [tab,setTab]=useState("首页"),[name,setName]=useState(""),[birth,setBirth]=useState("1990-01-01"),[time,setTime]=useState("12:00"),[place,setPlace]=useState("Kuala Lumpur");
- const [question,setQuestion]=useState(""),[cast,setCast]=useState<HexagramCast|null>(null),[cases,setCases]=useState<CaseItem[]>([]);\n const [xlMonth,setXlMonth]=useState("1"),[xlDay,setXlDay]=useState("1"),[xlHour,setXlHour]=useState("子"),[xlResult,setXlResult]=useState<XiaoLiuRenResult|null>(null);
+ const [question,setQuestion]=useState(""),[cast,setCast]=useState<HexagramCast|null>(null),[cases,setCases]=useState<CaseItem[]>([]);
+ const [xlMonth,setXlMonth]=useState("1"),[xlDay,setXlDay]=useState("1"),[xlHour,setXlHour]=useState("子"),[xlResult,setXlResult]=useState<XiaoLiuRenResult|null>(null);
  const liuyao=cast?buildLiuYaoChart(cast.originalBits,cast.changedBits):null;
  useEffect(()=>{AsyncStorage.getItem(STORE).then(v=>{if(v)setCases(JSON.parse(v));}).catch(()=>{});},[]);
  const save=async(items:CaseItem[])=>{setCases(items);await AsyncStorage.setItem(STORE,JSON.stringify(items));};
