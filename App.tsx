@@ -11,7 +11,8 @@ const tabs=["首页","命理推演","易经起卦","实战案例","进化中心"
 const lineLabel=(v:number)=>v===6?"老阴（动）":v===7?"少阳":v===8?"少阴":"老阳（动）";
 export default function App(){
  const [tab,setTab]=useState("首页"),[name,setName]=useState(""),[birth,setBirth]=useState("1990-01-01"),[time,setTime]=useState("12:00"),[place,setPlace]=useState("Kuala Lumpur");
- const [question,setQuestion]=useState(""),[cast,setCast]=useState<HexagramCast|null>(null),[cases,setCases]=useState<CaseItem[]>([]);\n const liuyao=cast?buildLiuYaoChart(cast.originalBits,cast.changedBits):null;
+ const [question,setQuestion]=useState(""),[cast,setCast]=useState<HexagramCast|null>(null),[cases,setCases]=useState<CaseItem[]>([]);
+ const liuyao=cast?buildLiuYaoChart(cast.originalBits,cast.changedBits):null;
  useEffect(()=>{AsyncStorage.getItem(STORE).then(v=>{if(v)setCases(JSON.parse(v));}).catch(()=>{});},[]);
  const save=async(items:CaseItem[])=>{setCases(items);await AsyncStorage.setItem(STORE,JSON.stringify(items));};
  const makeCast=()=>{const throws=Array.from({length:6},()=>tossThreeCoins());setCast(castFromCoins(throws));};
