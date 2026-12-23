@@ -25,7 +25,7 @@ test("three harmonies, seasonal meetings, and punishment require complete groups
  assert.deepEqual(branchGroupRelations(["申","子","辰"]),[{relation:"三合",group:["申","子","辰"]}]);
  assert.deepEqual(branchGroupRelations(["寅","卯","辰"]),[{relation:"三会",group:["寅","卯","辰"]}]);
  assert.deepEqual(branchGroupRelations(["寅","巳","申"]),[{relation:"三刑",group:["寅","巳","申"]}]);
- assert.deepEqual(branchPairRelations("寅","巳"),[]);
+ assert.deepEqual(branchPairRelations("寅","巳"),["六害"]);
 });
 test("self-punishment branches are identified",()=>{
  assert.deepEqual(branchPairRelations("辰","辰"),["自刑"]); assert.deepEqual(branchPairRelations("子","子"),[]);
