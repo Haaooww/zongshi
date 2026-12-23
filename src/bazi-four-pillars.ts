@@ -60,8 +60,11 @@ function pillar(stemIndex:number,branchIndex:number):BaziPillar {
 }
 function addCivilDay(date:string):string {
   const {year,month,day}=parseDate(date);
-  const d=new Date(Date.UTC(year,month-1,day+1));
-  return d.toISOString().slice(0,10);
+  const leap=year%4===0&&(year%100!==0||year%400===0);
+  const days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  if(day<days[month-1]) return date.slice(0,8)+String(day+1).padStart(2,"0");
+  if(month<12) return String(year).padStart(4,"0")+"-"+String(month+1).padStart(2,"0")+"-01";
+  return String(year+1).padStart(4,"0")+"-01-01";
 }
 
 /**

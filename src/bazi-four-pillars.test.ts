@@ -13,7 +13,7 @@ test("calculates year, Jie-month, day and hour pillars from explicit local input
  const c=calculateBaziFourPillars({date:"2024-04-10",time:"13:00",lichunAt:"2024-02-04T16:27",jieBoundaries:terms});
  assert.equal(c.year.ganzhi,"甲辰");
  assert.equal(c.month.ganzhi,"戊辰");
- assert.equal(c.day.ganzhi,"甲子"); // anchored civil-date test fixture below uses an injected known date separately
+ assert.equal(c.day.ganzhi,"甲辰");
  assert.equal(c.hour.branch,"未");
  assert.equal(c.hour.ganzhi,"辛未");
 });
