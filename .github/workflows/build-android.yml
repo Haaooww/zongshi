@@ -5,9 +5,13 @@ on:
     branches: [ main ]
 permissions:
   contents: read
+concurrency:
+  group: zongshi-android-build
+  cancel-in-progress: true
 jobs:
   build-apk:
-    runs-on: ubuntu-latest\n    timeout-minutes: 45
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       CI: "1"
     steps:
