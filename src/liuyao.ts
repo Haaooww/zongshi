@@ -76,16 +76,23 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
   const yingPosition = ((shiPosition - 1 + 3) % 6) + 1;
   const lower = NAJIA[hexagram.lower].inner;
   const upper = NAJIA[hexagram.upper].outer;
-  const changedHexagram = hexagramFromBits(changedBitsBottomToTop);\n  const changedLower = NAJIA[changedHexagram.lower].inner;\n  const changedUpper = NAJIA[changedHexagram.upper].outer;
+  const changedHexagram = hexagramFromBits(changedBitsBottomToTop);
+  const changedLower = NAJIA[changedHexagram.lower].inner;
+  const changedUpper = NAJIA[changedHexagram.upper].outer;
   const lines = Array.from({ length: 6 }, (_, index) => {
     const pair = index < 3 ? lower : upper;
     const branch = pair.branches[index % 3];
     const element = BRANCH_ELEMENT[branch];
+    const changedPair = index < 3 ? changedLower : changedUpper;
+    const changedBranch = changedPair.branches[index % 3];
+    const changedElement = BRANCH_ELEMENT[changedBranch];
+    const changing = bitsBottomToTop[index] !== changedBitsBottomToTop[index];
     return {
       position: index + 1, stem: pair.stem, branch, element,
       kin: sixKin(palaceElement, element),
       shi: index + 1 === shiPosition, ying: index + 1 === yingPosition,
-      changing: false
+      changing,
+      ...(changing ? { changedBranch, changedElement, changedKin: sixKin(palaceElement, changedElement) } : {})
     };
   });
   return { hexagram, palace: palaceInfo.trigram, palaceElement, palaceSequence: palaceInfo.sequence, shiPosition, yingPosition, lines };
