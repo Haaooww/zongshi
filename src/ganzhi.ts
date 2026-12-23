@@ -8,6 +8,9 @@ export interface DayGanzhi {
   stem: typeof HEAVENLY_STEMS[number];
   branch: typeof EARTHLY_BRANCHES[number];
   ganzhi: string;
+  xunIndex: number;
+  xunHead: string;
+  voidBranches: [string, string];
   ruleVersion: "gregorian-day-ganzhi-jdn-v1";
 }
 
@@ -38,5 +41,9 @@ export function calculateDayGanzhi(isoDate: string): DayGanzhi {
   const cycleIndex = ((julianDayNumber + 49) % 60 + 60) % 60;
   const stem = HEAVENLY_STEMS[cycleIndex % 10];
   const branch = EARTHLY_BRANCHES[cycleIndex % 12];
-  return { date: isoDate, julianDayNumber, cycleIndex, stem, branch, ganzhi: stem + branch, ruleVersion: "gregorian-day-ganzhi-jdn-v1" };
+  const xunIndex = Math.floor(cycleIndex / 10);
+  const xunHead = HEAVENLY_STEMS[0] + EARTHLY_BRANCHES[(cycleIndex - (cycleIndex % 10) + 12) % 12];
+  const voidStart = (10 - xunIndex * 2 + 12) % 12;
+  const voidBranches: [string, string] = [EARTHLY_BRANCHES[voidStart], EARTHLY_BRANCHES[(voidStart + 1) % 12]];
+  return { date: isoDate, julianDayNumber, cycleIndex, stem, branch, ganzhi: stem + branch, xunIndex, xunHead, voidBranches, ruleVersion: "gregorian-day-ganzhi-jdn-v1" };
 }

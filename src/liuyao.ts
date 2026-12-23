@@ -14,6 +14,7 @@ export interface NaJiaLine {
   ying: boolean;
   changing: boolean;
   sixGod?: SixGod;
+  void?: boolean;
   changedStem?: string;
   changedBranch?: string;
   changedElement?: FiveElement;
@@ -26,6 +27,7 @@ export interface LiuYaoChart {
   palaceSequence: number;
   shiPosition: number;
   yingPosition: number;
+  voidBranches: [string, string];
   lines: NaJiaLine[];
 }
 
@@ -43,6 +45,7 @@ const NAJIA: Record<TrigramName, { inner: NajiaPair; outer: NajiaPair }> = {
 const TRIGRAM_ELEMENT: Record<TrigramName, FiveElement> = {
   "乾":"金", "兑":"金", "离":"火", "震":"木", "巽":"木", "坎":"水", "艮":"土", "坤":"土"
 };
+const EARTHLY_BRANCHES_FOR_LIUYAO = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"] as const;
 const BRANCH_ELEMENT: Record<string, FiveElement> = {
   "子":"水","丑":"土","寅":"木","卯":"木","辰":"土","巳":"火",
   "午":"火","未":"土","申":"金","酉":"金","戌":"土","亥":"水"
@@ -70,7 +73,7 @@ export function sixKin(palace: FiveElement, branchElement: FiveElement): SixKin 
 }
 
 /** Jing-Fang palace, Na Jia, six kin and Shi/Ying. Positions are counted from the bottom (1..6). */
-export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop: string = bitsBottomToTop, dayStem?: string): LiuYaoChart {
+export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop: string = bitsBottomToTop, dayStem?: string, dayCycleIndex?: number): LiuYaoChart {
   const hexagram = hexagramFromBits(bitsBottomToTop);
   const palaceInfo = PALACE_BY_NAME.get(hexagram.name);
   if (!palaceInfo) throw new Error("六十四卦宫位资料缺失：" + hexagram.name);
@@ -85,6 +88,9 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
   const sixGods: SixGod[] = ["青龙","朱雀","勾陈","螣蛇","白虎","玄武"];
   const godStart: Record<string, number> = { "甲":0,"乙":0,"丙":1,"丁":1,"戊":2,"己":3,"庚":4,"辛":4,"壬":5,"癸":5 };
   if (dayStem !== undefined && godStart[dayStem] === undefined) throw new Error("日干必须是甲乙丙丁戊己庚辛壬癸之一");
+  if (dayCycleIndex !== undefined && (!Number.isInteger(dayCycleIndex) || dayCycleIndex < 0 || dayCycleIndex > 59)) throw new Error("日干支循环序号必须是 0 至 59");
+  const voidStart = dayCycleIndex === undefined ? -1 : (10 - Math.floor(dayCycleIndex / 10) * 2 + 12) % 12;
+  const voidBranches: [string, string] = dayCycleIndex === undefined ? ["",""] : [EARTHLY_BRANCHES_FOR_LIUYAO[voidStart], EARTHLY_BRANCHES_FOR_LIUYAO[(voidStart + 1) % 12]];
   const lines = Array.from({ length: 6 }, (_, index) => {
     const pair = index < 3 ? lower : upper;
     const branch = pair.branches[index % 3];
@@ -97,10 +103,11 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
       position: index + 1, stem: pair.stem, branch, element,
       kin: sixKin(palaceElement, element),
       ...(dayStem ? { sixGod: sixGods[(godStart[dayStem] + index) % 6] } : {}),
+      ...(dayCycleIndex !== undefined ? { void: voidBranches.includes(branch) } : {}),
       shi: index + 1 === shiPosition, ying: index + 1 === yingPosition,
       changing,
       ...(changing ? { changedStem: changedPair.stem, changedBranch, changedElement, changedKin: sixKin(palaceElement, changedElement) } : {})
     };
   });
-  return { hexagram, palace: palaceInfo.trigram, palaceElement, palaceSequence: palaceInfo.sequence, shiPosition, yingPosition, lines };
+  return { hexagram, palace: palaceInfo.trigram, palaceElement, palaceSequence: palaceInfo.sequence, shiPosition, yingPosition, voidBranches, lines };
 }
