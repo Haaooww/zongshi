@@ -12,6 +12,7 @@ export interface NaJiaLine {
   shi: boolean;
   ying: boolean;
   changing: boolean;
+  changedStem?: string;
   changedBranch?: string;
   changedElement?: FiveElement;
   changedKin?: SixKin;
@@ -92,7 +93,7 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
       kin: sixKin(palaceElement, element),
       shi: index + 1 === shiPosition, ying: index + 1 === yingPosition,
       changing,
-      ...(changing ? { changedBranch, changedElement, changedKin: sixKin(palaceElement, changedElement) } : {})
+      ...(changing ? { changedStem: changedPair.stem, changedBranch, changedElement, changedKin: sixKin(palaceElement, changedElement) } : {})
     };
   });
   return { hexagram, palace: palaceInfo.trigram, palaceElement, palaceSequence: palaceInfo.sequence, shiPosition, yingPosition, lines };
