@@ -31,7 +31,7 @@ export function gregorianJulianDayNumber(year: number, month: number, day: numbe
  * This is a civil-date helper only: it does not apply local Zi-hour rollover or true-solar-time rules.
  */
 export function calculateDayGanzhi(isoDate: string): DayGanzhi {
-  const match = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(isoDate);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
   if (!match) throw new Error("日期格式必须为 YYYY-MM-DD");
   const year = Number(match[1]), month = Number(match[2]), day = Number(match[3]);
   const julianDayNumber = gregorianJulianDayNumber(year, month, day);
