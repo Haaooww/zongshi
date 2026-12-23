@@ -19,7 +19,7 @@ test("calculates year, Jie-month, day and hour pillars from explicit local input
 });
 
 test("Lichun is the year-pillar boundary, not Gregorian New Year",()=>{
- const before=calculateBaziFourPillars({date:"2024-02-04",time:"16:26",lichunAt:"2024-02-04T16:27",jieBoundaries:terms});
+ const before=calculateBaziFourPillars({date:"2024-02-04",time:"16:26",lichunAt:"2024-02-04T16:27",jieBoundaries:[{at:"2024-01-06T04:00",monthBranch:"丑"},...terms]});
  const after=calculateBaziFourPillars({date:"2024-02-04",time:"16:27",lichunAt:"2024-02-04T16:27",jieBoundaries:[{at:"2024-02-04T16:27",monthBranch:"寅"}]});
  assert.equal(before.year.ganzhi,"癸卯");
  assert.equal(after.year.ganzhi,"甲辰");
