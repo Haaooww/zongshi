@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildLiuYaoChart, sixKin } from "./liuyao";\nimport { allHexagrams } from "./hexagrams";
+import { buildLiuYaoChart, sixKin } from "./liuyao";
+import { allHexagrams } from "./hexagrams";
 
 test("Qian palace pure hexagram receives standard Na Jia, six kin and Shi/Ying", () => {
   const chart = buildLiuYaoChart("111111");
