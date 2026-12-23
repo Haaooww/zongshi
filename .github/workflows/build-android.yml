@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   build-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-latest\n    timeout-minutes: 45
     env:
       CI: "1"
     steps:
@@ -27,7 +27,7 @@ jobs:
           node --version
           java -version
       - name: Install dependencies
-        run: npm install
+        run: npm install --no-audit --no-fund
       - name: Run I Ching unit tests
         run: npm test
       - name: TypeScript typecheck
