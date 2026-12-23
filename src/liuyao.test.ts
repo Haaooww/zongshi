@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildLiuYaoChart, sixKin } from "./liuyao";
+import { buildLiuYaoChart, sixKin } from "./liuyao";\nimport { allHexagrams } from "./hexagrams";
 
 test("Qian palace pure hexagram receives standard Na Jia, six kin and Shi/Ying", () => {
   const chart = buildLiuYaoChart("111111");
@@ -34,7 +34,20 @@ test("six kin follows palace-element generation and control", () => {
 });
 
 test("all 64 King Wen hexagrams can be assigned to exactly one palace", () => {
-  const all = ["111111","000000","100010","010001","010111","111010","000010","010000","011111","111110","000111","111000","101111","111101","000001","100000","110100","001011","000110","011000","101100","001101","001000","000100","111100","001111","001100","110011","010010","101101","110001","100011","111001","100111","101000","000101","011101","101110","010001","100010","001110","011100","110111","111011","110000","000011","110010","010011","110101","101011","100100","001001","011001","100110","100101","101001","011011","110110","011010","010110","011110","100001","010101","101010"];
+  const bitsByTrigram: Record<string,string> = { "乾":"111", "兑":"110", "离":"101", "震":"100", "巽":"011", "坎":"010", "艮":"001", "坤":"000" };
+  const all = allHexagrams();
   assert.equal(all.length, 64);
-  for (const bits of all) assert.ok(buildLiuYaoChart(bits).palace);
+  for (const item of all) {
+    const bits = bitsByTrigram[item.lower] + bitsByTrigram[item.upper];
+    assert.ok(buildLiuYaoChart(bits).palace);
+  }
+});
+
+test("moving lines include transformed Na Jia and keep original palace for six kin", () => {
+  const chart = buildLiuYaoChart("111111", "011111");
+  assert.equal(chart.lines[0].changing, true);
+  assert.equal(chart.lines[0].branch, "子");
+  assert.equal(chart.lines[0].changedBranch, "丑");
+  assert.equal(chart.lines[0].changedKin, "父母");
+  assert.equal(chart.lines[1].changing, false);
 });
