@@ -48,6 +48,7 @@ test("moving lines include transformed Na Jia and keep original palace for six k
   const chart = buildLiuYaoChart("111111", "011111");
   assert.equal(chart.lines[0].changing, true);
   assert.equal(chart.lines[0].branch, "子");
+  assert.equal(chart.lines[0].changedStem, "辛");
   assert.equal(chart.lines[0].changedBranch, "丑");
   assert.equal(chart.lines[0].changedKin, "父母");
   assert.equal(chart.lines[1].changing, false);
