@@ -2,12 +2,12 @@
   "expo": {
     "name": "宗师 AI",
     "slug": "zongshi-ai",
-    "version": "0.1.0",
+    "version": "0.8.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
     "android": {
       "package": "com.zongshi.ai",
-      "versionCode": 1
+      "versionCode": 2
     },
     "splash": {
       "backgroundColor": "#10100F"
