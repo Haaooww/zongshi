@@ -14,7 +14,8 @@ test("canonical hexagrams resolve correctly", () => {
   assert.equal(hexagramFromBits("000000").number, 2);
   assert.equal(hexagramFromBits("100010").name, "水雷屯");
   assert.equal(hexagramFromBits("010001").name, "山水蒙");
-  assert.equal(hexagramFromBits("101010").name, "火水未济");
+  assert.equal(hexagramFromBits("101010").name, "水火既济");
+  assert.equal(hexagramFromBits("010101").name, "火水未济");
 });
 test("invalid bit strings are rejected", () => {
   assert.throws(() => hexagramFromBits("123456"));
