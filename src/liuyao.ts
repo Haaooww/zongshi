@@ -3,6 +3,7 @@ import type { TrigramName } from "./iching";
 
 export type FiveElement = "木" | "火" | "土" | "金" | "水";
 export type SixKin = "父母" | "兄弟" | "子孙" | "妻财" | "官鬼";
+export type SixGod = "青龙" | "朱雀" | "勾陈" | "螣蛇" | "白虎" | "玄武";
 export interface NaJiaLine {
   position: number;
   stem: string;
@@ -12,6 +13,7 @@ export interface NaJiaLine {
   shi: boolean;
   ying: boolean;
   changing: boolean;
+  sixGod?: SixGod;
   changedStem?: string;
   changedBranch?: string;
   changedElement?: FiveElement;
@@ -68,7 +70,7 @@ export function sixKin(palace: FiveElement, branchElement: FiveElement): SixKin 
 }
 
 /** Jing-Fang palace, Na Jia, six kin and Shi/Ying. Positions are counted from the bottom (1..6). */
-export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop: string = bitsBottomToTop): LiuYaoChart {
+export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop: string = bitsBottomToTop, dayStem?: string): LiuYaoChart {
   const hexagram = hexagramFromBits(bitsBottomToTop);
   const palaceInfo = PALACE_BY_NAME.get(hexagram.name);
   if (!palaceInfo) throw new Error("六十四卦宫位资料缺失：" + hexagram.name);
@@ -80,6 +82,9 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
   const changedHexagram = hexagramFromBits(changedBitsBottomToTop);
   const changedLower = NAJIA[changedHexagram.lower].inner;
   const changedUpper = NAJIA[changedHexagram.upper].outer;
+  const sixGods: SixGod[] = ["青龙","朱雀","勾陈","螣蛇","白虎","玄武"];
+  const godStart: Record<string, number> = { "甲":0,"乙":0,"丙":1,"丁":1,"戊":2,"己":3,"庚":4,"辛":4,"壬":5,"癸":5 };
+  if (dayStem !== undefined && godStart[dayStem] === undefined) throw new Error("日干必须是甲乙丙丁戊己庚辛壬癸之一");
   const lines = Array.from({ length: 6 }, (_, index) => {
     const pair = index < 3 ? lower : upper;
     const branch = pair.branches[index % 3];
@@ -91,6 +96,7 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
     return {
       position: index + 1, stem: pair.stem, branch, element,
       kin: sixKin(palaceElement, element),
+      ...(dayStem ? { sixGod: sixGods[(godStart[dayStem] + index) % 6] } : {}),
       shi: index + 1 === shiPosition, ying: index + 1 === yingPosition,
       changing,
       ...(changing ? { changedStem: changedPair.stem, changedBranch, changedElement, changedKin: sixKin(palaceElement, changedElement) } : {})
