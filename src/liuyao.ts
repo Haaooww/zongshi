@@ -67,7 +67,7 @@ export function sixKin(palace: FiveElement, branchElement: FiveElement): SixKin 
 }
 
 /** Jing-Fang palace, Na Jia, six kin and Shi/Ying. Positions are counted from the bottom (1..6). */
-export function buildLiuYaoChart(bitsBottomToTop: string): LiuYaoChart {
+export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop: string = bitsBottomToTop): LiuYaoChart {
   const hexagram = hexagramFromBits(bitsBottomToTop);
   const palaceInfo = PALACE_BY_NAME.get(hexagram.name);
   if (!palaceInfo) throw new Error("六十四卦宫位资料缺失：" + hexagram.name);
@@ -76,7 +76,7 @@ export function buildLiuYaoChart(bitsBottomToTop: string): LiuYaoChart {
   const yingPosition = ((shiPosition - 1 + 3) % 6) + 1;
   const lower = NAJIA[hexagram.lower].inner;
   const upper = NAJIA[hexagram.upper].outer;
-  const changedHexagram = hexagramFromBits(bitsBottomToTop);
+  const changedHexagram = hexagramFromBits(changedBitsBottomToTop);\n  const changedLower = NAJIA[changedHexagram.lower].inner;\n  const changedUpper = NAJIA[changedHexagram.upper].outer;
   const lines = Array.from({ length: 6 }, (_, index) => {
     const pair = index < 3 ? lower : upper;
     const branch = pair.branches[index % 3];
