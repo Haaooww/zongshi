@@ -45,13 +45,14 @@ const SELF_PUNISH: readonly Branch[] = ["辰","午","酉","亥"];
 function samePair(a: Branch,b: Branch,pair: Pair): boolean {
   return (pair[0]===a && pair[1]===b) || (pair[0]===b && pair[1]===a);
 }
-/** Pair-only relations. Three-branch punishment is deliberately excluded here. */
+/** Pair-only relations; 子卯相刑 is a two-branch punishment and is included. */
 export function branchPairRelations(a: Branch,b: Branch): BranchRelation[] {
   const result: BranchRelation[] = [];
   for (const relation of ["六合","六冲","六害","六破"] as const) {
     if (PAIRS[relation].some(pair=>samePair(a,b,pair))) result.push(relation);
   }
   if (a===b && SELF_PUNISH.includes(a)) result.push("自刑");
+  if (samePair(a,b,["子","卯"])) result.push("三刑");
   return result;
 }
 /** Group relations require all members to be present; order and duplicates do not matter. */
