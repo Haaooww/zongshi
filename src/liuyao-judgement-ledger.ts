@@ -111,7 +111,8 @@ export function buildLiuYaoJudgementLedger(input: {
     if (s?.dayElementRelation === "克我") conditionalSignals.push("爻五行克日辰：此为爻对日辰的作用，须按流派与旺衰综合解释");
     if (monthRelations.length) conditionalSignals.push("月建地支关系：" + monthRelations.join("、"));
     if (dayRelations.length) conditionalSignals.push("日辰地支关系：" + dayRelations.join("、"));
-    if (t?.void) conditionalSignals.push(t.voidKind + "：旬空条件待辨");
+    if (t?.voidKind === "未知") conditionalSignals.push("旬空资料缺失：当前不能确认空亡状态");
+    else if (t?.void) conditionalSignals.push(t.voidKind + "：旬空条件待辨");
     if (t?.monthBreak) conditionalSignals.push("月破候选：须结合旺衰与动静");
     if (t?.dayClash) conditionalSignals.push("日冲候选：须辨暗动、日破或冲开");
     if (t?.tombedByMonth || t?.tombedByDay) conditionalSignals.push("月日临墓库支候选：入墓/冲墓待裁定");
@@ -122,6 +123,7 @@ export function buildLiuYaoJudgementLedger(input: {
     if (!s) unresolved.push("缺少旺衰资料");
     if (!e) unresolved.push("缺少月日环境资料");
     if (!t) unresolved.push("缺少旬空/月破/日冲/墓库资料");
+    else if (t.voidKind === "未知") unresolved.push("未提供有效日柱旬空资料");
     if (line.changing && !m) unresolved.push("动爻变支资料不足");
     if (!r) unresolved.push("未建立或未选定六亲角色");
     return {
