@@ -1,4 +1,4 @@
-import { branchPairRelations, elementRelation, generates, controls, type Branch, type BranchRelation, type Element } from "./five-elements";
+import { BRANCHES, BRANCH_ELEMENT, branchPairRelations, generates, controls, type Branch, type BranchRelation, type Element } from "./five-elements";
 import type { LiuYaoChart } from "./liuyao";
 
 export type MovingLineEffect = "回头生" | "回头克" | "化泄" | "化制" | "无直接五行生克";
@@ -24,6 +24,23 @@ export interface LiuYaoDynamicsReport {
  * This is a transparent relation layer, not a complete traditional judgement.
  */
 export function analyzeLiuYaoDynamics(chart: Pick<LiuYaoChart, "lines">): LiuYaoDynamicsReport {
+  const positions = new Set<number>();
+  for (const line of chart.lines) {
+    if (!Number.isInteger(line.position) || line.position < 1 || line.position > 6) {
+      throw new Error("爻位必须是 1 至 6");
+    }
+    if (positions.has(line.position)) throw new Error("爻位不可重复：" + line.position);
+    positions.add(line.position);
+    if (!(BRANCHES as readonly string[]).includes(line.branch)) throw new Error("原爻地支无效");
+    if (line.element !== BRANCH_ELEMENT[line.branch as Branch]) throw new Error("原爻地支与五行不一致");
+    if (line.changing) {
+      if (!line.changedBranch || !line.changedElement) {
+        throw new Error("动爻缺少变出纳甲资料，不能分析回头生克");
+      }
+      if (!(BRANCHES as readonly string[]).includes(line.changedBranch)) throw new Error("变爻地支无效");
+      if (line.changedElement !== BRANCH_ELEMENT[line.changedBranch as Branch]) throw new Error("变爻地支与五行不一致");
+    }
+  }
   const lines = chart.lines.filter(line => line.changing).map(line => {
     if (!line.changedBranch || !line.changedElement) {
       throw new Error("动爻缺少变出纳甲资料，不能分析回头生克");
