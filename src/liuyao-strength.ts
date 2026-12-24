@@ -9,7 +9,7 @@ export interface LiuYaoLineStrength {
 }
 export interface LiuYaoStrengthReport {
   monthBranch:Branch; dayBranch:Branch; seasonElement:Element; monthElement:Element; dayElement:Element;
-  ruleVersion:"liuyao-month-day-strength-v2"; lines:LiuYaoLineStrength[];
+  ruleVersion:"liuyao-month-day-strength-v3"; lines:LiuYaoLineStrength[];
 }
 // Explicit convention: 寅卯木、巳午火、申酉金、亥子水; 辰戌丑未土.
 // Seasonal transition-day details vary by school and are not inferred here.
@@ -46,11 +46,11 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
       if(monthBranchRelations.includes("六合")) notes.push("月建合爻");
       if(dayBranchRelations.includes("六冲")) notes.push("日辰冲爻");
       if(dayBranchRelations.includes("六合")) notes.push("日辰合爻");
-      if(monthRelation==="生我") notes.push("月令五行生爻"); else if(monthRelation==="克我") notes.push("月令五行克爻");
-      if(dayRelation==="生我") notes.push("日辰五行生爻"); else if(dayRelation==="克我") notes.push("日辰五行克爻");
+      if(monthRelation==="我生") notes.push("月令五行生爻"); else if(monthRelation==="我克") notes.push("月令五行克爻");
+      if(dayRelation==="我生") notes.push("日辰五行生爻"); else if(dayRelation==="我克") notes.push("日辰五行克爻");
       return {position:line.position,branch:line.branch,element:line.element,seasonalStrength:seasonalStrength(line.element,seasonElement),
         monthElementRelation:monthRelation,dayElementRelation:dayRelation,monthBranchRelations,dayBranchRelations,notes};
     })
   };
 }
-export const LIUYAO_STRENGTH_RULE_VERSION="liuyao-month-day-strength-v2";
+export const LIUYAO_STRENGTH_RULE_VERSION="liuyao-month-day-strength-v3";

@@ -29,3 +29,17 @@ test("invalid branches, mismatched branch-element pairs and duplicate positions 
  assert.throws(()=>analyzeLiuYaoStrength([{position:1,branch:"子",element:"火"}],"寅","子"),/爻支与爻五行不一致/);
  assert.throws(()=>analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"},{position:1,branch:"午",element:"火"}],"寅","子"),/爻位不可重复/);
 });
+
+test("month and day element notes use the month/day as the source perspective",()=>{
+ const r=analyzeLiuYaoStrength([
+  {position:1,branch:"巳",element:"火"},
+  {position:2,branch:"丑",element:"土"},
+  {position:3,branch:"寅",element:"木"}
+ ],"寅","子");
+ assert.ok(r.lines[0].notes.includes("月令五行生爻"));
+ assert.ok(r.lines[1].notes.includes("月令五行克爻"));
+ assert.ok(r.lines[2].notes.includes("日辰五行生爻"));
+ const dayControls=analyzeLiuYaoStrength([{position:1,branch:"巳",element:"火"}],"寅","子");
+ assert.ok(dayControls.lines[0].notes.includes("日辰五行克爻"));
+ assert.equal(r.ruleVersion,"liuyao-month-day-strength-v3");
+});
