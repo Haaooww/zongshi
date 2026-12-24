@@ -78,7 +78,7 @@ export function analyzeExtendedLiuYaoDynamics(
   monthBranch:month,dayBranch:day,lines,ruleVersion:"liuyao-hidden-movement-and-return-v1",
   warnings:[
    "暗动/日破仅按本模块的旺相与日冲条件给出候选；旬空受冲、合住、月破及多重制化仍须另行处理。",
-   "单爻伏吟/反吟候选不等于全卦伏吟/反吟；必须比较本卦与变卦六爻整体结构。",
+   "全卦伏吟/反吟候选仅按六爻逐位原支与变支相同/六冲识别；其他纳甲结构与流派定义仍须复核。",
    "月令季节旺相采用已配置的地支季节映射；辰戌丑未及交节边界可能因流派而异。"
   ]
  };
