@@ -1,4 +1,5 @@
-import { branchPairRelations, type Branch } from "./five-elements";
+import { branchPairRelations, BRANCHES, type Branch } from "./five-elements";
+import { calculateDayGanzhi } from "./ganzhi";
 
 export interface LiuYaoCalendarCandidate {
   date: string;
@@ -6,6 +7,8 @@ export interface LiuYaoCalendarCandidate {
   dayBranch: Branch;
   yearBranch?: Branch;
   calendarSource: string;
+  dayGanzhi?: string;
+  voidBranches?: [Branch, Branch];
 }
 export interface LiuYaoRankedTimingDate extends LiuYaoCalendarCandidate {
   rank: number;
@@ -14,6 +17,29 @@ export interface LiuYaoRankedTimingDate extends LiuYaoCalendarCandidate {
   competingSignals: string[];
   rationale: string[];
 }
+
+/** Builds dated candidates using the app's Gregorian day-pillar engine and an explicitly supplied solar-term month-branch map. */
+export function buildLiuYaoCalendarCandidates(input: {
+  dates: readonly string[];
+  monthBranchByDate: Readonly<Record<string, Branch>>;
+  calendarSource: string;
+}): LiuYaoCalendarCandidate[] {
+  if (!input.calendarSource.trim()) throw new Error("必须注明月建数据来源");
+  return input.dates.map(date => {
+    const day = calculateDayGanzhi(date);
+    const monthBranch = input.monthBranchByDate[date];
+    if (!monthBranch || !(BRANCHES as readonly string[]).includes(monthBranch)) {
+      throw new Error("缺少该日期的节气月建地支：" + date);
+    }
+    return {
+      date, monthBranch, dayBranch: day.branch,
+      dayGanzhi: day.ganzhi,
+      voidBranches: day.voidBranches as [Branch, Branch],
+      calendarSource: input.calendarSource.trim()
+    };
+  });
+}
+
 export interface LiuYaoTimingCalendarReport {
   ruleVersion: "liuyao-timing-calendar-ranking-v1";
   dates: LiuYaoRankedTimingDate[];
