@@ -12,6 +12,8 @@ import { auditLiuYaoInteractions, type LiuYaoInteractionAudit } from "./liuyao-i
 import { auditLiuYaoTimingCandidates, type LiuYaoTimingAuditReport } from "./liuyao-timing-audit";
 import { auditFuShenEmergenceCandidates, type FuShenEmergenceReport } from "./liuyao-fushen-emergence";
 import { buildLiuYaoEvidenceDossier, type LiuYaoSynthesisReport } from "./liuyao-evidence-dossier";
+import { auditLiuYaoBranchFormations, type LiuYaoFormationReport } from "./liuyao-branch-formations";
+import { auditLiuYaoVoidAndTomb, type LiuYaoVoidTombReport } from "./liuyao-void-tomb-audit";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
@@ -44,6 +46,8 @@ export interface LiuYaoAnalysisReport {
   timing?: LiuYaoTimingAuditReport;
   fuShenEmergence: FuShenEmergenceReport;
   synthesis: LiuYaoSynthesisReport;
+  branchFormations: LiuYaoFormationReport;
+  voidTomb: LiuYaoVoidTombReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -89,6 +93,8 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     movingLines: input.chart.lines.filter(line => line.changing).map(line => ({ position: line.position, branch: line.branch as Branch }))
   }) : undefined;
   const synthesis = buildLiuYaoEvidenceDossier({ chart: input.chart, strength, usefulGod, environment, interactions, dynamics, advanceRetreat, fuShen, extendedDynamics });
+  const branchFormations = auditLiuYaoBranchFormations(input.chart, input.monthBranch, input.dayBranch, input.includeChangedBranches ?? true);
+  const voidTomb = auditLiuYaoVoidAndTomb(input.chart, input.monthBranch, input.dayBranch);
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
@@ -116,13 +122,15 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     extendedDynamics,
     fuShenEmergence,
     synthesis,
+    branchFormations,
+    voidTomb,
     interactions,
     ...(timing ? { timing } : {}),
     ...(usefulGod ? { usefulGod } : {}),
     warnings,
     judgementBoundary: [
       "不得把旺相休囚、月日五行关系、地支冲合、动爻回头生克、进退神及伏神强弱简单相加成分数。",
-      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟、伏神出伏、合绊冲散及应期信号均为候选审计.",
+      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟、伏神出伏、三合三会、旬空墓库、合绊冲散及应期信号均为候选审计。",
       "任何合化、成局、出伏、填实或应期判断都必须由对应专门规则和经过核验的盘例支持。"
     ]
   };
