@@ -27,7 +27,7 @@ export function auditQiMenCells(cells:readonly QiMenCellInput[]):{
 } {
  if(!Array.isArray(cells)||cells.length<1||cells.length>9)throw new Error("奇门宫位资料必须为1至9项");
  const seen=new Set<number>();
- const result=cells.map(cell=>{
+ const result=cells.map((cell:QiMenCellInput)=>{
   if(!Number.isInteger(cell.palace)||cell.palace<1||cell.palace>9||seen.has(cell.palace))throw new Error("宫位必须为不重复的一至九宫");
   seen.add(cell.palace);
   if(!Object.prototype.hasOwnProperty.call(STAR_ELEMENT,cell.star))throw new Error("九星名称无效");
