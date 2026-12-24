@@ -263,3 +263,5 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 - All additions remain IMPLEMENTING / TESTING PENDING until the consolidated CI run and device acceptance pass.
 
 - Zi Wei Dou Shu foundation: added lunar-month/hour-derived 命宫 and 身宫, twelve palace branch layout, and 五虎遁 palace stems; exposed as a dedicated app screen. Star placement, bureau, four transformations and luck limits are not yet implemented.
+
+- Backtest metrics foundation: preregistered binary forecasts now have accuracy, Brier score, log loss, climatology baseline skill and calibration bins; invalid timestamps, duplicate IDs and hindsight-ordered outcomes are rejected. This is an evaluation utility, not evidence that any metaphysical method is accurate.
