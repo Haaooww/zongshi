@@ -26,7 +26,7 @@ test("Lichun is the year-pillar boundary, not Gregorian New Year",()=>{
 });
 
 test("Zi-hour day-boundary convention is explicit and configurable",()=>{
- const midnight=calculateBaziFourPillars({date:"2000-01-07",time:"23:00",lichunAt:"1999-02-04T00:00",jieBoundaries:[{at:"2000-01-06T00:00",monthBranch:"丑"}]});
+ const midnight=calculateBaziFourPillars({date:"2000-01-07",time:"23:00",lichunAt:"2000-02-04T00:00",jieBoundaries:[{at:"2000-01-06T00:00",monthBranch:"丑"}]});
  const zi=calculateBaziFourPillars({date:"2000-01-07",time:"23:00",lichunAt:"1999-02-04T00:00",jieBoundaries:[{at:"2000-01-06T00:00",monthBranch:"丑"}],dayBoundary:"zi-hour"});
  assert.equal(midnight.day.ganzhi,"甲子");
  assert.equal(zi.day.ganzhi,"乙丑");
@@ -63,4 +63,10 @@ test("Jie instant is inclusive and the next minute belongs to the new month",()=
  assert.equal(before.month.branch,"寅");
  assert.equal(at.month.branch,"卯");
  assert.equal(after.month.branch,"卯");
+});
+
+
+test("rejects Lichun timestamp from a different Gregorian birth year",()=>{
+ const base={date:"2024-04-10",time:"12:00",lichunAt:"2023-02-04T10:00",jieBoundaries:terms};
+ assert.throws(()=>calculateBaziFourPillars(base),/对应出生公历年份/);
 });

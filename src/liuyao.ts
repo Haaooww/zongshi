@@ -1,5 +1,6 @@
 import { hexagramFromBits, type HexagramInfo } from "./hexagrams";
 import type { TrigramName } from "./iching";
+import { HEAVENLY_STEMS } from "./ganzhi";
 
 export type FiveElement = "木" | "火" | "土" | "金" | "水";
 export type SixKin = "父母" | "兄弟" | "子孙" | "妻财" | "官鬼";
@@ -92,6 +93,7 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
   const godStart: Record<string, number> = { "甲":0,"乙":0,"丙":1,"丁":1,"戊":2,"己":3,"庚":4,"辛":4,"壬":5,"癸":5 };
   if (dayStem !== undefined && !Object.prototype.hasOwnProperty.call(godStart, dayStem)) throw new Error("日干必须是甲乙丙丁戊己庚辛壬癸之一");
   if (dayCycleIndex !== undefined && (!Number.isInteger(dayCycleIndex) || dayCycleIndex < 0 || dayCycleIndex > 59)) throw new Error("日干支循环序号必须是 0 至 59");
+  if (dayStem !== undefined && dayCycleIndex !== undefined && dayStem !== HEAVENLY_STEMS[dayCycleIndex % 10]) throw new Error("日干与六十甲子循环序号不一致；请使用同一占日资料");
   const voidStart = dayCycleIndex === undefined ? -1 : (10 - Math.floor(dayCycleIndex / 10) * 2 + 12) % 12;
   const voidBranches: [string, string] = dayCycleIndex === undefined ? ["",""] : [EARTHLY_BRANCHES_FOR_LIUYAO[voidStart], EARTHLY_BRANCHES_FOR_LIUYAO[(voidStart + 1) % 12]];
   const lines = Array.from({ length: 6 }, (_, index) => {

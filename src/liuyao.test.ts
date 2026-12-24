@@ -65,3 +65,10 @@ test("moving lines include transformed Na Jia and keep original palace for six k
   assert.equal(chart.lines[0].changedKin, "父母");
   assert.equal(chart.lines[1].changing, false);
 });
+
+
+test("rejects contradictory day stem and sexagenary cycle inputs",()=>{
+  assert.throws(()=>buildLiuYaoChart("111111","111111","乙",0),/不一致/);
+  const chart=buildLiuYaoChart("111111","111111","甲",0);
+  assert.deepEqual(chart.lines.map(line=>line.sixGod),["青龙","朱雀","勾陈","螣蛇","白虎","玄武"]);
+});
