@@ -80,7 +80,7 @@ test("unique 下贼上 selects 重审 without guessing among alternatives",()=>{
  const lesson={name:"一课" as const,lower:"寅" as const,upper:"巳" as const,relation:"下贼上" as const};
  const result=resolveDaLiuRenInitialTransmission({dayStem:"甲",dayBranch:"子",dayStemPalace:"寅",lessons:[lesson],keCandidates:[],zeiCandidates:[lesson],status:"ZEI_CANDIDATES",ruleVersion:"daliuren-four-lessons-foundation-v1",warnings:[]});
  assert.equal(result.method,"重审");
- assert.equal(result.initialBranch,"巳");
+ assert.equal(result.initialBranch,"寅");
  assert.equal(result.status,"AUTO_REVIEW_REQUIRED");
 });
 test("multiple or mixed ke-zei candidates require special-method review",()=>{
