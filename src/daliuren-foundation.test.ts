@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildDaLiuRenFoundation, resolveDaLiuRenNobleman } from "./daliuren-foundation";
+import { buildDaLiuRenFoundation, buildDaLiuRenFourLessons, resolveDaLiuRenNobleman } from "./daliuren-foundation";
 
 test("month general is placed over occupation hour", () => {
   const report = buildDaLiuRenFoundation({
@@ -32,4 +32,27 @@ test("resolves common day/night nobleman pairs by day stem", () => {
   assert.equal(resolveDaLiuRenNobleman("乙","昼占").branch, "子");
   assert.equal(resolveDaLiuRenNobleman("辛","夜占").branch, "寅");
   assert.equal(resolveDaLiuRenNobleman("癸","昼占").branch, "巳");
+});
+
+test("four lessons are built from the explicit plate without fabricating transmissions", () => {
+  const plate = buildDaLiuRenFoundation({
+    monthGeneral: "子", hourBranch: "子", noblemanBranch: "丑", generalDirection: "顺布"
+  });
+  const report = buildDaLiuRenFourLessons(plate.positions, "甲", "卯");
+  assert.equal(report.lessons.length, 4);
+  assert.equal(report.dayStemPalace, "寅");
+  assert.equal(report.lessons[0].lower, "寅");
+  assert.equal(report.lessons[0].upper, "寅");
+  assert.equal(report.status, "NO_KE_ZEI");
+  assert.equal("threeTransmissions" in report, false);
+});
+
+test("four lessons reject incomplete or duplicate plate data", () => {
+  const plate = buildDaLiuRenFoundation({
+    monthGeneral: "子", hourBranch: "子", noblemanBranch: "丑", generalDirection: "顺布"
+  });
+  assert.throws(() => buildDaLiuRenFourLessons(plate.positions.slice(0, 11), "甲", "子"), /十二个/);
+  const duplicate = [...plate.positions];
+  duplicate[11] = { ...duplicate[11], earthBranch: duplicate[0].earthBranch };
+  assert.throws(() => buildDaLiuRenFourLessons(duplicate, "甲", "子"), /不可重复/);
 });
