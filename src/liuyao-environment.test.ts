@@ -19,3 +19,12 @@ test("rejects incomplete and inconsistent chart data", () => {
   const invalid = chart.lines.map((line, i) => i ? line : { ...line, element: "火" as const });
   assert.throws(() => analyzeLiuYaoEnvironment({ lines: invalid }, "子", "丑"), /五行不一致/);
 });
+
+test("tomb candidate is triggered by month/day arriving at the line element's tomb branch",()=>{
+ const chart=buildLiuYaoChart("111111");
+ const report=analyzeLiuYaoEnvironment({lines:chart.lines},"丑","子");
+ const metalLine=report.lines.find(line=>line.element==="金");
+ const waterLine=report.lines.find(line=>line.element==="水");
+ assert.equal(metalLine?.tombCandidate,true);
+ assert.equal(waterLine?.tombCandidate,false);
+});
