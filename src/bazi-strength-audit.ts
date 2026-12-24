@@ -66,7 +66,7 @@ export function auditBaziStrengthEvidence(chart:BaziChart):BaziStrengthAuditRepo
   }
  }
  return {
-  dayMaster,dayMasterElement:dmElement,monthBranch,monthSeasonElement:season,monthSeasonRelation,
+  dayMaster,dayMasterElement:dmElement,monthBranch,monthSeasonElement:season,monthSeasonRelation:relation,
   supportEvidence,roots,visibleElementCounts,hiddenStemElementCounts,
   ruleVersion:"bazi-daymaster-strength-evidence-v1",
   warnings:[
