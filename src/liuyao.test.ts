@@ -72,3 +72,33 @@ test("rejects contradictory day stem and sexagenary cycle inputs",()=>{
   const chart=buildLiuYaoChart("111111","111111","甲",0);
   assert.deepEqual(chart.lines.map(line=>line.sixGod),["青龙","朱雀","勾陈","螣蛇","白虎","玄武"]);
 });
+
+
+test("six spirits start correctly for all ten day stems", () => {
+  const starts: Record<string, string> = {
+    "甲": "青龙", "乙": "青龙", "丙": "朱雀", "丁": "朱雀",
+    "戊": "勾陈", "己": "螣蛇", "庚": "白虎", "辛": "白虎",
+    "壬": "玄武", "癸": "玄武"
+  };
+  const cycle = ["青龙", "朱雀", "勾陈", "螣蛇", "白虎", "玄武"];
+  for (const [stem, first] of Object.entries(starts)) {
+    const chart = buildLiuYaoChart("111111", "111111", stem);
+    const offset = cycle.indexOf(first);
+    assert.deepEqual(chart.lines.map(line => line.sixGod), Array.from({ length: 6 }, (_, i) => cycle[(offset + i) % 6]), stem);
+  }
+});
+
+test("旬空 matches the six standard ten-day xun across all sixty day indices", () => {
+  const expected: [string, string][] = [
+    ["戌", "亥"], ["申", "酉"], ["午", "未"],
+    ["辰", "巳"], ["寅", "卯"], ["子", "丑"]
+  ];
+  for (let index = 0; index < 60; index++) {
+    const chart = buildLiuYaoChart("111111", "111111", undefined, index);
+    const xun = Math.floor(index / 10);
+    assert.deepEqual(chart.voidBranches, expected[xun], "cycle index " + index);
+    for (const line of chart.lines) {
+      assert.equal(line.void, chart.voidBranches.includes(line.branch), "cycle index " + index + " / " + line.branch);
+    }
+  }
+});
