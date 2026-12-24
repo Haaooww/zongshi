@@ -1,6 +1,7 @@
 import type { LiuYaoChart, SixKin } from "./liuyao";
 import { getLiuYaoQuestionProfile, type LiuYaoQuestionCategory } from "./liuyao-question-profiles";
 import type { LiuYaoAnalysisReport } from "./liuyao-analysis";
+import { getLiuYaoSixGodProfile } from "./liuyao-six-gods";
 
 export interface LiuYaoReadingReport {
   version: "liuyao-reading-report-v1";
@@ -19,6 +20,11 @@ export interface LiuYaoReadingReport {
     label: string;
     evidence: string[];
     counterEvidence: string[];
+    drainEvidence: string[];
+    conditionalEvidence: string[];
+    sixGodImagery: string[];
+    sixGodPrompts: string[];
+    sixGodCaution?: string;
     unresolved: string[];
   }>;
   interactionSection: string[];
@@ -37,11 +43,17 @@ export function buildLiuYaoReadingReport(input: {
   const analysis = input.analysis;
   const questionProfile = getLiuYaoQuestionProfile(input.questionCategory);
   const roleByPosition = new Map((analysis.roleEvidence?.entries ?? []).filter(x => x.source === "明爻").map(x => [x.position,x]));
+  const chartLineByPosition = new Map(input.chart.lines.map(line => [line.position,line]));
   const lineReadings = analysis.judgementLedger.lines.map(line => ({
     position: line.position,
     label: "第" + line.position + "爻 " + line.kin + " " + line.branch + (line.position===input.chart.shiPosition?"（世）":line.position===input.chart.yingPosition?"（应）":"") + (line.moving?"（动）":""),
     evidence: [...line.supportSignals, ...line.movementSignals, ...(roleByPosition.get(line.position)?.monthDayEvidence ?? [])],
     counterEvidence: [...line.pressureSignals, ...(roleByPosition.get(line.position)?.movementEvidence ?? [])],
+    drainEvidence: line.drainSignals,
+    conditionalEvidence: line.conditionalSignals,
+    sixGodImagery: chartLineByPosition.get(line.position)?.sixGod ? getLiuYaoSixGodProfile(chartLineByPosition.get(line.position)!.sixGod!).traditionalImagery : [],
+    sixGodPrompts: chartLineByPosition.get(line.position)?.sixGod ? getLiuYaoSixGodProfile(chartLineByPosition.get(line.position)!.sixGod!).readingPrompts : [],
+    ...(chartLineByPosition.get(line.position)?.sixGod ? { sixGodCaution: getLiuYaoSixGodProfile(chartLineByPosition.get(line.position)!.sixGod!).caution } : {}),
     unresolved: [...line.unresolved, ...(roleByPosition.get(line.position)?.unresolved ?? [])]
   }));
   const usefulGodSection = [
