@@ -270,3 +270,7 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 
 - Case review lifecycle: actual outcomes append timestamped review history without rewriting the original prediction or calculation snapshot; empty and pre-registration review timestamps are rejected. The case UI now records append-only review entries.
 - Liuyao casting now accepts local cast time and an explicit midnight / Zi-hour day rollover convention; both are persisted into case snapshots for later reproducibility. Timezone conversion and true solar time remain separate calendar work.
+
+## 12. Consolidated verification gate
+
+Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao Liu Ren, Da Liu Ren, Mei Hua Yi Shu, Zi Wei palace layout, Qi Men earth plate, case lifecycle and backtest metrics. The complete batch remains unverified. Do not merge or publish an APK until unit tests, typecheck, standalone release bundle check and real-device acceptance are all green.
