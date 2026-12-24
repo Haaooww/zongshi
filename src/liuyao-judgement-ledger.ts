@@ -39,7 +39,7 @@ export interface LiuYaoInteractionAdjudication {
   relation: "六合" | "六冲" | "六害" | "六破" | "自刑" | "三刑";
   positions: number[];
   branches: Branch[];
-  candidate: "合绊候选" | "冲散候选";
+  candidate: "合绊候选" | "冲散候选" | "刑害破候选";
   conditionSignals: string[];
   counterSignals: string[];
   drainSignals: string[];
@@ -171,7 +171,7 @@ export function buildLiuYaoJudgementLedger(input: {
   if (lines.some(x => x.supportSignals.length)) globalEvidence.push("盘内存在生扶、旺相或回头生等支持性证据，须确认是否作用于主用神。");
   if (lines.some(x => x.pressureSignals.length)) globalEvidence.push("盘内存在五行克制或动变化制等压力性证据，须区分作用对象及是否成立。");
   if (lines.some(x => x.drainSignals.length)) globalEvidence.push("盘内存在爻生月日的泄气线索；泄气与受克分开记录，不混为一谈。");
-  if (adjudicated.length) globalEvidence.push("已把 " + adjudicated.length + " 项六合/六冲候选拆成支持、反向与待裁定证据。");
+  if (adjudicated.length) globalEvidence.push("已把 " + adjudicated.length + " 项冲合刑害破候选拆成支持、反向与待裁定证据。");
   if (advancedMovement.length) globalEvidence.push("已识别 " + advancedMovement.length + " 条进退神候选，需与用神旺衰和空破合看。");
   if (hiddenEmergence.length) globalEvidence.push("已为 " + hiddenEmergence.length + " 条伏神建立飞伏出伏条件账本。");
   if (formations.length) globalEvidence.push("已识别 " + formations.length + " 组地支三合/半合/三会/三刑结构候选。");
