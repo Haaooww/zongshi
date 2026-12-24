@@ -251,3 +251,13 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 
 - Da Liu Ren was extended with the twelve 中气 → 月将 lookup, common day/night 贵人 mapping, and a four-lessons calculator using an explicit ten-stem 寄宫 table. The four-lessons layer only labels 上克下 / 下贼上 candidates; it does not select 三传.
 - The Da Liu Ren screen now exposes the plate and four-lessons foundation for manual, auditable input. The current UI deliberately requires the user to supply the month general, nobleman branch, direction, day stem and day branch.
+
+
+## 11. Continued core expansion (2026-12-24; verification pending)
+
+- Mei Hua Yi Shu numeric engine: upper/lower trigram by modulo-eight, moving line modulo-six, original/mutual/changed hexagrams, body/use assignment and five-element relation. UI tab added. Time-based input conversion, external response, seasonal strength and timing judgement remain separate work.
+- BaZi luck-cycle sequence: ten-year stem/branch progression and yang/yin year-stem + sex direction rule. Integrated as an optional analysis layer only when the caller supplies externally verified start age/time. The engine does not derive 起运 age from unverified solar-term timestamps.
+- Da Liu Ren: explicit initial-transmission input now produces the middle and final transmission through the current heaven plate. This is a transparent transmission chain, not an automatic 初传 selection engine.
+- Xiao Liu Ren configurable start palace and forward/reverse counting are now wired into the app screen.
+- Regression fixtures added for Mei Hua's 8×8×6 input combinations, BaZi luck-cycle direction/sequence, and Da Liu Ren explicit three-transmission propagation.
+- All additions remain IMPLEMENTING / TESTING PENDING until the consolidated CI run and device acceptance pass.
