@@ -99,13 +99,16 @@ export function buildLiuYaoJudgementLedger(input: {
     const conditionalSignals: string[] = [];
     const unresolved: string[] = [];
     if (s?.seasonalStrength === "旺" || s?.seasonalStrength === "相") supportSignals.push("月令季节强度 " + s.seasonalStrength);
-    if (s?.seasonalStrength === "休" || s?.seasonalStrength === "囚" || s?.seasonalStrength === "死") pressureSignals.push("月令季节强度 " + s.seasonalStrength);
+    if (s?.seasonalStrength === "休") drainSignals.push("月令季节强度休：泄气线索");
+    if (s?.seasonalStrength === "囚" || s?.seasonalStrength === "死") pressureSignals.push("月令季节强度 " + s.seasonalStrength);
     if (s?.monthElementRelation === "我生" || s?.monthElementRelation === "同我") supportSignals.push("月令五行 " + s.monthElementRelation);
     if (s?.monthElementRelation === "我克") pressureSignals.push("月令五行克爻");
     if (s?.monthElementRelation === "生我") drainSignals.push("爻五行生月令，泄气线索");
+    if (s?.monthElementRelation === "克我") conditionalSignals.push("爻五行克月令：此为爻对月令的作用，须按流派与旺衰综合解释");
     if (s?.dayElementRelation === "我生" || s?.dayElementRelation === "同我") supportSignals.push("日辰五行 " + s.dayElementRelation);
     if (s?.dayElementRelation === "我克") pressureSignals.push("日辰五行克爻");
     if (s?.dayElementRelation === "生我") drainSignals.push("爻五行生日辰，泄气线索");
+    if (s?.dayElementRelation === "克我") conditionalSignals.push("爻五行克日辰：此为爻对日辰的作用，须按流派与旺衰综合解释");
     if (monthRelations.length) conditionalSignals.push("月建地支关系：" + monthRelations.join("、"));
     if (dayRelations.length) conditionalSignals.push("日辰地支关系：" + dayRelations.join("、"));
     if (t?.void) conditionalSignals.push(t.voidKind + "：旬空条件待辨");
