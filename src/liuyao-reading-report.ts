@@ -1,5 +1,5 @@
 import type { LiuYaoChart, SixKin } from "./liuyao";
-import type { LiuYaoQuestionCategory } from "./liuyao-question-profiles";
+import { getLiuYaoQuestionProfile, type LiuYaoQuestionCategory } from "./liuyao-question-profiles";
 import type { LiuYaoAnalysisReport } from "./liuyao-analysis";
 
 export interface LiuYaoReadingReport {
@@ -12,6 +12,8 @@ export interface LiuYaoReadingReport {
   palaceStage: string;
   shiYing: string[];
   usefulGodSection: string[];
+  questionFocus: string[];
+  questionCautions: string[];
   lineReadings: Array<{
     position: number;
     label: string;
@@ -33,6 +35,7 @@ export function buildLiuYaoReadingReport(input: {
   selectedKin?: SixKin;
 }): LiuYaoReadingReport {
   const analysis = input.analysis;
+  const questionProfile = getLiuYaoQuestionProfile(input.questionCategory);
   const roleByPosition = new Map((analysis.roleEvidence?.entries ?? []).filter(x => x.source === "明爻").map(x => [x.position,x]));
   const lineReadings = analysis.judgementLedger.lines.map(line => ({
     position: line.position,
