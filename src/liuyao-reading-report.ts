@@ -72,7 +72,7 @@ export function buildLiuYaoReadingReport(input: {
   const interactionSection = analysis.judgementLedger.interactions.map(item =>
     item.source + " " + item.relation + "（" + item.positions.join("、") + "爻）：" +
     "支持线索[" + (item.conditionSignals.join("；") || "无") + "]；反向线索[" +
-    (item.counterSignals.join("；") || "无") + "]；状态[" + item.verdict + "]"
+    (item.counterSignals.join("；") || "无") + "]；泄气[" + (item.drainSignals.join("；") || "无") + "]；条件[" + (item.conditionalSignals.join("；") || "无") + "]；状态[" + item.verdict + "]"
   );
   const timingSection = analysis.timing?.signals.map(item =>
     item.signal + "：" + item.evidence.join("；") + "（" + item.status + "）"
@@ -95,7 +95,7 @@ export function buildLiuYaoReadingReport(input: {
     questionFocus: questionProfile.readingFocus,
     questionCautions: questionProfile.cautions,
     lineReadings,
-    interactionSection: interactionSection.length ? interactionSection : ["当前未发现六合/六冲候选。"],
+    interactionSection: interactionSection.length ? interactionSection : ["当前未发现已编码的地支冲合刑害破候选。"],
     timingSection,
     conclusionDraft: [
       "卦象：" + input.chart.hexagram.name + "，" + input.chart.palace + "宫，" + analysis.hexagramStructure.palaceStage + "。",
