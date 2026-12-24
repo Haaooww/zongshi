@@ -62,3 +62,11 @@ test("explicit candidate selection is carried through the integrated analysis re
   assert.equal(report.status, "READY");
   assert.deepEqual(report.usefulGod?.selectedCandidate, { source: "明爻", position: 6 });
 });
+
+test("integrated report includes conservative hidden-movement and return-chanting audit",()=>{
+ const chart=buildLiuYaoChart("111111","111110");
+ const report=analyzeLiuYao({chart,monthBranch:"子",dayBranch:"午"});
+ assert.equal(report.extendedDynamics.ruleVersion,"liuyao-hidden-movement-and-return-v1");
+ assert.equal(report.extendedDynamics.lines.length,6);
+ assert.ok(report.extendedDynamics.lines.some(line=>line.staticDayClash==="暗动候选"));
+});
