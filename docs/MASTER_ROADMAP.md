@@ -220,3 +220,17 @@
 
 ## 8. 不属于产品承诺的内容
 传统术数的象征解释不构成科学预测、医疗、法律、投资或其他专业意见。涉及健康、财务、法律、安全等高风险问题时，应用应明确边界并引导用户使用合适的专业服务。
+
+
+## 9. Batch development update (2026-12-24; not yet regression-verified)
+
+The following implementation work is staged on the `core-engine-batch` branch and must not be marked VERIFIED until the consolidated CI and device acceptance pass:
+
+- Liuyao branch interaction network: preserves original line, transformed line, month and day source identities; reports pair relations and complete three-branch groups.
+- Liuyao integrated analysis orchestrator: combines the existing strength, moving-line, advance/retreat, hidden/flying-line and branch-network layers into a versioned report without manufacturing a single 吉凶 score.
+- Useful-god candidate resolution: multiple same-kin lines require explicit source and position; manual visible-line and hidden-line selection are supported; invalid selections fail closed.
+- Liuyao casting UI: displays branch interaction audit and exposes manual useful-god candidate selection.
+- BaZi integrated foundation analysis: combines explicit-Jie four-pillar calculation with ten-god/hidden-stem analysis and four-pillar branch interactions.
+- Regression fixtures have been added for the new modules, including all 144 month/day branch combinations. They are pending the next consolidated test run by design.
+
+Current batch state: IMPLEMENTING / TESTING PENDING. The current app release remains the last successful main-branch APK until this batch is merged and a new standalone APK passes the full release gate.
