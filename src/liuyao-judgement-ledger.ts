@@ -42,6 +42,7 @@ export interface LiuYaoInteractionAdjudication {
   candidate: "合绊候选" | "冲散候选";
   conditionSignals: string[];
   counterSignals: string[];
+  drainSignals: string[];
   conditionalSignals: string[];
   unresolved: string[];
   verdict: "待人工/流派规则裁定";
@@ -158,7 +159,7 @@ export function buildLiuYaoJudgementLedger(input: {
     return {
       source: candidate.source, relation: candidate.relation, positions: candidate.positions,
       branches: candidate.branches, candidate: candidate.kind,
-      conditionSignals: [...new Set(conditionSignals)], counterSignals: [...new Set(counterSignals)], conditionalSignals: [...new Set(conditionalSignals)],
+      conditionSignals: [...new Set(conditionSignals)], counterSignals: [...new Set(counterSignals)], drainSignals: [...new Set(drainSignals)], conditionalSignals: [...new Set(conditionalSignals)],
       unresolved: [...new Set(unresolved)], verdict: "待人工/流派规则裁定" as const
     };
   });
