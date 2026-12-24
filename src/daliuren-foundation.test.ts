@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildDaLiuRenFoundation, buildDaLiuRenFourLessons, resolveDaLiuRenNobleman } from "./daliuren-foundation";
+import { buildDaLiuRenFoundation, buildDaLiuRenFourLessons, resolveDaLiuRenNobleman, resolveDaLiuRenMonthGeneral } from "./daliuren-foundation";
 
 test("month general is placed over occupation hour", () => {
   const report = buildDaLiuRenFoundation({
@@ -55,4 +55,11 @@ test("four lessons reject incomplete or duplicate plate data", () => {
   const duplicate = [...plate.positions];
   duplicate[11] = { ...duplicate[11], earthBranch: duplicate[0].earthBranch };
   assert.throws(() => buildDaLiuRenFourLessons(duplicate, "甲", "子"), /不可重复/);
+});
+
+test("maps the twelve zhongqi boundaries to explicit month generals", () => {
+  assert.equal(resolveDaLiuRenMonthGeneral("雨水").monthGeneral, "亥");
+  assert.equal(resolveDaLiuRenMonthGeneral("夏至").monthGeneral, "未");
+  assert.equal(resolveDaLiuRenMonthGeneral("冬至").monthGeneral, "丑");
+  assert.equal(resolveDaLiuRenMonthGeneral("大寒").monthGeneral, "子");
 });
