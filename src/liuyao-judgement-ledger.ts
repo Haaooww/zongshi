@@ -30,12 +30,13 @@ export interface LiuYaoLineJudgementLedgerEntry {
   movementSignals: string[];
   supportSignals: string[];
   pressureSignals: string[];
+  drainSignals: string[];
   conditionalSignals: string[];
   unresolved: string[];
 }
 export interface LiuYaoInteractionAdjudication {
   source: string;
-  relation: "六合" | "六冲";
+  relation: "六合" | "六冲" | "六害" | "六破" | "自刑" | "三刑";
   positions: number[];
   branches: Branch[];
   candidate: "合绊候选" | "冲散候选";
@@ -93,14 +94,17 @@ export function buildLiuYaoJudgementLedger(input: {
     const dayRelations = s?.dayBranchRelations.map(String) ?? [];
     const supportSignals: string[] = [];
     const pressureSignals: string[] = [];
+    const drainSignals: string[] = [];
     const conditionalSignals: string[] = [];
     const unresolved: string[] = [];
     if (s?.seasonalStrength === "旺" || s?.seasonalStrength === "相") supportSignals.push("月令季节强度 " + s.seasonalStrength);
     if (s?.seasonalStrength === "休" || s?.seasonalStrength === "囚" || s?.seasonalStrength === "死") pressureSignals.push("月令季节强度 " + s.seasonalStrength);
     if (s?.monthElementRelation === "我生" || s?.monthElementRelation === "同我") supportSignals.push("月令五行 " + s.monthElementRelation);
-    if (s?.monthElementRelation === "我克" || s?.monthElementRelation === "生我") pressureSignals.push("月令五行克制");
+    if (s?.monthElementRelation === "我克") pressureSignals.push("月令五行克爻");
+    if (s?.monthElementRelation === "生我") drainSignals.push("爻五行生月令，泄气线索");
     if (s?.dayElementRelation === "我生" || s?.dayElementRelation === "同我") supportSignals.push("日辰五行 " + s.dayElementRelation);
-    if (s?.dayElementRelation === "我克" || s?.dayElementRelation === "生我") pressureSignals.push("日辰五行克制");
+    if (s?.dayElementRelation === "我克") pressureSignals.push("日辰五行克爻");
+    if (s?.dayElementRelation === "生我") drainSignals.push("爻五行生日辰，泄气线索");
     if (monthRelations.length) conditionalSignals.push("月建地支关系：" + monthRelations.join("、"));
     if (dayRelations.length) conditionalSignals.push("日辰地支关系：" + dayRelations.join("、"));
     if (t?.void) conditionalSignals.push(t.voidKind + "：旬空条件待辨");
@@ -129,12 +133,13 @@ export function buildLiuYaoJudgementLedger(input: {
       tombBranch: t?.tombBranch ?? TOMB_BY_ELEMENT[line.element as Element],
       tombSignals: t?.signals ?? [],
       movementSignals: m ? [m.effect, ...m.branchRelations] : [],
-      supportSignals, pressureSignals, conditionalSignals, unresolved
+      supportSignals, pressureSignals, drainSignals, conditionalSignals, unresolved
     };
   });
   const adjudicated = input.interactions.candidates.map(candidate => {
     const conditionSignals: string[] = [];
     const counterSignals: string[] = [];
+    const drainSignals: string[] = [];
     const conditionalSignals: string[] = [];
     const unresolved: string[] = [];
     for (const position of candidate.positions) {
@@ -142,6 +147,7 @@ export function buildLiuYaoJudgementLedger(input: {
       if (!line) { unresolved.push("关联爻位缺失：" + position); continue; }
       conditionSignals.push(...line.supportSignals.map(x => position + "爻：" + x));
       counterSignals.push(...line.pressureSignals.map(x => position + "爻：" + x));
+      drainSignals.push(...line.drainSignals.map(x => position + "爻：" + x));
       conditionalSignals.push(...line.conditionalSignals.map(x => position + "爻：" + x));
       if (line.voidState !== "不空" && line.voidState !== "未知") unresolved.push(position + "爻旬空状态需裁定");
       if (line.unresolved.length) unresolved.push(position + "爻：" + line.unresolved.join("、"));
@@ -162,7 +168,8 @@ export function buildLiuYaoJudgementLedger(input: {
   const formations = input.branchFormations.formations.map(x => ({kind:x.kind,branches:x.branches.map(String),status:x.status,members:x.members.map(m=>m.branch+(m.position?"（"+m.position+"爻）":"（"+m.source+"）"))}));
   const globalEvidence: string[] = [];
   if (lines.some(x => x.supportSignals.length)) globalEvidence.push("盘内存在生扶、旺相或回头生等支持性证据，须确认是否作用于主用神。");
-  if (lines.some(x => x.pressureSignals.length)) globalEvidence.push("盘内存在空破冲克或墓库等压力性证据，须区分作用对象及是否成立。");
+  if (lines.some(x => x.pressureSignals.length)) globalEvidence.push("盘内存在五行克制或动变化制等压力性证据，须区分作用对象及是否成立。");
+  if (lines.some(x => x.drainSignals.length)) globalEvidence.push("盘内存在爻生月日的泄气线索；泄气与受克分开记录，不混为一谈。");
   if (adjudicated.length) globalEvidence.push("已把 " + adjudicated.length + " 项六合/六冲候选拆成支持、反向与待裁定证据。");
   if (advancedMovement.length) globalEvidence.push("已识别 " + advancedMovement.length + " 条进退神候选，需与用神旺衰和空破合看。");
   if (hiddenEmergence.length) globalEvidence.push("已为 " + hiddenEmergence.length + " 条伏神建立飞伏出伏条件账本。");
