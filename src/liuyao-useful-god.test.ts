@@ -36,3 +36,15 @@ test("missing useful god is explicit instead of silently guessing", () => {
   assert.equal(missing.status, "MISSING_USEFUL_GOD");
   assert.equal(missing.usefulElement, null);
 });
+
+test("multiple visible or hidden candidates are not silently reduced to the first line", () => {
+  const duplicate = {
+    ...chart,
+    lines: chart.lines.map(line => line.position === 6 ? { ...line, kin:"妻财" } : line)
+  } as unknown as LiuYaoChart;
+  const report = analyzeUsefulGod(duplicate, "妻财");
+  assert.equal(report.status, "MULTIPLE_USEFUL_GOD");
+  assert.equal(report.usefulElement, null);
+  assert.deepEqual(report.usefulCandidates.map(x=>x.position), [3,6]);
+  assert.equal(report.entries.filter(x=>x.role==="用神候选").length, 2);
+});

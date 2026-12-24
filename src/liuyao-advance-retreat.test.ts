@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { analyzeAdvanceRetreat } from "./liuyao-advance-retreat";
+import { allHexagrams } from "./hexagrams";
+import { buildLiuYaoChart } from "./liuyao";
 import type { LiuYaoChart } from "./liuyao";
 
 const pairs: [string,string,"进神"|"退神"][] = [
@@ -45,4 +47,27 @@ test("incomplete charts and invalid moving branches are rejected",()=>{
  assert.throws(()=>analyzeAdvanceRetreat({lines:full.lines.slice(1)}),/完整六个爻位/);
  const invalid=full.lines.map((line,index)=>index===0?{...line,changedBranch:"春"}:line);
  assert.throws(()=>analyzeAdvanceRetreat({lines:invalid as any}),/变爻地支无效/);
+});
+
+
+test("all 4096 original-to-changed hexagram pairs preserve moving-line mapping", () => {
+  const bits: Record<string,string> = {"乾":"111","兑":"110","离":"101","震":"100","巽":"011","坎":"010","艮":"001","坤":"000"};
+  const hexBits = allHexagrams().map(hex=>bits[hex.lower]+bits[hex.upper]);
+  let checked = 0;
+  for (const original of hexBits) {
+    for (const changed of hexBits) {
+      const chart = buildLiuYaoChart(original, changed);
+      const report = analyzeAdvanceRetreat(chart);
+      const expectedMoving = [...original].filter((bit,index)=>bit!==changed[index]).length;
+      assert.equal(report.movingLineCount, expectedMoving, original+" -> "+changed);
+      for (const entry of report.entries) {
+        const line = chart.lines.find(item=>item.position===entry.position);
+        assert.ok(line && line.changing, "entry must point to a changing line");
+        assert.equal(entry.originalBranch, line.branch);
+        assert.equal(entry.changedBranch, line.changedBranch);
+      }
+      checked++;
+    }
+  }
+  assert.equal(checked,4096);
 });
