@@ -20,7 +20,7 @@ const SEASON_ELEMENT:Readonly<Record<Branch,Element>> = {
 /**
  * 旺相休囚死 is evaluated from the month-season element toward the line:
  * same = 旺; month generates line = 相; line generates month = 休;
- * month controls line = 囚; line controls month = 死.
+ * line controls month = 囚; month controls line = 死.
  */
 export function seasonalStrength(line:Element, season:Element):SeasonalStrength {
   if(line===season) return "旺";
