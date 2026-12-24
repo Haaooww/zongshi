@@ -1,3 +1,5 @@
+import { BRANCHES } from "./five-elements";
+
 export interface CaseSnapshotBase {
   originalBits: string; changedBits: string; lineValues: number[]; movingLines: number[];
   dayGanzhi?: string; engineVersion: "three-coin-0.2.0"; naJiaVersion: "na-jia-0.1.0";
@@ -42,6 +44,12 @@ export function createCaseSnapshot(input: CreateCaseSnapshotInput): CaseSnapshot
   }
   if (input.movingLines.length !== expectedMoving.length || input.movingLines.some((position, index) => position !== expectedMoving[index])) {
     throw new Error("案例快照动爻位置与六次爻值不一致");
+  }
+  if (input.monthBranch !== undefined && !BRANCHES.includes(input.monthBranch as any)) throw new Error("案例快照月建必须是有效地支");
+  if (input.dayBranch !== undefined && !BRANCHES.includes(input.dayBranch as any)) throw new Error("案例快照日支必须是有效地支");
+  if (input.dayGanzhi !== undefined) {
+    if (!/^[甲乙丙丁戊己庚辛壬癸][子丑寅卯辰巳午未申酉戌亥]$/.test(input.dayGanzhi)) throw new Error("案例快照日干支必须是有效的干支组合");
+    if (input.dayBranch !== undefined && input.dayGanzhi[1] !== input.dayBranch) throw new Error("案例快照日干支与日支不一致");
   }
   if (!input.strengthRuleVersion.trim()) throw new Error("案例快照必须记录旺衰规则版本");
   return {

@@ -18,3 +18,12 @@ test("rejects malformed bits, incomplete throws and invalid moving positions",()
  assert.throws(()=>createCaseSnapshot({...base,castDate:"2026-02-30"}),/有效的/);
  assert.throws(()=>createCaseSnapshot({...base,changedBits:"100000"}),/不一致/);
 });
+
+
+test("rejects invalid month/day branches and inconsistent day ganzhi",()=>{
+ const base={originalBits:"000000",changedBits:"000000",lineValues:[8,8,8,8,8,8],movingLines:[],castDate:"2026-12-24",strengthRuleVersion:"v1"};
+ assert.throws(()=>createCaseSnapshot({...base,monthBranch:"春"}),/月建必须是有效地支/);
+ assert.throws(()=>createCaseSnapshot({...base,dayBranch:"冬"}),/日支必须是有效地支/);
+ assert.throws(()=>createCaseSnapshot({...base,dayGanzhi:"甲子",dayBranch:"午"}),/日干支与日支不一致/);
+ assert.throws(()=>createCaseSnapshot({...base,dayGanzhi:"甲春"}),/有效的干支组合/);
+});

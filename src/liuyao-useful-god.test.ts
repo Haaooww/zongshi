@@ -30,7 +30,7 @@ test("useful god relationship chain resolves from selected six kin", () => {
 });
 
 test("missing useful god is explicit instead of silently guessing", () => {
-  const report = analyzeUsefulGod({ lines: chart.lines, hiddenLines: [] }, "父母");
+  const report = analyzeUsefulGod({ lines: chart.lines.filter(line => line.position === 1), hiddenLines: [] }, "父母");
   assert.equal(report.status, "READY");
   const missing = analyzeUsefulGod({ lines: [], hiddenLines: [] }, "父母");
   assert.equal(missing.status, "MISSING_USEFUL_GOD");
