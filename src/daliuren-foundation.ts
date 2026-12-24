@@ -274,7 +274,7 @@ export function resolveDaLiuRenInitialTransmission(
 ):DaLiuRenInitialTransmissionDecision {
  if(report.zeiCandidates.length===1&&report.keCandidates.length===0) {
   return {
-   status:"AUTO_REVIEW_REQUIRED",method:"重审",initialBranch:report.zeiCandidates[0].upper,
+   status:"AUTO_REVIEW_REQUIRED",method:"重审",initialBranch:report.zeiCandidates[0].lower,
    candidateLessons:[report.zeiCandidates[0].name],
    ruleVersion:"daliuren-single-ke-zei-initial-transmission-v1",
    warnings:["仅处理唯一一处下贼上；初传结果仍须结合昼夜、旬遁、课体及流派盘例复核。"]
