@@ -285,3 +285,9 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - CI/APK workflow changed to manual-only triggering. No intermediate APK should be generated for each source commit; the complete batch will be verified and packaged once at the end.
 
 - Additional rule audit corrections: Liuyao tomb candidates now check whether month/day arrives at the line element's tomb branch (rather than incorrectly comparing the line's own branch to its tomb branch); BaZi support/resource and control directions use the canonical generating/controlling relations; Da Liu Ren 重审 uses the lower offending branch, while 元首 uses the upper controlling branch. Regression cases were added for these boundaries. These changes are not yet run through the final batch CI.
+
+
+## 13. Additional rule-library expansion (2026-12-24; verification pending)
+- Zi Wei Dou Shu: added the commonly used ten-stem birth-year 四化 lookup table (化禄、化权、化科、化忌). It returns the four star names and an explicit school/version label; it does not claim star placement or reuse birth-year transformations for decade/year layers.
+- Xiao Liu Ren: added a six-palace interpretation lexicon with general, people, travel and dispute domains, plus explicit method boundaries. This is a traditional symbolic lexicon, not a probability model.
+- These are incremental engine libraries, not completion of either discipline. They remain IMPLEMENTING until the consolidated regression and rule-source review.
