@@ -1,4 +1,4 @@
-import { BRANCHES, BRANCH_ELEMENT, STEM_ELEMENT, type Branch, type Element, type Stem } from "./five-elements";
+import { BRANCHES, BRANCH_ELEMENT, STEM_ELEMENT, generates, controls, type Branch, type Element, type Stem } from "./five-elements";
 import { HIDDEN_STEMS } from "./bazi-foundation";
 import type { BaziChart } from "./bazi-four-pillars";
 
@@ -39,9 +39,9 @@ export function auditBaziStrengthEvidence(chart:BaziChart):BaziStrengthAuditRepo
  const season=seasonByBranch[monthBranch];
  const relation:BaziStrengthAuditReport["monthSeasonRelation"]=
   season===dmElement?"得令同气":
-  ({"木":"水","火":"木","土":"火","金":"土","水":"金"} as Record<Element,Element>)[season]===dmElement?"月令生扶":
-  ({"木":"火","火":"土","土":"金","金":"水","水":"木"} as Record<Element,Element>)[dmElement]===season?"月令泄身":
-  ({"木":"金","火":"水","土":"木","金":"火","水":"土"} as Record<Element,Element>)[season]===dmElement?"月令克身":"日主克月令";
+  generates(season,dmElement)?"月令生扶":
+  generates(dmElement,season)?"月令泄身":
+  controls(season,dmElement)?"月令克身":"日主克月令";
  const visibleElementCounts:Record<Element,number>={木:0,火:0,土:0,金:0,水:0};
  const hiddenStemElementCounts:Record<Element,number>={木:0,火:0,土:0,金:0,水:0};
  const supportEvidence:BaziSupportEvidence[]=[];
@@ -52,13 +52,13 @@ export function auditBaziStrengthEvidence(chart:BaziChart):BaziStrengthAuditRepo
   const visibleStem=pillar.stem as Stem;
   const visibleElement=STEM_ELEMENT[visibleStem];
   visibleElementCounts[visibleElement]++;
-  if(visibleElement===dmElement||({"木":"水","火":"木","土":"火","金":"土","水":"金"} as Record<Element,Element>)[visibleElement]===dmElement) {
+  if(visibleElement===dmElement||generates(visibleElement,dmElement)) {
    const evidence:BaziSupportEvidence={pillar:label,source:"天干",stem:visibleStem,element:visibleElement,kind:visibleElement===dmElement?"同类":"印星"};
    supportEvidence.push(evidence);
   }
   for(const hidden of HIDDEN_STEMS[pillar.branch as Branch]) {
    hiddenStemElementCounts[hidden.element]++;
-   if(hidden.element===dmElement||({"木":"水","火":"木","土":"火","金":"土","水":"金"} as Record<Element,Element>)[hidden.element]===dmElement) {
+   if(hidden.element===dmElement||generates(hidden.element,dmElement)) {
     const evidence:BaziSupportEvidence={pillar:label,source:"藏干",stem:hidden.stem,element:hidden.element,hiddenRole:hidden.role,kind:hidden.element===dmElement?"同类":"印星"};
     supportEvidence.push(evidence);
     if(hidden.element===dmElement) roots.push(evidence);
