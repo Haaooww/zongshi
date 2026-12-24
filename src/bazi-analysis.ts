@@ -86,6 +86,7 @@ export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
     pillars,
     branchPairs,
     branchGroups,
+    stemPairs,
     warnings: [
       "节气交节时刻由调用方提供；若来源或时区错误，四柱月柱与年柱可能随之错误。",
       "当前只计算四柱、藏干、十神及地支关系；已补充十二长生与天干五合关系标记；尚未计算大运、流年、格局、旺衰、调候或用神。"
