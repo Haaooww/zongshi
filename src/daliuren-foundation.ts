@@ -83,3 +83,22 @@ export function buildDaLiuRenFoundation(input: DaLiuRenInput): DaLiuRenFoundatio
   };
 }
 export const DALIUREN_FOUNDATION_RULE_VERSION = "daliuren-month-general-plate-v1";
+
+export type DayNight = "昼占" | "夜占";
+export interface NoblemanResolution {
+  dayStem: Stem;
+  dayNight: DayNight;
+  branch: Branch;
+  ruleVersion: "daliuren-nobleman-day-night-v1";
+}
+/** Common 甲戊庚牛羊、乙己鼠猴乡、丙丁猪鸡位、壬癸蛇兔藏、六辛逢马虎 mapping. */
+const NOBLEMAN: Readonly<Record<Stem, readonly [Branch, Branch]>> = {
+  甲:["丑","未"], 乙:["子","申"], 丙:["亥","酉"], 丁:["亥","酉"], 戊:["丑","未"],
+  己:["子","申"], 庚:["丑","未"], 辛:["午","寅"], 壬:["巳","卯"], 癸:["巳","卯"]
+};
+export function resolveDaLiuRenNobleman(dayStem: Stem, dayNight: DayNight): NoblemanResolution {
+  if (!(STEMS as readonly string[]).includes(dayStem)) throw new Error("日干无效");
+  if (dayNight !== "昼占" && dayNight !== "夜占") throw new Error("昼夜占必须明确");
+  const pair = NOBLEMAN[dayStem];
+  return { dayStem, dayNight, branch: pair[dayNight === "昼占" ? 0 : 1], ruleVersion: "daliuren-nobleman-day-night-v1" };
+}
