@@ -283,3 +283,5 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - Added conservative Da Liu Ren 初传 handling for unambiguous single 下贼上 (重审) and single 上克下 (元首) cases. Multiple candidates, mixed conflict and no-ke-zei cases remain explicitly deferred to special methods; the UI exposes this decision and only offers the unique candidate as a reviewable choice.
 - Added `docs/CORE_COMPLETENESS_MATRIX.md` to list completed foundations and outstanding core work honestly.
 - CI/APK workflow changed to manual-only triggering. No intermediate APK should be generated for each source commit; the complete batch will be verified and packaged once at the end.
+
+- Additional rule audit corrections: Liuyao tomb candidates now check whether month/day arrives at the line element's tomb branch (rather than incorrectly comparing the line's own branch to its tomb branch); BaZi support/resource and control directions use the canonical generating/controlling relations; Da Liu Ren 重审 uses the lower offending branch, while 元首 uses the upper controlling branch. Regression cases were added for these boundaries. These changes are not yet run through the final batch CI.
