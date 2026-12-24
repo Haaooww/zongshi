@@ -145,7 +145,11 @@ export function interpretLiuYaoForUser(input: {
 
   const why = [
     "本次占问类别为「" + input.category + "」，主用神为第" + useful.position + "爻「" + useful.kin + "」，地支" + useful.branch + "，五行" + useful.element + "。",
+    "卦属" + analysis.hexagramStructure.palace + "宫「" + analysis.hexagramStructure.palaceStage + "」，世爻第" + analysis.shiYing.shi.position + "爻，应爻第" + analysis.shiYing.ying.position + "爻。",
     "用神月令状态为「" + useful.seasonalStrength + "」，旬空状态为「" + useful.voidState + "」。",
+    ...analysis.shiYing.signals.map(x => "世应关系：" + x),
+    ...analysis.judgementLedger.interactions.slice(0, 5).map(x => "地支关系候选：" + x.relation + "（" + x.positions.join("、") + "爻），" + x.verdict + "；" + x.unresolved.slice(0, 2).join("、")),
+    ...analysis.branchFormations.formations.slice(0, 4).map(x => "组合结构：" + x.kind + "（" + x.branches.join("、") + "），" + x.status + "；" + x.cautions[0]),
     ...profile.readingFocus.map(x => "事项取象提示：" + x),
     ...(useful.kin !== profile.primaryKin ? ["当前选定六亲为「" + useful.kin + "」，与此事项常见主用神「" + profile.primaryKin + "」不同；请确认是否因具体问法而调整。"] : []),
     ...roleSummary("原神", originals),
