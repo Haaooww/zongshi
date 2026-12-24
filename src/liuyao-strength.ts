@@ -37,7 +37,7 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
     if(positions.has(line.position)) throw new Error("爻位不可重复："+line.position);
     positions.add(line.position);
   }
-  return {monthBranch,dayBranch,seasonElement,monthElement,dayElement,ruleVersion:"liuyao-month-day-strength-v2",
+  return {monthBranch,dayBranch,seasonElement,monthElement,dayElement,ruleVersion:"liuyao-month-day-strength-v3",
     lines:lines.map(line=>{
       const monthBranchRelations=branchPairRelations(line.branch,monthBranch), dayBranchRelations=branchPairRelations(line.branch,dayBranch);
       const monthRelation=elementRelation(monthElement,line.element), dayRelation=elementRelation(dayElement,line.element);
