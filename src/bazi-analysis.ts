@@ -41,7 +41,7 @@ export interface BaziAnalysisReport {
  * four-pillar chart. It does not calculate strength, useful gods, luck cycles,
  * or make a destiny judgement.
  */
-export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
+export function analyzeBazi(input: BaziInput, luckCycleOptions?: Omit<BaZiLuckCycleInput, "monthPillar" | "yearStem">): BaziAnalysisReport {
   const chart = calculateBaziFourPillars(input);
   const keys: BaziPillarKey[] = ["year", "month", "day", "hour"];
   const labels: Record<BaziPillarKey, string> = { year: "年柱", month: "月柱", day: "日柱", hour: "时柱" };
@@ -79,6 +79,11 @@ export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
       if (relation) stemPairs.push(relation);
     }
   }
+  const luckCycles = luckCycleOptions ? calculateBaZiLuckCycles({
+    ...luckCycleOptions,
+    monthPillar: { stem: chart.month.stem, branch: chart.month.branch },
+    yearStem: chart.year.stem
+  }) : undefined;
   return {
     engineId: "zongshi-bazi-foundation",
     engineVersion: "0.1.0",
@@ -89,6 +94,7 @@ export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
     branchPairs,
     branchGroups,
     stemPairs,
+    ...(luckCycles ? { luckCycles } : {}),
     warnings: [
       "节气交节时刻由调用方提供；若来源或时区错误，四柱月柱与年柱可能随之错误。",
       "当前只计算四柱、藏干、十神及地支关系；已补充十二长生与天干五合关系标记；大运干支序列仅在调用方提供经核定起运年龄/时刻后生成；流年、格局、旺衰、调候或用神仍未计算。"
