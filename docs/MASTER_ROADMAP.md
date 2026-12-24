@@ -248,3 +248,6 @@ Additional code staged after the previous batch note:
 - New regression fixtures cover these additions and are pending the consolidated test/typecheck run.
 
 Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from this branch. The last successful main-branch standalone APK remains the only release candidate until the consolidated release gate is green.
+
+- Da Liu Ren was extended with the twelve 中气 → 月将 lookup, common day/night 贵人 mapping, and a four-lessons calculator using an explicit ten-stem 寄宫 table. The four-lessons layer only labels 上克下 / 下贼上 candidates; it does not select 三传.
+- The Da Liu Ren screen now exposes the plate and four-lessons foundation for manual, auditable input. The current UI deliberately requires the user to supply the month general, nobleman branch, direction, day stem and day branch.
