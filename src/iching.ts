@@ -31,6 +31,10 @@ export function castFromCoins(throws: readonly (readonly Coin[])[]): HexagramCas
   };
 }
 export function tossThreeCoins(random: () => number = Math.random): [Coin,Coin,Coin] {
-  const toss = (): Coin => random() < 0.5 ? 2 : 3;
+  const toss = (): Coin => {
+    const value = random();
+    if (!Number.isFinite(value) || value < 0 || value >= 1) throw new Error("随机源必须返回 [0, 1) 范围内的有限数字");
+    return value < 0.5 ? 2 : 3;
+  };
   return [toss(), toss(), toss()];
 }

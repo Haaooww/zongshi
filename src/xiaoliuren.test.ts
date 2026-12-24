@@ -22,6 +22,11 @@ test("counting wraps through the six palaces", () => {
   assert.equal(calculateXiaoLiuRen(7, 1, "子").finalPalace.name, "大安");
 });
 
+test("every double-hour maps to its sequential palace offset",()=>{
+ const branches=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+ branches.forEach((branch,index)=>assert.equal(calculateXiaoLiuRen(1,1,branch).finalPalace.name,XIAO_LIU_REN_PALACES[index].name));
+});
+
 test("invalid month, day and double-hour are rejected", () => {
   assert.throws(() => calculateXiaoLiuRen(0, 1, "子"));
   assert.throws(() => calculateXiaoLiuRen(1, 31, "子"));

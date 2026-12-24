@@ -73,25 +73,32 @@ function addCivilDay(date:string):string {
  * astronomical Jie boundaries. All date/time values are local wall time.
  */
 export function calculateBaziFourPillars(input:BaziInput):BaziChart {
-  const {year,month,day}=parseDate(input.date);
+  if (!input || typeof input !== "object") throw new Error("八字输入必须是有效对象");
+  const {year}=parseDate(input.date);
   const {hour,minute}=parseTime(input.time);
   const boundary=input.dayBoundary??"midnight";
+  if(boundary!=="midnight"&&boundary!=="zi-hour") throw new Error("日界规则只能是 midnight 或 zi-hour");
   if(!validLocalDateTime(input.lichunAt)) throw new Error("立春时间必须为有效的 YYYY-MM-DDTHH:mm");
+  if(!Array.isArray(input.jieBoundaries)) throw new Error("节气交节边界必须是数组");
   if(input.jieBoundaries.length===0) throw new Error("必须提供覆盖出生时刻的节（Jie）交节时间");
   for(const jie of input.jieBoundaries) {
-    if(!validLocalDateTime(jie.at)) throw new Error("节气交节时间格式无效");
+    if(!jie || typeof jie!=="object" || !validLocalDateTime(jie.at)) throw new Error("节气交节时间格式无效");
     if(!EARTHLY_BRANCHES.includes(jie.monthBranch)) throw new Error("节月地支无效");
   }
   const birthAt=input.date+"T"+input.time;
   const ordered=[...input.jieBoundaries].sort((a,b)=>a.at.localeCompare(b.at));
-  for(let i=1;i<ordered.length;i++) if(ordered[i-1].at===ordered[i].at) throw new Error("节气交节时间不能重复");
+  for(let i=1;i<ordered.length;i++) {
+    if(ordered[i-1].at===ordered[i].at) throw new Error("节气交节时间不能重复");
+    const previous=EARTHLY_BRANCHES.indexOf(ordered[i-1].monthBranch);
+    const expected=(previous+1)%12;
+    if(EARTHLY_BRANCHES[expected]!==ordered[i].monthBranch) throw new Error("节月地支顺序不连续：相邻节应按寅卯辰巳午未申酉戌亥子丑推进");
+  }
   const monthJie=[...ordered].reverse().find(j=>j.at<=birthAt);
   if(!monthJie) throw new Error("所提供的节气边界未覆盖出生时刻；需补充出生时刻之前最近一次交节");
   const yearNumber=year-(birthAt<input.lichunAt?1:0);
   const yearCycle=((yearNumber-4)%60+60)%60;
   const yearPillar=pillar(yearCycle%10,yearCycle%12);
   const monthBranchIndex=EARTHLY_BRANCHES.indexOf(monthJie.monthBranch);
-  if(monthBranchIndex<2) { /* 子、丑月仍属同一干支月序 */ }
   const monthOrdinal=(monthBranchIndex-2+12)%12;
   // 五虎遁: 甲己丙寅, 乙庚戊寅, 丙辛庚寅, 丁壬壬寅, 戊癸甲寅.
   const tigerStem=(yearCycle%10%5)*2+2;

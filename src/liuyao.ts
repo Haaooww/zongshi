@@ -90,7 +90,7 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
   const changedUpper = NAJIA[changedHexagram.upper].outer;
   const sixGods: SixGod[] = ["青龙","朱雀","勾陈","螣蛇","白虎","玄武"];
   const godStart: Record<string, number> = { "甲":0,"乙":0,"丙":1,"丁":1,"戊":2,"己":3,"庚":4,"辛":4,"壬":5,"癸":5 };
-  if (dayStem !== undefined && godStart[dayStem] === undefined) throw new Error("日干必须是甲乙丙丁戊己庚辛壬癸之一");
+  if (dayStem !== undefined && !Object.prototype.hasOwnProperty.call(godStart, dayStem)) throw new Error("日干必须是甲乙丙丁戊己庚辛壬癸之一");
   if (dayCycleIndex !== undefined && (!Number.isInteger(dayCycleIndex) || dayCycleIndex < 0 || dayCycleIndex > 59)) throw new Error("日干支循环序号必须是 0 至 59");
   const voidStart = dayCycleIndex === undefined ? -1 : (10 - Math.floor(dayCycleIndex / 10) * 2 + 12) % 12;
   const voidBranches: [string, string] = dayCycleIndex === undefined ? ["",""] : [EARTHLY_BRANCHES_FOR_LIUYAO[voidStart], EARTHLY_BRANCHES_FOR_LIUYAO[(voidStart + 1) % 12]];
@@ -105,7 +105,7 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
     return {
       position: index + 1, stem: pair.stem, branch, element,
       kin: sixKin(palaceElement, element),
-      ...(dayStem ? { sixGod: sixGods[(godStart[dayStem] + index) % 6] } : {}),
+      ...(dayStem !== undefined ? { sixGod: sixGods[(godStart[dayStem] + index) % 6] } : {}),
       ...(dayCycleIndex !== undefined ? { void: voidBranches.includes(branch) } : {}),
       shi: index + 1 === shiPosition, ying: index + 1 === yingPosition,
       changing,

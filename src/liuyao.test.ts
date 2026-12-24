@@ -38,10 +38,22 @@ test("all 64 King Wen hexagrams can be assigned to exactly one palace", () => {
   const bitsByTrigram: Record<string,string> = { "乾":"111", "兑":"110", "离":"101", "震":"100", "巽":"011", "坎":"010", "艮":"001", "坤":"000" };
   const all = allHexagrams();
   assert.equal(all.length, 64);
+  const palaceCounts = new Map<string, number>();
+  const sequenceKeys = new Set<string>();
+  const names = new Set<string>();
   for (const item of all) {
     const bits = bitsByTrigram[item.lower] + bitsByTrigram[item.upper];
-    assert.ok(buildLiuYaoChart(bits).palace);
+    const chart = buildLiuYaoChart(bits);
+    assert.ok(chart.palace);
+    names.add(item.name);
+    const key = chart.palace + ":" + chart.palaceSequence;
+    sequenceKeys.add(key);
+    palaceCounts.set(chart.palace, (palaceCounts.get(chart.palace) ?? 0) + 1);
   }
+  assert.equal(names.size, 64, "King Wen names must be unique");
+  assert.equal(sequenceKeys.size, 64, "each hexagram must occupy one unique palace sequence slot");
+  assert.equal(palaceCounts.size, 8, "all eight palaces must be represented");
+  for (const count of palaceCounts.values()) assert.equal(count, 8, "each palace must contain eight hexagrams");
 });
 
 test("moving lines include transformed Na Jia and keep original palace for six kin", () => {
