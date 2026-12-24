@@ -28,7 +28,7 @@ export function arrangeQiMenEightSpirits(input:QiMenEightSpiritsInput):QiMenEigh
  if(!Number.isInteger(input.chiefPalace)||input.chiefPalace<1||input.chiefPalace>9) throw new Error("值符宫必须为一至九宫");
  let start=input.chiefPalace;
  if(start===5) {
-  if(!input.center寄Palace||input.center寄Palace===5) throw new Error("值符落中五宫时必须明确指定寄宫");
+  if(!input.center寄Palace) throw new Error("值符落中五宫时必须明确指定寄宫");
   start=input.center寄Palace;
  }
  const startIndex=PALACE_RING.indexOf(start as Exclude<QiMenPalaceNo,5>);
