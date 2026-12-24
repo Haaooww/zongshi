@@ -123,15 +123,15 @@ export function buildLiuYaoEvidenceDossier(input: {
   if (input.chart.lines.some(line => line.changing)) globalSignals.push("本卦存在动爻，须联合本变卦、回头生克、进退神及动变爻间关系判断。");
   if (input.chart.lines.some(line => line.shi)) globalSignals.push("已识别世爻；世爻强弱仍须与用神及应爻关系合参。");
   if (input.fuShen.entries.length) globalSignals.push("本卦存在伏神，已生成飞伏五行与旺衰资料。");
-  if (input.interactions.candidates.length) globalSignals.push("发现" + input.interactions.candidates.length + "项六合/六冲候选，尚未裁定合绊或冲散。");
+  if (input.interactions.candidates.length) globalSignals.push("发现" + input.interactions.candidates.length + "项地支冲合刑害破候选，尚未完成条件裁定。");
   const unresolvedQuestions = [
     ...(!input.usefulGod ? ["尚未选定事项用神，无法形成用神—原神—忌神—仇神关系链。"] : []),
     ...(input.usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? ["用神多现，必须由占断者指定主用神。"] : []),
     ...(!input.chart.lines.some(line => line.void !== undefined) ? ["旬空资料未完整提供。"] : []),
-    "尚未根据占事类型建立专门取象、世应组合及六亲事件映射。",
+    "事项类别取用 profile 与世应分析已建立；具体事件映射仍须由占断者结合问题内容确认。",
     "合绊、冲散、三合局、三刑、入墓、冲墓、出墓及伏神出伏仍需逐项条件裁定。",
-    "应期目前只有地支信号候选，未建立跨月日历映射及候选优先级。",
-    "未纳入完整卦身、卦变反吟伏吟、六合卦/六冲卦对事项的系统化流派裁定。"
+    "应期已具备地支信号与候选日期排序接口；公历候选日期必须由可信历法数据源提供月日干支。",
+    "卦身尚未自动计算；须由用户选定流派规则或明确输入卦身爻位，避免把争议口诀固化为唯一算法。"
   ];
   return {
     ruleVersion: "liuyao-evidence-dossier-v1",
