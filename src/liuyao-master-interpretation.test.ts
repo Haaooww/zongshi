@@ -1,0 +1,30 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeLiuYao } from "./liuyao-analysis";
+import { buildLiuYaoChart } from "./liuyao";
+import { interpretLiuYaoForUser } from "./liuyao-master-interpretation";
+
+test("master interpretation explains why it refuses to judge an ambiguous useful god", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母"
+  });
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.equal(reading.status,"NEEDS_USEFUL_GOD");
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.plainAnswer,/多个同类用神/);
+});
+
+test("master interpretation produces a readable, evidence-linked answer after explicit useful-god selection", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母",
+    selectedCandidate: {source:"明爻",position:6}
+  });
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.ok(["偏向有利","偏向受阻","吉凶参半","暂不能定"].includes(reading.verdict));
+  assert.match(reading.plainAnswer,/主用神|证据/);
+  assert.ok(reading.why.some(line=>line.includes("主用神")));
+  assert.ok(reading.practicalGuidance.length>0);
+  assert.ok(reading.limitations.length>0);
+});
