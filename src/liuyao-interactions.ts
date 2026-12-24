@@ -1,13 +1,14 @@
 import { BRANCHES, BRANCH_ELEMENT, branchPairRelations, type Branch, type BranchRelation } from "./five-elements";
 import type { LiuYaoChart } from "./liuyao";
 
-export type LiuYaoInteractionKind = "合绊候选" | "冲散候选";
+export type LiuYaoInteractionKind = "合绊候选" | "冲散候选" | "刑害破候选";
+export type LiuYaoInteractionRelation = "六合" | "六冲" | "六害" | "六破" | "自刑" | "三刑";
 export interface LiuYaoInteractionEvidence {
   source: "爻与爻" | "爻与月建" | "爻与日辰" | "本爻与变爻";
   kind: LiuYaoInteractionKind;
   positions: number[];
   branches: Branch[];
-  relation: "六合" | "六冲";
+  relation: LiuYaoInteractionRelation;
   movingPositions: number[];
   voidPositions: number[];
   status: "待条件裁定";
@@ -48,9 +49,9 @@ export function auditLiuYaoInteractions(
   }
  }
  const candidates:LiuYaoInteractionEvidence[]=[];
- const add=(source:LiuYaoInteractionEvidence["source"],kind:LiuYaoInteractionKind,positions:number[],branches:Branch[],relation:"六合"|"六冲",movingPositions:number[],voidPositions:number[],extra:string[])=>{
+ const add=(source:LiuYaoInteractionEvidence["source"],kind:LiuYaoInteractionKind,positions:number[],branches:Branch[],relation:LiuYaoInteractionRelation,movingPositions:number[],voidPositions:number[],extra:string[])=>{
   candidates.push({source,kind,positions,branches,relation,movingPositions,voidPositions,status:"待条件裁定",evidence:[
-   relation==="六合"?"发现六合关系，记录为合绊候选，不直接判定合住。":"发现六冲关系，记录为冲散候选，不直接判定冲散。",
+   relation==="六合"?"发现六合关系，记录为合绊候选，不直接判定合住。":relation==="六冲"?"发现六冲关系，记录为冲散候选，不直接判定冲散。":"发现"+relation+"关系，记录为刑害破候选，不直接判定应事。",
    ...movingPositions.map(p=>p+"爻为动爻"),
    ...voidPositions.map(p=>p+"爻带旬空标记"),
    ...extra
@@ -61,28 +62,27 @@ export function auditLiuYaoInteractions(
   const relations=branchPairRelations(ba,bb);
   const moving=[a,b].filter(x=>x.changing).map(x=>x.position);
   const voids=[a,b].filter(x=>x.void===true).map(x=>x.position);
-  if(relations.includes("六合")) add("爻与爻","合绊候选",[a.position,b.position],[ba,bb],"六合",moving,voids,["爻位关系须结合主用神、动静及月日作用判断。"]);
-  if(relations.includes("六冲")) add("爻与爻","冲散候选",[a.position,b.position],[ba,bb],"六冲",moving,voids,["六冲可有冲动、冲开、冲散等不同作用，不能仅按关系名称定性。"]);
+  for(const relation of relations.filter(r=>["六合","六冲","六害","六破","自刑","三刑"].includes(r)) as LiuYaoInteractionRelation[]) add("爻与爻",relation==="六合"?"合绊候选":relation==="六冲"?"冲散候选":"刑害破候选",[a.position,b.position],[ba,bb],relation,moving,voids,["爻位关系须结合主用神、动静及月日作用判断；关系标签不直接等于吉凶。"]);
  }
  for(const line of lines) {
   const b=line.branch as Branch;
   const moving=line.changing?[line.position]:[];
   const voids=line.void===true?[line.position]:[];
   for(const [source,context] of [["爻与月建",month],["爻与日辰",day]] as const) {
-   const relation=branchPairRelations(b,context).find(r=>r==="六合"||r==="六冲");
-   if(relation) add(source,relation==="六合"?"合绊候选":"冲散候选",[line.position],[b,context],relation,moving,voids,["月日作用优先级、旺衰与是否冲空/合空须由专门规则裁定。"]);
+   const relation=branchPairRelations(b,context).find(r=>["六合","六冲","六害","六破","自刑","三刑"].includes(r)) as LiuYaoInteractionRelation|undefined;
+   if(relation) add(source,relation==="六合"?"合绊候选":relation==="六冲"?"冲散候选":"刑害破候选",[line.position],[b,context],relation,moving,voids,["月日作用优先级、旺衰与是否冲空/合空须由专门规则裁定。"]);
   }
   if(line.changing&&line.changedBranch) {
    const changed=line.changedBranch as Branch;
-   const relation=branchPairRelations(b,changed).find(r=>r==="六合"||r==="六冲");
-   if(relation) add("本爻与变爻",relation==="六合"?"合绊候选":"冲散候选",[line.position],[b,changed],relation,moving,voids,["本变爻关系与回头生克、进退神、伏吟反吟应联合判断。"]);
+   const relation=branchPairRelations(b,changed).find(r=>["六合","六冲","六害","六破","自刑","三刑"].includes(r)) as LiuYaoInteractionRelation|undefined;
+   if(relation) add("本爻与变爻",relation==="六合"?"合绊候选":relation==="六冲"?"冲散候选":"刑害破候选",[line.position],[b,changed],relation,moving,voids,["本变爻关系与回头生克、进退神、伏吟反吟应联合判断。"]);
   }
  }
  return {
   ruleVersion:"liuyao-interaction-candidates-v1",monthBranch:month,dayBranch:day,candidates,
   limitations:[
    "候选登记不等于合绊或冲散成立；不得直接转成吉凶结论。",
-   "尚未裁定旺衰、动静优先级、合中逢冲、冲中逢合、合化条件、月日力量及多重关系。",
+   "尚未裁定旺衰、动静优先级、合中逢冲、冲中逢合、刑害破的作用对象、合化条件、月日力量及多重关系。",
    "旬空、月破、日破、墓库、用神与原忌仇神关系必须进入后续综合层。",
    "不同六爻流派对合绊、冲散及冲开口径可能不同；本层保留证据供后续流派规则处理。"
   ]
