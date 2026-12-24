@@ -17,6 +17,7 @@ import { auditLiuYaoVoidAndTomb, type LiuYaoVoidTombReport } from "./liuyao-void
 import { analyzeLiuYaoShiYing, type LiuYaoShiYingReport } from "./liuyao-shiying-analysis";
 import { buildLiuYaoRoleEvidence, type LiuYaoRoleEvidenceReport } from "./liuyao-role-evidence";
 import { analyzeLiuYaoMovingLineNetwork, type LiuYaoMovingNetworkReport } from "./liuyao-moving-line-network";
+import { buildLiuYaoJudgementLedger, type LiuYaoJudgementLedgerReport } from "./liuyao-judgement-ledger";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
@@ -29,7 +30,7 @@ export interface LiuYaoAnalysisInput {
 }
 export interface LiuYaoAnalysisReport {
   engineId: "zongshi-liuyao-analysis";
-  engineVersion: "0.3.2";
+  engineVersion: "0.3.3";
   status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND" | "INVALID_USEFUL_GOD_SELECTION";
   input: {
     monthBranch: Branch;
@@ -55,6 +56,7 @@ export interface LiuYaoAnalysisReport {
   roleEvidence?: LiuYaoRoleEvidenceReport;
   movingNetwork: LiuYaoMovingNetworkReport;
   hexagramStructure: LiuYaoHexagramStructureReport;
+  judgementLedger: LiuYaoJudgementLedgerReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -106,6 +108,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   const roleEvidence = usefulGod ? buildLiuYaoRoleEvidence({ chart: input.chart, usefulGod, strength, environment, dynamics, voidTomb, fuShen }) : undefined;
   const movingNetwork = analyzeLiuYaoMovingLineNetwork(input.chart);
   const hexagramStructure = analyzeLiuYaoHexagramStructure(input.chart as LiuYaoChart);
+  const judgementLedger = buildLiuYaoJudgementLedger({ chart: input.chart, strength, environment, voidTomb, interactions, dynamics, ...(roleEvidence ? { roleEvidence } : {}) });
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
@@ -116,7 +119,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   warnings.push("卦宫阶段、游魂归魂及本卦纳支六合六冲逐对结构已纳入审计；不替代合绊、冲散、整卦定性与卦身流派规则。");
   return {
     engineId: "zongshi-liuyao-analysis",
-    engineVersion: "0.3.2",
+    engineVersion: "0.3.3",
     status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : usefulGod?.status === "MISSING_USEFUL_GOD" ? "USEFUL_GOD_NOT_FOUND" : usefulGod?.status === "INVALID_USEFUL_GOD_SELECTION" ? "INVALID_USEFUL_GOD_SELECTION" : "READY",
     input: {
       monthBranch,
