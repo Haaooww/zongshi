@@ -69,6 +69,10 @@ export function buildLiuYaoJudgementLedger(input: {
   voidTomb: LiuYaoVoidTombReport;
   interactions: LiuYaoInteractionAudit;
   dynamics: LiuYaoDynamicsReport;
+  advanceRetreat: AdvanceRetreatReport;
+  extendedDynamics: ExtendedDynamicsReport;
+  fuShenEmergence: FuShenEmergenceReport;
+  branchFormations: LiuYaoFormationReport;
   roleEvidence?: LiuYaoRoleEvidenceReport;
 }): LiuYaoJudgementLedgerReport {
   const strength = new Map(input.strength.lines.map(x => [x.position, x]));
