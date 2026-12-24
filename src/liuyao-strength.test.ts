@@ -1,9 +1,23 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {analyzeLiuYaoStrength,seasonalStrength} from "./liuyao-strength";
+
 test("seasonal 旺相休囚死 follows generating and controlling cycles",()=>{
  assert.equal(seasonalStrength("木","木"),"旺"); assert.equal(seasonalStrength("火","木"),"相");
  assert.equal(seasonalStrength("水","木"),"休"); assert.equal(seasonalStrength("金","木"),"囚"); assert.equal(seasonalStrength("土","木"),"死");
+});
+test("the four Earth-month branches use Earth as the seasonal element",()=>{
+ for(const month of ["辰","未","戌","丑"]){
+   const r=analyzeLiuYaoStrength([{position:1,branch:month as any,element:"土"}],month,"子");
+   assert.equal(r.seasonElement,"土",month+" must be an Earth month");
+   assert.equal(r.lines[0].seasonalStrength,"旺",month+" Earth line should be 旺 by this convention");
+ }
+});
+test("all twelve month branches map to the documented seasonal element",()=>{
+ const expected:Record<string,string>={寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",申:"金",酉:"金",戌:"土",亥:"水",子:"水",丑:"土"};
+ for(const [month,element] of Object.entries(expected)){
+   assert.equal(analyzeLiuYaoStrength([],month,"子").seasonElement,element,month);
+ }
 });
 test("month and day influences are reported independently with branch clashes",()=>{
  const r=analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"},{position:2,branch:"午",element:"火"}],"寅","午");

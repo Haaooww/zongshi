@@ -9,11 +9,14 @@ export interface LiuYaoLineStrength {
 }
 export interface LiuYaoStrengthReport {
   monthBranch:Branch; dayBranch:Branch; seasonElement:Element; monthElement:Element; dayElement:Element;
-  ruleVersion:"liuyao-month-day-strength-v1"; lines:LiuYaoLineStrength[];
+  ruleVersion:"liuyao-month-day-strength-v2"; lines:LiuYaoLineStrength[];
 }
+// Seasonal 旺相休囚死: the four Earth branches are treated as Earth months.
+// This is an explicit convention; schools differ in how they handle the seasonal
+// transition periods, so the report retains month-branch relations separately.
 const SEASON_ELEMENT:Readonly<Record<Branch,Element>> = {
-  寅:"木",卯:"木",辰:"木",巳:"火",午:"火",未:"火",
-  申:"金",酉:"金",戌:"金",亥:"水",子:"水",丑:"水"
+  寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",
+  申:"金",酉:"金",戌:"土",亥:"水",子:"水",丑:"土"
 };
 export function seasonalStrength(line:Element, season:Element):SeasonalStrength {
   if(line===season) return "旺";
@@ -27,7 +30,7 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
   if(!(BRANCHES as readonly string[]).includes(dayBranchInput)) throw new Error("日辰地支必须是子丑寅卯辰巳午未申酉戌亥之一");
   const monthBranch=monthBranchInput as Branch, dayBranch=dayBranchInput as Branch;
   const monthElement=BRANCH_ELEMENT[monthBranch], dayElement=BRANCH_ELEMENT[dayBranch], seasonElement=SEASON_ELEMENT[monthBranch];
-  return {monthBranch,dayBranch,seasonElement,monthElement,dayElement,ruleVersion:"liuyao-month-day-strength-v1",
+  return {monthBranch,dayBranch,seasonElement,monthElement,dayElement,ruleVersion:"liuyao-month-day-strength-v2",
     lines:lines.map(line=>{
       if(!Number.isInteger(line.position)||line.position<1||line.position>6) throw new Error("爻位必须是 1 至 6");
       const monthBranchRelations=branchPairRelations(line.branch,monthBranch), dayBranchRelations=branchPairRelations(line.branch,dayBranch);
@@ -44,4 +47,4 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
     })
   };
 }
-export const LIUYAO_STRENGTH_RULE_VERSION="liuyao-month-day-strength-v1";
+export const LIUYAO_STRENGTH_RULE_VERSION="liuyao-month-day-strength-v2";
