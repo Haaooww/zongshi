@@ -48,3 +48,25 @@ test("multiple visible or hidden candidates are not silently reduced to the firs
   assert.deepEqual(report.usefulCandidates.map(x=>x.position), [3,6]);
   assert.equal(report.entries.filter(x=>x.role==="用神候选").length, 2);
 });
+
+test("manual selection resolves a multiple useful god and leaves other candidates unselected", () => {
+  const duplicate = {
+    ...chart,
+    lines: chart.lines.map(line => line.position === 6 ? { ...line, kin: "妻财" } : line)
+  } as unknown as LiuYaoChart;
+  const report = analyzeUsefulGod(duplicate, "妻财", { source: "明爻", position: 6 });
+  assert.equal(report.status, "READY");
+  assert.deepEqual(report.selectedCandidate, { source: "明爻", position: 6 });
+  assert.equal(report.entries.find(entry => entry.position === 6 && entry.source === "明爻")?.role, "用神");
+  assert.equal(report.entries.find(entry => entry.position === 3 && entry.source === "明爻")?.role, "用神候选");
+});
+
+test("invalid manual candidate selection is rejected without falling back to the first candidate", () => {
+  const duplicate = {
+    ...chart,
+    lines: chart.lines.map(line => line.position === 6 ? { ...line, kin: "妻财" } : line)
+  } as unknown as LiuYaoChart;
+  const report = analyzeUsefulGod(duplicate, "妻财", { source: "伏神", position: 6 });
+  assert.equal(report.status, "INVALID_USEFUL_GOD_SELECTION");
+  assert.equal(report.usefulElement, null);
+});

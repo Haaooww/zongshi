@@ -1,7 +1,7 @@
 import type { LiuYaoChart, SixKin } from "./liuyao";
 import type { Branch } from "./five-elements";
 import { analyzeLiuYaoStrength, type LiuYaoStrengthReport } from "./liuyao-strength";
-import { analyzeUsefulGod, type UsefulGodReport } from "./liuyao-useful-god";
+import { analyzeUsefulGod, type UsefulGodReport, type UsefulGodCandidateSelection } from "./liuyao-useful-god";
 import { analyzeLiuYaoDynamics, type LiuYaoDynamicsReport } from "./liuyao-dynamics";
 import { analyzeAdvanceRetreat, type AdvanceRetreatProfile, type AdvanceRetreatReport } from "./liuyao-advance-retreat";
 import { analyzeFuShenStrength, type FuShenStrengthReport } from "./liuyao-fushen-strength";
@@ -12,13 +12,14 @@ export interface LiuYaoAnalysisInput {
   monthBranch: string;
   dayBranch: string;
   selectedKin?: SixKin;
+  selectedCandidate?: UsefulGodCandidateSelection;
   advanceRetreatProfile?: AdvanceRetreatProfile;
   includeChangedBranches?: boolean;
 }
 export interface LiuYaoAnalysisReport {
   engineId: "zongshi-liuyao-analysis";
   engineVersion: "0.1.0";
-  status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND";
+  status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND" | "INVALID_USEFUL_GOD_SELECTION";
   input: {
     monthBranch: Branch;
     dayBranch: Branch;
@@ -61,17 +62,18 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     dayBranch: input.dayBranch,
     includeChangedLines: input.includeChangedBranches ?? true
   });
-  const usefulGod = input.selectedKin ? analyzeUsefulGod(input.chart, input.selectedKin) : undefined;
+  const usefulGod = input.selectedKin ? analyzeUsefulGod(input.chart, input.selectedKin, input.selectedCandidate) : undefined;
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
+  if (usefulGod?.status === "INVALID_USEFUL_GOD_SELECTION") warnings.push("指定的用神来源或爻位不属于当前候选，已拒绝错误选择。");
   if (!input.selectedKin) warnings.push("尚未指定事项用神；用神关系链未计算。");
   warnings.push("当前日辰/月建须由调用方按选定历法、时区和流派口径提供；本引擎不自行推算节气换月、子时换日或真太阳时。");
   warnings.push("报告为可追踪的规则分析层，不是自动吉凶断语或应期结论。");
   return {
     engineId: "zongshi-liuyao-analysis",
     engineVersion: "0.1.0",
-    status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : usefulGod?.status === "MISSING_USEFUL_GOD" ? "USEFUL_GOD_NOT_FOUND" : "READY",
+    status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : usefulGod?.status === "MISSING_USEFUL_GOD" ? "USEFUL_GOD_NOT_FOUND" : usefulGod?.status === "INVALID_USEFUL_GOD_SELECTION" ? "INVALID_USEFUL_GOD_SELECTION" : "READY",
     input: {
       monthBranch,
       dayBranch,

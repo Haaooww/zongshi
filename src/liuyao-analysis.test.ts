@@ -47,3 +47,16 @@ test("seven-pair and eight-pair advance-retreat profiles remain independently se
   assert.equal(seven.advanceRetreat.profile, "zengshan-bu-yi-7-pair-v1");
   assert.equal(eight.advanceRetreat.profile, "zengshan-bu-yi-8-pair-v1");
 });
+
+test("explicit candidate selection is carried through the integrated analysis report", () => {
+  const chart = buildLiuYaoChart("111111");
+  const report = analyzeLiuYao({
+    chart,
+    monthBranch: "寅",
+    dayBranch: "子",
+    selectedKin: "父母",
+    selectedCandidate: { source: "明爻", position: 6 }
+  });
+  assert.equal(report.status, "READY");
+  assert.deepEqual(report.usefulGod?.selectedCandidate, { source: "明爻", position: 6 });
+});
