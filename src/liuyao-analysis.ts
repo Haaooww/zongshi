@@ -8,6 +8,7 @@ import { analyzeFuShenStrength, type FuShenStrengthReport } from "./liuyao-fushe
 import { analyzeLiuYaoBranchNetwork, type LiuYaoBranchNetworkReport } from "./liuyao-branch-network";
 import { analyzeLiuYaoEnvironment, type LiuYaoEnvironmentReport } from "./liuyao-environment";
 import { analyzeExtendedLiuYaoDynamics, type ExtendedDynamicsReport } from "./liuyao-extended-dynamics";
+import { auditLiuYaoInteractions, type LiuYaoInteractionAudit } from "./liuyao-interactions";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines">;
@@ -36,6 +37,7 @@ export interface LiuYaoAnalysisReport {
   branchNetwork: LiuYaoBranchNetworkReport;
   environment: LiuYaoEnvironmentReport;
   extendedDynamics: ExtendedDynamicsReport;
+  interactions: LiuYaoInteractionAudit;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -64,6 +66,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   const fuShen = analyzeFuShenStrength(input.chart, input.monthBranch, input.dayBranch);
   const environment = analyzeLiuYaoEnvironment(input.chart, input.monthBranch, input.dayBranch);
   const extendedDynamics = analyzeExtendedLiuYaoDynamics(input.chart, input.monthBranch, input.dayBranch);
+  const interactions = auditLiuYaoInteractions(input.chart, input.monthBranch, input.dayBranch);
   const branchNetwork = analyzeLiuYaoBranchNetwork(input.chart, {
     monthBranch: input.monthBranch,
     dayBranch: input.dayBranch,
@@ -95,11 +98,12 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     branchNetwork,
     environment,
     extendedDynamics,
+    interactions,
     ...(usefulGod ? { usefulGod } : {}),
     warnings,
     judgementBoundary: [
       "不得把旺相休囚、月日五行关系、地支冲合、动爻回头生克、进退神及伏神强弱简单相加成分数。",
-      "完整断卦仍需事项取用、原神忌神链、合绊冲散、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟仅为候选审计。",
+      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟及合绊冲散均为候选审计。",
       "任何合化、成局、出伏、填实或应期判断都必须由对应专门规则和经过核验的盘例支持。"
     ]
   };
