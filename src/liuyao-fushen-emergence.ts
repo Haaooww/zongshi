@@ -81,7 +81,7 @@ export function auditFuShenEmergenceCandidates(
       evidence.push("伏神季节强度偏弱，仍须结合日月生扶及旬空墓绝。");
     }
     const supportive = signals.some(signal => ["飞神生伏神", "伏神得月令旺相", "伏神逢日月冲飞", "飞神发动"].includes(signal));
-    const status = supportive ? "出伏条件待审" : signals.includes("飞神克伏神") || signals.includes("伏神休囚线索") ? "受压线索" : "未见明显信号";
+    const status: FuShenEmergenceEntry["status"] = supportive ? "出伏条件待审" : signals.includes("飞神克伏神") || signals.includes("伏神休囚线索") ? "受压线索" : "未见明显信号";
     if (!evidence.length) evidence.push("当前输入未触发已编码的伏神出伏候选信号。");
     return {
       position: hidden.position, hiddenBranch: hidden.branch as Branch,
