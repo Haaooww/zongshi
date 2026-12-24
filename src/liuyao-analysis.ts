@@ -16,6 +16,7 @@ import { auditLiuYaoBranchFormations, type LiuYaoFormationReport } from "./liuya
 import { auditLiuYaoVoidAndTomb, type LiuYaoVoidTombReport } from "./liuyao-void-tomb-audit";
 import { analyzeLiuYaoShiYing, type LiuYaoShiYingReport } from "./liuyao-shiying-analysis";
 import { buildLiuYaoRoleEvidence, type LiuYaoRoleEvidenceReport } from "./liuyao-role-evidence";
+import { analyzeLiuYaoMovingLineNetwork, type LiuYaoMovingNetworkReport } from "./liuyao-moving-line-network";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
@@ -52,6 +53,7 @@ export interface LiuYaoAnalysisReport {
   voidTomb: LiuYaoVoidTombReport;
   shiYing: LiuYaoShiYingReport;
   roleEvidence?: LiuYaoRoleEvidenceReport;
+  movingNetwork: LiuYaoMovingNetworkReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -101,6 +103,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   const voidTomb = auditLiuYaoVoidAndTomb(input.chart, input.monthBranch, input.dayBranch);
   const shiYing = analyzeLiuYaoShiYing(input.chart);
   const roleEvidence = usefulGod ? buildLiuYaoRoleEvidence({ chart: input.chart, usefulGod, strength, environment, dynamics, voidTomb, fuShen }) : undefined;
+  const movingNetwork = analyzeLiuYaoMovingLineNetwork(input.chart);
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
@@ -132,6 +135,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     voidTomb,
     shiYing,
     ...(roleEvidence ? { roleEvidence } : {}),
+    movingNetwork,
     interactions,
     ...(timing ? { timing } : {}),
     ...(usefulGod ? { usefulGod } : {}),
