@@ -67,13 +67,21 @@ export function interpretLiuYaoForUser(input: {
   const ledger = analysis.judgementLedger;
   const useful = ledger.lines.find(line => line.usefulRole === "用神")
     ?? ledger.lines.find(line => line.position === analysis.usefulGod?.selectedCandidate?.position && line.kin === analysis.input.selectedKin);
-  const originals = ledger.lines.filter(line => line.usefulRole === "原神");
-  const taboos = ledger.lines.filter(line => line.usefulRole === "忌神");
-  const roleSummary = (label: string, lines: typeof ledger.lines) => lines.map(line =>
-    label + "在第" + line.position + "爻（" + line.branch + line.element + "），" +
-    "月令" + line.seasonalStrength + "；" +
-    [...line.supportSignals, ...line.pressureSignals, ...line.movementSignals].join("、")
+  const originals = analysis.roleEvidence?.entries.filter(entry => entry.role === "原神") ?? [];
+  const taboos = analysis.roleEvidence?.entries.filter(entry => entry.role === "忌神") ?? [];
+  const roleSummary = (label: string, entries: typeof originals) => entries.map(entry =>
+    label + "（" + entry.source + "）第" + entry.position + "爻（" + entry.branch + "），" +
+    "季令" + entry.seasonalStrength + "；" +
+    [...entry.monthDayEvidence, ...entry.movementEvidence, ...entry.hiddenFlyingEvidence].join("、")
   );
+  const roleSupports = originals.flatMap(entry => [
+    ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["原神第" + entry.position + "爻得令（" + entry.seasonalStrength + "）"] : []),
+    ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "原神第" + entry.position + "爻：" + x)
+  ]);
+  const rolePressures = taboos.flatMap(entry => [
+    ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["忌神第" + entry.position + "爻得令（" + entry.seasonalStrength + "）"] : []),
+    ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "忌神第" + entry.position + "爻：" + x)
+  ]);
   if (!useful) {
     return {
       ...base, status: "NEEDS_MORE_EVIDENCE", headline: "主用神资料未能对应",
@@ -89,13 +97,13 @@ export function interpretLiuYaoForUser(input: {
   const support = unique([
     ...useful.supportSignals,
     ...(useful.seasonalStrength === "旺" || useful.seasonalStrength === "相" ? ["用神得月令季节支持（" + useful.seasonalStrength + "）"] : []),
-    ...originals.flatMap(line => line.supportSignals.map(x => "原神第" + line.position + "爻：" + x)),
+    ...roleSupports,
     ...ledger.hiddenEmergence.filter(x => x.status !== "条件不足").flatMap(x => x.evidence.map(y => "伏神出伏线索：" + y))
   ]);
   const pressure = unique([
     ...useful.pressureSignals,
     ...(useful.seasonalStrength === "囚" || useful.seasonalStrength === "死" ? ["用神失令（" + useful.seasonalStrength + "）"] : []),
-    ...taboos.flatMap(line => line.supportSignals.map(x => "忌神第" + line.position + "爻：" + x)),
+    ...rolePressures,
     ...useful.movementSignals.filter(x => /回头克|化泄|化制/.test(x))
   ]);
   const unresolved = unique([
