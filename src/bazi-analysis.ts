@@ -4,6 +4,7 @@ import { branchPairRelations, branchGroupRelations, type Branch, type BranchRela
 import { twelveGrowthStage, type TwelveGrowthStage } from "./bazi-twelve-growth";
 import { stemPairRelation, type StemPairRelation } from "./bazi-stem-relations";
 import { calculateBaZiLuckCycles, type BaZiLuckCycleReport, type BaZiLuckCycleInput } from "./bazi-luck-cycles";
+import { auditBaziStrengthEvidence, type BaziStrengthAuditReport } from "./bazi-strength-audit";
 
 export type BaziPillarKey = "year" | "month" | "day" | "hour";
 export interface BaziPillarAnalysis {
@@ -31,6 +32,7 @@ export interface BaziAnalysisReport {
   branchPairs: BaziBranchPairAnalysis[];
   branchGroups: ReturnType<typeof branchGroupRelations>;
   stemPairs: StemPairRelation[];
+  strengthEvidence: BaziStrengthAuditReport;
   luckCycles?: BaZiLuckCycleReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -43,6 +45,7 @@ export interface BaziAnalysisReport {
  */
 export function analyzeBazi(input: BaziInput, luckCycleOptions?: Omit<BaZiLuckCycleInput, "monthPillar" | "yearStem">): BaziAnalysisReport {
   const chart = calculateBaziFourPillars(input);
+  const strengthEvidence = auditBaziStrengthEvidence(chart);
   const keys: BaziPillarKey[] = ["year", "month", "day", "hour"];
   const labels: Record<BaziPillarKey, string> = { year: "年柱", month: "月柱", day: "日柱", hour: "时柱" };
   const pillars = keys.map(key => {
@@ -97,7 +100,7 @@ export function analyzeBazi(input: BaziInput, luckCycleOptions?: Omit<BaZiLuckCy
     ...(luckCycles ? { luckCycles } : {}),
     warnings: [
       "节气交节时刻由调用方提供；若来源或时区错误，四柱月柱与年柱可能随之错误。",
-      "当前只计算四柱、藏干、十神及地支关系；已补充十二长生与天干五合关系标记；大运干支序列仅在调用方提供经核定起运年龄/时刻后生成；流年、格局、旺衰、调候或用神仍未计算。"
+      "当前计算四柱、藏干、十神、地支关系、十二长生、天干五合关系标记，以及不打分的日主扶抑证据清单；尚未完成完整格局、调候、旺衰定级、用神与流年判断。"
     ],
     judgementBoundary: [
       "地支关系与天干五合标签不等于合化成功、冲散或吉凶；必须检查月令、透干、根气、位置和流派条件。",
