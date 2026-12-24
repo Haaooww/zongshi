@@ -276,3 +276,10 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao Liu Ren, Da Liu Ren, Mei Hua Yi Shu, Zi Wei palace layout, Qi Men earth plate, case lifecycle and backtest metrics. The complete batch remains unverified. Do not merge or publish an APK until unit tests, typecheck, standalone release bundle check and real-device acceptance are all green.
 
 - AI gateway foundation: added a consent-gated HTTPS client contract, bearer-token support, structured answer/provenance parsing, explicit guardrails that AI cannot alter engine calculations, and request timeout/cancellation. It is not live-connected until a trusted gateway endpoint and credential are configured; no API key is embedded in the APK.
+
+## Latest core-engine continuation (2026-12-24; verification pending)
+- Added an integrated Liuyao extended-dynamics audit: quiet line + day clash is classified conservatively as 暗动候选 / 日破候选 / 旬空受冲待辨 according to the configured seasonal strength evidence; single-line and whole-chart 伏吟/反吟 are surfaced as structural candidates only.
+- Added BaZi day-master support evidence inventory: visible stems and hidden stems are kept separate; same-element and resource evidence and roots are listed without arbitrary strength scores or forced 身强/身弱 labels.
+- Added conservative Da Liu Ren 初传 handling for unambiguous single 下贼上 (重审) and single 上克下 (元首) cases. Multiple candidates, mixed conflict and no-ke-zei cases remain explicitly deferred to special methods; the UI exposes this decision and only offers the unique candidate as a reviewable choice.
+- Added `docs/CORE_COMPLETENESS_MATRIX.md` to list completed foundations and outstanding core work honestly.
+- CI/APK workflow changed to manual-only triggering. No intermediate APK should be generated for each source commit; the complete batch will be verified and packaged once at the end.
