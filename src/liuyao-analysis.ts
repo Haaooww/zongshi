@@ -9,9 +9,10 @@ import { analyzeLiuYaoBranchNetwork, type LiuYaoBranchNetworkReport } from "./li
 import { analyzeLiuYaoEnvironment, type LiuYaoEnvironmentReport } from "./liuyao-environment";
 import { analyzeExtendedLiuYaoDynamics, type ExtendedDynamicsReport } from "./liuyao-extended-dynamics";
 import { auditLiuYaoInteractions, type LiuYaoInteractionAudit } from "./liuyao-interactions";
+import { auditLiuYaoTimingCandidates, type LiuYaoTimingAuditReport } from "./liuyao-timing-audit";
 
 export interface LiuYaoAnalysisInput {
-  chart: Pick<LiuYaoChart, "lines" | "hiddenLines">;
+  chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
   monthBranch: string;
   dayBranch: string;
   selectedKin?: SixKin;
@@ -38,6 +39,7 @@ export interface LiuYaoAnalysisReport {
   environment: LiuYaoEnvironmentReport;
   extendedDynamics: ExtendedDynamicsReport;
   interactions: LiuYaoInteractionAudit;
+  timing?: LiuYaoTimingAuditReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -73,6 +75,14 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     includeChangedLines: input.includeChangedBranches ?? true
   });
   const usefulGod = input.selectedKin ? analyzeUsefulGod(input.chart, input.selectedKin, input.selectedCandidate) : undefined;
+  const selectedUseful = usefulGod?.entries.find(entry => entry.role === "用神");
+  const timing = selectedUseful ? auditLiuYaoTimingCandidates({
+    usefulGodBranch: selectedUseful.branch as Branch,
+    monthBranch,
+    dayBranch,
+    voidBranches: input.chart.voidBranches as [Branch, Branch],
+    movingLines: input.chart.lines.filter(line => line.changing).map(line => ({ position: line.position, branch: line.branch as Branch }))
+  }) : undefined;
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
@@ -99,11 +109,12 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     environment,
     extendedDynamics,
     interactions,
+    ...(timing ? { timing } : {}),
     ...(usefulGod ? { usefulGod } : {}),
     warnings,
     judgementBoundary: [
       "不得把旺相休囚、月日五行关系、地支冲合、动爻回头生克、进退神及伏神强弱简单相加成分数。",
-      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟及合绊冲散均为候选审计。",
+      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟、合绊冲散及应期信号均为候选审计。",
       "任何合化、成局、出伏、填实或应期判断都必须由对应专门规则和经过核验的盘例支持。"
     ]
   };
