@@ -1,0 +1,17 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {analyzeLiuYaoStrength,seasonalStrength} from "./liuyao-strength";
+test("seasonal 旺相休囚死 follows generating and controlling cycles",()=>{
+ assert.equal(seasonalStrength("木","木"),"旺"); assert.equal(seasonalStrength("火","木"),"相");
+ assert.equal(seasonalStrength("水","木"),"休"); assert.equal(seasonalStrength("金","木"),"囚"); assert.equal(seasonalStrength("土","木"),"死");
+});
+test("month and day influences are reported independently with branch clashes",()=>{
+ const r=analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"},{position:2,branch:"午",element:"火"}],"寅","午");
+ assert.equal(r.seasonElement,"木"); assert.equal(r.lines[0].seasonalStrength,"休");
+ assert.deepEqual(r.lines[0].dayBranchRelations,["六冲"]); assert.ok(r.lines[0].notes.includes("日辰冲爻"));
+ assert.deepEqual(r.lines[1].dayBranchRelations,["自刑"]);
+});
+test("invalid branches are rejected",()=>{
+ assert.throws(()=>analyzeLiuYaoStrength([],"春","子"),/月建地支/);
+ assert.throws(()=>analyzeLiuYaoStrength([],"寅","星期一"),/日辰地支/);
+});
