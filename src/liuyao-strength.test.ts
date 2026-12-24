@@ -15,9 +15,7 @@ test("the four Earth-month branches use Earth as the seasonal element",()=>{
 });
 test("all twelve month branches map to the documented seasonal element",()=>{
  const expected:Record<string,string>={寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",申:"金",酉:"金",戌:"土",亥:"水",子:"水",丑:"土"};
- for(const [month,element] of Object.entries(expected)){
-   assert.equal(analyzeLiuYaoStrength([],month,"子").seasonElement,element,month);
- }
+ for(const [month,element] of Object.entries(expected)) assert.equal(analyzeLiuYaoStrength([],month,"子").seasonElement,element,month);
 });
 test("month and day influences are reported independently with branch clashes",()=>{
  const r=analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"},{position:2,branch:"午",element:"火"}],"寅","午");
@@ -25,7 +23,9 @@ test("month and day influences are reported independently with branch clashes",(
  assert.deepEqual(r.lines[0].dayBranchRelations,["六冲"]); assert.ok(r.lines[0].notes.includes("日辰冲爻"));
  assert.deepEqual(r.lines[1].dayBranchRelations,["自刑"]);
 });
-test("invalid branches are rejected",()=>{
+test("invalid branches, mismatched branch-element pairs and duplicate positions are rejected",()=>{
  assert.throws(()=>analyzeLiuYaoStrength([],"春","子"),/月建地支/);
  assert.throws(()=>analyzeLiuYaoStrength([],"寅","星期一"),/日辰地支/);
+ assert.throws(()=>analyzeLiuYaoStrength([{position:1,branch:"子",element:"火"}],"寅","子"),/爻支与爻五行不一致/);
+ assert.throws(()=>analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"},{position:1,branch:"午",element:"火"}],"寅","子"),/爻位不可重复/);
 });

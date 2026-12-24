@@ -11,9 +11,8 @@ export interface LiuYaoStrengthReport {
   monthBranch:Branch; dayBranch:Branch; seasonElement:Element; monthElement:Element; dayElement:Element;
   ruleVersion:"liuyao-month-day-strength-v2"; lines:LiuYaoLineStrength[];
 }
-// Seasonal 旺相休囚死: the four Earth branches are treated as Earth months.
-// This is an explicit convention; schools differ in how they handle the seasonal
-// transition periods, so the report retains month-branch relations separately.
+// Explicit convention: 寅卯木、巳午火、申酉金、亥子水; 辰戌丑未土.
+// Seasonal transition-day details vary by school and are not inferred here.
 const SEASON_ELEMENT:Readonly<Record<Branch,Element>> = {
   寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",
   申:"金",酉:"金",戌:"土",亥:"水",子:"水",丑:"土"
@@ -30,9 +29,16 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
   if(!(BRANCHES as readonly string[]).includes(dayBranchInput)) throw new Error("日辰地支必须是子丑寅卯辰巳午未申酉戌亥之一");
   const monthBranch=monthBranchInput as Branch, dayBranch=dayBranchInput as Branch;
   const monthElement=BRANCH_ELEMENT[monthBranch], dayElement=BRANCH_ELEMENT[dayBranch], seasonElement=SEASON_ELEMENT[monthBranch];
+  const positions=new Set<number>();
+  for(const line of lines){
+    if(!Number.isInteger(line.position)||line.position<1||line.position>6) throw new Error("爻位必须是 1 至 6");
+    if(!(BRANCHES as readonly string[]).includes(line.branch)) throw new Error("爻支必须是有效地支");
+    if(line.element!==BRANCH_ELEMENT[line.branch]) throw new Error("爻支与爻五行不一致："+line.branch);
+    if(positions.has(line.position)) throw new Error("爻位不可重复："+line.position);
+    positions.add(line.position);
+  }
   return {monthBranch,dayBranch,seasonElement,monthElement,dayElement,ruleVersion:"liuyao-month-day-strength-v2",
     lines:lines.map(line=>{
-      if(!Number.isInteger(line.position)||line.position<1||line.position>6) throw new Error("爻位必须是 1 至 6");
       const monthBranchRelations=branchPairRelations(line.branch,monthBranch), dayBranchRelations=branchPairRelations(line.branch,dayBranch);
       const monthRelation=elementRelation(monthElement,line.element), dayRelation=elementRelation(dayElement,line.element);
       const notes:string[]=[];
