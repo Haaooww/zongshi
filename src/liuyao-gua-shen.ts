@@ -28,7 +28,7 @@ export function resolveLiuYaoGuaShen(override?: LiuYaoGuaShenOverride): LiuYaoGu
       status: "待指定",
       explanation: [
         "尚未选择卦身算法或输入人工确认结果。",
-        "不同六爻传承的卦身起法存在差异；宗师不会在未选规则时擅自生成卦身。",
+        "不同六爻流派与传承的卦身起法存在差异；宗师不会在未选规则时擅自生成卦身。",
         "请按所采用的古籍/门派规则确认卦身爻位、地支及规则名称后录入。"
       ]
     };
