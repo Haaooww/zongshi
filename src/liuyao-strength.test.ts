@@ -2,15 +2,23 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {analyzeLiuYaoStrength,seasonalStrength,LIUYAO_STRENGTH_RULE_VERSION} from "./liuyao-strength";
 
-test("seasonal 旺相休囚死 follows generating and controlling cycles",()=>{
- assert.equal(seasonalStrength("木","木"),"旺"); assert.equal(seasonalStrength("火","木"),"相");
- assert.equal(seasonalStrength("水","木"),"休"); assert.equal(seasonalStrength("金","木"),"囚"); assert.equal(seasonalStrength("土","木"),"死");
+test("seasonal 旺相休囚死 follows the month-season perspective for every element pair",()=>{
+ const expected:Record<string,Record<string,string>>={
+  木:{木:"旺",火:"相",土:"死",金:"囚",水:"休"},
+  火:{木:"休",火:"旺",土:"相",金:"死",水:"囚"},
+  土:{木:"囚",火:"休",土:"旺",金:"相",水:"死"},
+  金:{木:"死",火:"囚",土:"休",金:"旺",水:"相"},
+  水:{木:"相",火:"死",土:"囚",金:"休",水:"旺"}
+ };
+ for(const [season,row] of Object.entries(expected))
+  for(const [line,result] of Object.entries(row))
+   assert.equal(seasonalStrength(line as any,season as any),result,season+" month / "+line+" line");
 });
 test("the four Earth-month branches use Earth as the seasonal element",()=>{
  for(const month of ["辰","未","戌","丑"]){
-   const r=analyzeLiuYaoStrength([{position:1,branch:month as any,element:"土"}],month,"子");
-   assert.equal(r.seasonElement,"土",month+" must be an Earth month");
-   assert.equal(r.lines[0].seasonalStrength,"旺",month+" Earth line should be 旺 by this convention");
+  const r=analyzeLiuYaoStrength([{position:1,branch:month as any,element:"土"}],month,"子");
+  assert.equal(r.seasonElement,"土",month+" must be an Earth month");
+  assert.equal(r.lines[0].seasonalStrength,"旺",month+" Earth line should be 旺 by this convention");
  }
 });
 test("all twelve month branches map to the documented seasonal element",()=>{
@@ -29,7 +37,6 @@ test("invalid branches, mismatched branch-element pairs and duplicate positions 
  assert.throws(()=>analyzeLiuYaoStrength([{position:1,branch:"子",element:"火"}],"寅","子"),/爻支与爻五行不一致/);
  assert.throws(()=>analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"},{position:1,branch:"午",element:"火"}],"寅","子"),/爻位不可重复/);
 });
-
 test("month and day element notes use the month/day as the source perspective",()=>{
  const r=analyzeLiuYaoStrength([
   {position:1,branch:"巳",element:"火"},
@@ -41,6 +48,6 @@ test("month and day element notes use the month/day as the source perspective",(
  assert.ok(r.lines[2].notes.includes("日辰五行生爻"));
  const dayControls=analyzeLiuYaoStrength([{position:1,branch:"巳",element:"火"}],"寅","子");
  assert.ok(dayControls.lines[0].notes.includes("日辰五行克爻"));
- assert.equal(r.ruleVersion,"liuyao-month-day-strength-v3");
- assert.equal(r.ruleVersion,LIUYAO_STRENGTH_RULE_VERSION,"report and exported engine rule versions must stay aligned");
+ assert.equal(r.ruleVersion,"liuyao-month-day-strength-v4");
+ assert.equal(r.ruleVersion,LIUYAO_STRENGTH_RULE_VERSION);
 });

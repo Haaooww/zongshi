@@ -9,7 +9,7 @@ export interface LiuYaoLineStrength {
 }
 export interface LiuYaoStrengthReport {
   monthBranch:Branch; dayBranch:Branch; seasonElement:Element; monthElement:Element; dayElement:Element;
-  ruleVersion:"liuyao-month-day-strength-v3"; lines:LiuYaoLineStrength[];
+  ruleVersion:"liuyao-month-day-strength-v4"; lines:LiuYaoLineStrength[];
 }
 // Explicit convention: 寅卯木、巳午火、申酉金、亥子水; 辰戌丑未土.
 // Seasonal transition-day details vary by school and are not inferred here.
@@ -17,12 +17,17 @@ const SEASON_ELEMENT:Readonly<Record<Branch,Element>> = {
   寅:"木",卯:"木",辰:"土",巳:"火",午:"火",未:"土",
   申:"金",酉:"金",戌:"土",亥:"水",子:"水",丑:"土"
 };
+/**
+ * 旺相休囚死 is evaluated from the month-season element toward the line:
+ * same = 旺; month generates line = 相; line generates month = 休;
+ * month controls line = 囚; line controls month = 死.
+ */
 export function seasonalStrength(line:Element, season:Element):SeasonalStrength {
   if(line===season) return "旺";
   if(generates(season,line)) return "相";
   if(generates(line,season)) return "休";
-  if(controls(line,season)) return "囚";
-  return "死";
+  if(controls(season,line)) return "囚";
+  return "死"; // the only remaining distinct-element case is line controls season
 }
 export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], monthBranchInput:string, dayBranchInput:string):LiuYaoStrengthReport {
   if(!(BRANCHES as readonly string[]).includes(monthBranchInput)) throw new Error("月建地支必须是子丑寅卯辰巳午未申酉戌亥之一");
@@ -37,7 +42,7 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
     if(positions.has(line.position)) throw new Error("爻位不可重复："+line.position);
     positions.add(line.position);
   }
-  return {monthBranch,dayBranch,seasonElement,monthElement,dayElement,ruleVersion:"liuyao-month-day-strength-v3",
+  return {monthBranch,dayBranch,seasonElement,monthElement,dayElement,ruleVersion:"liuyao-month-day-strength-v4",
     lines:lines.map(line=>{
       const monthBranchRelations=branchPairRelations(line.branch,monthBranch), dayBranchRelations=branchPairRelations(line.branch,dayBranch);
       const monthRelation=elementRelation(monthElement,line.element), dayRelation=elementRelation(dayElement,line.element);
@@ -53,4 +58,4 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
     })
   };
 }
-export const LIUYAO_STRENGTH_RULE_VERSION="liuyao-month-day-strength-v3";
+export const LIUYAO_STRENGTH_RULE_VERSION="liuyao-month-day-strength-v4";
