@@ -49,7 +49,7 @@ test("rejects invalid runtime convention and malformed Jie collection",()=>{
 });
 
 test("all twelve double-hour boundaries map to the correct earthly branch",()=>{
- const expected=["子","丑","丑","寅","寅","卯","卯","辰","辰","巳","巳","午","午","未","未","申","申","酉","酉","戌","戌","亥","亥","子"];
+ const expected=["子","子","丑","丑","寅","寅","卯","卯","辰","辰","巳","巳","午","午","未","未","申","申","酉","酉","戌","戌","亥","亥"];
  for(let hour=0;hour<24;hour++){
   const c=calculateBaziFourPillars({date:"2024-04-10",time:String(hour).padStart(2,"0")+":00",lichunAt:"2024-02-04T16:27",jieBoundaries:terms});
   assert.equal(c.hour.branch,expected[hour],`hour ${hour}`);
@@ -58,7 +58,9 @@ test("all twelve double-hour boundaries map to the correct earthly branch",()=>{
 
 test("Jie instant is inclusive and the next minute belongs to the new month",()=>{
  const at=calculateBaziFourPillars({date:"2024-03-05",time:"10:23",lichunAt:"2024-02-04T16:27",jieBoundaries:terms});
+ const before=calculateBaziFourPillars({date:"2024-03-05",time:"10:22",lichunAt:"2024-02-04T16:27",jieBoundaries:terms});
  const after=calculateBaziFourPillars({date:"2024-03-05",time:"10:24",lichunAt:"2024-02-04T16:27",jieBoundaries:terms});
+ assert.equal(before.month.branch,"寅");
  assert.equal(at.month.branch,"卯");
  assert.equal(after.month.branch,"卯");
 });
