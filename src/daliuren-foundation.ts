@@ -178,3 +178,20 @@ export function buildDaLiuRenFourLessons(
     ]
   };
 }
+
+export type DaLiuRenMonthGeneralTerm =
+  | "雨水" | "春分" | "谷雨" | "小满" | "夏至" | "大暑"
+  | "处暑" | "秋分" | "霜降" | "小雪" | "冬至" | "大寒";
+const MONTH_GENERAL_BY_TERM: Readonly<Record<DaLiuRenMonthGeneralTerm, Branch>> = {
+  雨水:"亥", 春分:"戌", 谷雨:"酉", 小满:"申", 夏至:"未", 大暑:"午",
+  处暑:"巳", 秋分:"辰", 霜降:"卯", 小雪:"寅", 冬至:"丑", 大寒:"子"
+};
+/** Resolves the traditional 月将 associated with an explicitly identified 中气 boundary. */
+export function resolveDaLiuRenMonthGeneral(term: DaLiuRenMonthGeneralTerm): {
+  solarTerm: DaLiuRenMonthGeneralTerm;
+  monthGeneral: Branch;
+  ruleVersion: "daliuren-month-general-zhongqi-v1";
+} {
+  if (!Object.prototype.hasOwnProperty.call(MONTH_GENERAL_BY_TERM, term)) throw new Error("中气名称无效");
+  return { solarTerm: term, monthGeneral: MONTH_GENERAL_BY_TERM[term], ruleVersion: "daliuren-month-general-zhongqi-v1" };
+}
