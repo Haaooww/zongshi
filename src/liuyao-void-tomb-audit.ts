@@ -5,7 +5,8 @@ export interface LiuYaoVoidTombEntry {
   position: number;
   branch: Branch;
   void: boolean;
-  voidKind: "动空" | "静空" | "不空";
+  voidKnown: boolean;
+  voidKind: "动空" | "静空" | "不空" | "未知";
   monthBreak: boolean;
   dayClash: boolean;
   tombBranch: Branch;
@@ -16,7 +17,7 @@ export interface LiuYaoVoidTombEntry {
 }
 export interface LiuYaoVoidTombReport {
   ruleVersion: "liuyao-void-tomb-audit-v1";
-  voidBranches: [Branch,Branch];
+  voidBranches: [Branch,Branch] | null;
   entries: LiuYaoVoidTombEntry[];
   limitations: string[];
 }
@@ -28,16 +29,18 @@ export function auditLiuYaoVoidAndTomb(
   chart: Pick<LiuYaoChart,"lines"|"voidBranches">, monthInput:string, dayInput:string
 ): LiuYaoVoidTombReport {
   if(!asBranch(monthInput)||!asBranch(dayInput)) throw new Error("月建或日辰地支无效");
-  const voidBranches = chart.voidBranches;
-  if(!Array.isArray(voidBranches)||voidBranches.length!==2||!voidBranches.every(asBranch)) throw new Error("旬空必须提供两个有效地支");
+  const rawVoidBranches = chart.voidBranches;
+  const voidKnown = Array.isArray(rawVoidBranches) && rawVoidBranches.length===2 && rawVoidBranches.every(asBranch);
+  const voidBranches: [Branch,Branch] | null = voidKnown ? [rawVoidBranches[0] as Branch,rawVoidBranches[1] as Branch] : null;
   const entries = chart.lines.map(line=>{
     if(!asBranch(line.branch)||BRANCH_ELEMENT[line.branch]!==line.element) throw new Error("爻支与五行不一致");
     const branch=line.branch, tombBranch=TOMB[line.element as Element];
-    const isVoid=voidBranches.includes(branch);
+    const isVoid=voidKnown && !!voidBranches?.includes(branch);
     const monthBreak=branchPairRelations(branch,monthInput).includes("六冲");
     const dayClash=branchPairRelations(branch,dayInput).includes("六冲");
     const tombedByMonth=monthInput===tombBranch, tombedByDay=dayInput===tombBranch;
     const signals:string[]=[];
+    if(!voidKnown) signals.push("旬空资料缺失，状态未知");
     if(isVoid) signals.push(line.changing?"动空候选":"静空候选");
     if(isVoid&&line.changing) signals.push("动爻旬空：须辨动不为空、冲空、填实等不同口径");
     if(monthBreak) signals.push("月破关系");
@@ -45,7 +48,7 @@ export function auditLiuYaoVoidAndTomb(
     if(tombedByMonth) signals.push("月建临本爻五行墓库候选");
     if(tombedByDay) signals.push("日辰临本爻五行墓库候选");
     return {
-      position:line.position,branch,void:isVoid,voidKind:isVoid?(line.changing?"动空":"静空"):"不空",
+      position:line.position,branch,void:isVoid,voidKnown,voidKind:!voidKnown?"未知":isVoid?(line.changing?"动空":"静空"):"不空",
       monthBreak,dayClash,tombBranch,tombedByMonth,tombedByDay,signals,
       cautions:[
         "旬空须结合旺衰、动静、日月冲合、动变及所问事项，不可一律视为无力。",
@@ -55,9 +58,9 @@ export function auditLiuYaoVoidAndTomb(
     };
   });
   return {
-    ruleVersion:"liuyao-void-tomb-audit-v1",voidBranches:[voidBranches[0] as Branch,voidBranches[1] as Branch],entries,
+    ruleVersion:"liuyao-void-tomb-audit-v1",voidBranches,entries,
     limitations:[
-      "旬空来自已排定日柱的空亡输入；若排盘时日柱错误，本层结果随之错误。",
+      "旬空来自已排定日柱的空亡输入；未提供有效日柱时状态标记为未知，不擅自当作不空。若排盘时日柱错误，本层结果随之错误。",
       "土爻墓库及辰戌丑未墓库口径存在流派差异；此处沿用木未、火戌、土辰、金丑、水辰的常见表。",
       "未纳入六甲旬首、纳音、月令深浅、动爻化墓与伏神入墓的完整条件裁定。"
     ]
