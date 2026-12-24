@@ -29,7 +29,7 @@ export interface LiuYaoAnalysisInput {
 }
 export interface LiuYaoAnalysisReport {
   engineId: "zongshi-liuyao-analysis";
-  engineVersion: "0.3.1";
+  engineVersion: "0.3.2";
   status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND" | "INVALID_USEFUL_GOD_SELECTION";
   input: {
     monthBranch: Branch;
@@ -113,9 +113,10 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   if (!input.selectedKin) warnings.push("尚未指定事项用神；用神关系链未计算。");
   warnings.push("当前日辰/月建须由调用方按选定历法、时区和流派口径提供；本引擎不自行推算节气换月、子时换日或真太阳时。");
   warnings.push("报告为可追踪的规则分析层，不是自动吉凶断语或应期结论。");
+  warnings.push("卦宫阶段、游魂归魂及本卦纳支六合六冲逐对结构已纳入审计；不替代合绊、冲散、整卦定性与卦身流派规则。");
   return {
     engineId: "zongshi-liuyao-analysis",
-    engineVersion: "0.3.1",
+    engineVersion: "0.3.2",
     status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : usefulGod?.status === "MISSING_USEFUL_GOD" ? "USEFUL_GOD_NOT_FOUND" : usefulGod?.status === "INVALID_USEFUL_GOD_SELECTION" ? "INVALID_USEFUL_GOD_SELECTION" : "READY",
     input: {
       monthBranch,
