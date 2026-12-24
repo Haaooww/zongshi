@@ -21,7 +21,7 @@ test("complete three-combination and three-meeting groups are only emitted when 
   assert.ok(complete.groups.some(group =>
     group.relation === "三合" && ["申", "子", "辰"].every(branch => group.branches.includes(branch as never))
   ));
-  const incomplete = analyzeLiuYaoBranchNetwork(chart, { monthBranch: "子" });
+  const incomplete = analyzeLiuYaoBranchNetwork(buildLiuYaoChart("000000"), { monthBranch: "子" });
   assert.ok(!incomplete.groups.some(group => group.relation === "三合" && group.branches.includes("申" as never)));
 });
 
