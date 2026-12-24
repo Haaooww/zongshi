@@ -4,11 +4,11 @@ import {analyzeLiuYaoStrength,seasonalStrength,LIUYAO_STRENGTH_RULE_VERSION} fro
 
 test("seasonal 旺相休囚死 follows the month-season perspective for every element pair",()=>{
  const expected:Record<string,Record<string,string>>={
-  木:{木:"旺",火:"相",土:"死",金:"囚",水:"休"},
-  火:{木:"休",火:"旺",土:"相",金:"死",水:"囚"},
-  土:{木:"囚",火:"休",土:"旺",金:"相",水:"死"},
-  金:{木:"死",火:"囚",土:"休",金:"旺",水:"相"},
-  水:{木:"相",火:"死",土:"囚",金:"休",水:"旺"}
+  木:{木:"旺",火:"相",土:"囚",金:"死",水:"休"},
+  火:{木:"休",火:"旺",土:"相",金:"囚",水:"死"},
+  土:{木:"死",火:"休",土:"旺",金:"相",水:"囚"},
+  金:{木:"囚",火:"死",土:"休",金:"旺",水:"相"},
+  水:{木:"相",火:"囚",土:"死",金:"休",水:"旺"}
  };
  for(const [season,row] of Object.entries(expected))
   for(const [line,result] of Object.entries(row))
