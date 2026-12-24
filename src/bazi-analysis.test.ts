@@ -41,12 +41,7 @@ test("invalid calendar inputs fail before any BaZi analysis is returned", () => 
 });
 
 test("integrated BaZi report optionally includes an explicitly parameterized luck-cycle sequence", () => {
-  const report = analyzeBazi({
-    year: { stem: "甲", branch: "辰" },
-    month: { stem: "戊", branch: "辰" },
-    day: { stem: "甲", branch: "子" },
-    hour: { stem: "甲", branch: "子" }
-  } as never, { sex:"男", startAgeYears:7, count:2 });
+  const report = analyzeBazi(input, { sex:"男", startAgeYears:7, count:2 });
   assert.equal(report.luckCycles?.direction, "顺行");
   assert.equal(report.luckCycles?.cycles.length, 2);
   assert.equal(report.luckCycles?.cycles[0].startAgeYears, 7);
