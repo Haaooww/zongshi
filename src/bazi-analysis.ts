@@ -1,6 +1,8 @@
 import { calculateBaziFourPillars, type BaziInput, type BaziChart } from "./bazi-four-pillars";
 import { analysePillar } from "./bazi-foundation";
-import { branchPairRelations, branchGroupRelations, type Branch, type BranchRelation } from "./five-elements";
+import { branchPairRelations, branchGroupRelations, type Branch, type BranchRelation, type Stem } from "./five-elements";
+import { twelveGrowthStage, type TwelveGrowthStage } from "./bazi-twelve-growth";
+import { stemPairRelation, type StemPairRelation } from "./bazi-stem-relations";
 
 export type BaziPillarKey = "year" | "month" | "day" | "hour";
 export interface BaziPillarAnalysis {
@@ -11,6 +13,7 @@ export interface BaziPillarAnalysis {
   ganzhi: string;
   stemTenGod: string;
   hiddenStems: Array<{ stem: string; role: string; element: string; tenGod: string }>;
+  twelveGrowthStage: TwelveGrowthStage;
 }
 export interface BaziBranchPairAnalysis {
   left: { key: BaziPillarKey; label: string; branch: Branch };
@@ -26,6 +29,7 @@ export interface BaziAnalysisReport {
   pillars: BaziPillarAnalysis[];
   branchPairs: BaziBranchPairAnalysis[];
   branchGroups: ReturnType<typeof branchGroupRelations>;
+  stemPairs: StemPairRelation[];
   warnings: string[];
   judgementBoundary: string[];
 }
@@ -49,7 +53,8 @@ export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
       branch: pillar.branch,
       ganzhi: pillar.ganzhi,
       stemTenGod: analysis.heavenlyStem.tenGod,
-      hiddenStems: analysis.earthlyBranch.hiddenStems
+      hiddenStems: analysis.earthlyBranch.hiddenStems,
+      twelveGrowthStage: twelveGrowthStage(chart.day.stem, pillar.branch)
     };
   });
   const branchNodes = keys.map(key => ({
@@ -65,6 +70,13 @@ export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
     }
   }
   const branchGroups = branchGroupRelations(branchNodes.map(node => node.branch));
+  const stemPairs: StemPairRelation[] = [];
+  for (let i = 0; i < keys.length; i++) {
+    for (let j = i + 1; j < keys.length; j++) {
+      const relation = stemPairRelation(chart[keys[i]].stem as Stem, chart[keys[j]].stem as Stem);
+      if (relation) stemPairs.push(relation);
+    }
+  }
   return {
     engineId: "zongshi-bazi-foundation",
     engineVersion: "0.1.0",
@@ -76,10 +88,10 @@ export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
     branchGroups,
     warnings: [
       "节气交节时刻由调用方提供；若来源或时区错误，四柱月柱与年柱可能随之错误。",
-      "当前只计算四柱、藏干、十神及地支关系；尚未计算大运、流年、格局、旺衰、调候或用神。"
+      "当前只计算四柱、藏干、十神及地支关系；已补充十二长生与天干五合关系标记；尚未计算大运、流年、格局、旺衰、调候或用神。"
     ],
     judgementBoundary: [
-      "地支关系标签不等于合化成功、冲散或吉凶；必须检查月令、透干、根气、位置和流派条件。",
+      "地支关系与天干五合标签不等于合化成功、冲散或吉凶；必须检查月令、透干、根气、位置和流派条件。",
       "本报告不提供命运结论、事件概率或专业决策建议。"
     ]
   };
