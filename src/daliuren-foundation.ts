@@ -49,7 +49,7 @@ export function buildDaLiuRenFoundation(input: DaLiuRenInput): DaLiuRenFoundatio
   if (input.generalDirection !== "顺布" && input.generalDirection !== "逆布") throw new Error("天将布法必须明确为顺布或逆布");
   if (input.dayStem !== undefined && !(STEMS as readonly string[]).includes(input.dayStem)) throw new Error("日干无效");
   // Earth plate is fixed 子至亥. Heaven plate rotates so 月将加占时.
-  const rotation = (hourIndex - monthIndex + 12) % 12;
+  const rotation = (monthIndex - hourIndex + 12) % 12;
   const generalStep = input.generalDirection === "顺布" ? 1 : -1;
   const positions = BRANCHES.map((earthBranch, earthIndex) => {
     const heavenBranch = BRANCHES[(earthIndex + rotation) % 12];
