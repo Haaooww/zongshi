@@ -20,8 +20,8 @@ export interface LiuYaoHexagramStructureReport {
   wanderingSoul: boolean;
   returningSoul: boolean;
   lineBranchPairs: LiuYaoBranchPairEvidence[];
-  completeSixCombinationPattern: boolean;
-  completeSixClashPattern: boolean;
+  sixCombinationPairCount: number;
+  sixClashPairCount: number;
   notes: string[];
 }
 
@@ -71,10 +71,8 @@ export function analyzeLiuYaoHexagramStructure(chart: LiuYaoChart): LiuYaoHexagr
     wanderingSoul: chart.palaceSequence === 7,
     returningSoul: chart.palaceSequence === 8,
     lineBranchPairs: pairs,
-    completeSixCombinationPattern: SIX_COMBINATIONS.every(([a,b]) =>
-      branches.some(x => x === a) && branches.some(x => x === b)),
-    completeSixClashPattern: SIX_CLASHES.every(([a,b]) =>
-      branches.some(x => x === a) && branches.some(x => x === b)),
+    sixCombinationPairCount: pairs.filter(pair => pair.relation === "六合").length,
+    sixClashPairCount: pairs.filter(pair => pair.relation === "六冲").length,
     notes: [
       "游魂、归魂按京房八宫宫序识别；宫序必须由可靠的六十四卦归宫资料提供。",
       "逐对六合、六冲仅表示本卦六爻纳支中出现对应地支组合，不等同于整卦六合/六冲定性。",
