@@ -1,7 +1,7 @@
 import { analyzeFuShen, type FuShenRelation } from "./liuyao-fushen";
 import { analyzeLiuYaoStrength, type SeasonalStrength } from "./liuyao-strength";
-import type { LiuYaoChart, FuShenLine, NaJiaLine } from "./liuyao";
-import type { BranchRelation, Element } from "./five-elements";
+import type { LiuYaoChart, FuShenLine } from "./liuyao";
+import type { Branch, BranchRelation, Element } from "./five-elements";
 
 export interface FuShenSideStrength {
   branch: string;
@@ -40,12 +40,12 @@ export function analyzeFuShenStrength(
 ): FuShenStrengthReport {
   const relationReport = analyzeFuShen(chart);
   const hiddenReport = analyzeLiuYaoStrength(
-    chart.hiddenLines.map(line => ({ position: line.position, branch: line.branch as any, element: line.element as Element })),
+    chart.hiddenLines.map(line => ({ position: line.position, branch: line.branch as Branch, element: line.element as Element })),
     monthBranch,
     dayBranch
   );
   const flyingReport = analyzeLiuYaoStrength(
-    chart.lines.map(line => ({ position: line.position, branch: line.branch as any, element: line.element as Element })),
+    chart.lines.map(line => ({ position: line.position, branch: line.branch as Branch, element: line.element as Element })),
     monthBranch,
     dayBranch
   );

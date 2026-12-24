@@ -47,10 +47,16 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
       const monthBranchRelations=branchPairRelations(line.branch,monthBranch), dayBranchRelations=branchPairRelations(line.branch,dayBranch);
       const monthRelation=elementRelation(monthElement,line.element), dayRelation=elementRelation(dayElement,line.element);
       const notes:string[]=[];
-      if(monthBranchRelations.includes("六冲")) notes.push("月建冲爻");
-      if(monthBranchRelations.includes("六合")) notes.push("月建合爻");
-      if(dayBranchRelations.includes("六冲")) notes.push("日辰冲爻");
-      if(dayBranchRelations.includes("六合")) notes.push("日辰合爻");
+      const addBranchNotes=(label:string,relations:BranchRelation[])=>{
+        if(relations.includes("六冲")) notes.push(label+"冲爻");
+        if(relations.includes("六合")) notes.push(label+"合爻");
+        if(relations.includes("六害")) notes.push(label+"害爻");
+        if(relations.includes("六破")) notes.push(label+"破爻");
+        if(relations.includes("三刑")) notes.push(label+"与爻构成子卯相刑");
+        if(relations.includes("自刑")) notes.push(label+"与爻同支自刑");
+      };
+      addBranchNotes("月建",monthBranchRelations);
+      addBranchNotes("日辰",dayBranchRelations);
       if(monthRelation==="我生") notes.push("月令五行生爻"); else if(monthRelation==="我克") notes.push("月令五行克爻");
       if(dayRelation==="我生") notes.push("日辰五行生爻"); else if(dayRelation==="我克") notes.push("日辰五行克爻");
       return {position:line.position,branch:line.branch,element:line.element,seasonalStrength:seasonalStrength(line.element,seasonElement),

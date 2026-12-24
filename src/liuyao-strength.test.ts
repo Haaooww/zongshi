@@ -51,3 +51,14 @@ test("month and day element notes use the month/day as the source perspective",(
  assert.equal(r.ruleVersion,"liuyao-month-day-strength-v4");
  assert.equal(r.ruleVersion,LIUYAO_STRENGTH_RULE_VERSION);
 });
+
+test("month/day branch notes expose harm, break, Zi-Mao punishment and self-punishment",()=>{
+ const ziMao=analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"}],"卯","子");
+ assert.ok(ziMao.lines[0].notes.includes("月建与爻构成子卯相刑"));
+ const harm=analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"}],"未","子");
+ assert.ok(harm.lines[0].notes.includes("月建害爻"));
+ const breakRelation=analyzeLiuYaoStrength([{position:1,branch:"子",element:"水"}],"酉","子");
+ assert.ok(breakRelation.lines[0].notes.includes("月建破爻"));
+ const self=analyzeLiuYaoStrength([{position:1,branch:"辰",element:"土"}],"辰","子");
+ assert.ok(self.lines[0].notes.includes("月建与爻同支自刑"));
+});

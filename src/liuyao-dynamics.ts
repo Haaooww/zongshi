@@ -61,6 +61,8 @@ export function analyzeLiuYaoDynamics(chart: Pick<LiuYaoChart, "lines">): LiuYao
     if (branchRelations.includes("六冲")) notes.push("本支与变支六冲");
     if (branchRelations.includes("六害")) notes.push("本支与变支六害");
     if (branchRelations.includes("六破")) notes.push("本支与变支六破");
+    if (branchRelations.includes("三刑")) notes.push("本支与变支子卯相刑");
+    if (branchRelations.includes("自刑")) notes.push("本支与变支同支自刑");
     if (branchRelations.length === 0 && effect === "无直接五行生克") notes.push("未见直接五行生克或已编码的地支关系");
     return { position: line.position, originalBranch, originalElement, changedBranch, changedElement, effect, branchRelations, notes };
   });
