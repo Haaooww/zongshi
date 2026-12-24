@@ -11,6 +11,7 @@ import { analyzeExtendedLiuYaoDynamics, type ExtendedDynamicsReport } from "./li
 import { auditLiuYaoInteractions, type LiuYaoInteractionAudit } from "./liuyao-interactions";
 import { auditLiuYaoTimingCandidates, type LiuYaoTimingAuditReport } from "./liuyao-timing-audit";
 import { auditFuShenEmergenceCandidates, type FuShenEmergenceReport } from "./liuyao-fushen-emergence";
+import { buildLiuYaoEvidenceDossier, type LiuYaoSynthesisReport } from "./liuyao-evidence-dossier";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
@@ -42,6 +43,7 @@ export interface LiuYaoAnalysisReport {
   interactions: LiuYaoInteractionAudit;
   timing?: LiuYaoTimingAuditReport;
   fuShenEmergence: FuShenEmergenceReport;
+  synthesis: LiuYaoSynthesisReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -86,6 +88,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     voidBranches: input.chart.voidBranches as [Branch, Branch],
     movingLines: input.chart.lines.filter(line => line.changing).map(line => ({ position: line.position, branch: line.branch as Branch }))
   }) : undefined;
+  const synthesis = buildLiuYaoEvidenceDossier({ chart: input.chart, strength, usefulGod, environment, interactions, dynamics, advanceRetreat, fuShen, extendedDynamics });
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
@@ -112,6 +115,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     environment,
     extendedDynamics,
     fuShenEmergence,
+    synthesis,
     interactions,
     ...(timing ? { timing } : {}),
     ...(usefulGod ? { usefulGod } : {}),
