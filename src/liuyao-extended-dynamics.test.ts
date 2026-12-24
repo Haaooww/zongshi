@@ -4,18 +4,18 @@ import { buildLiuYaoChart } from "./liuyao";
 import { analyzeExtendedLiuYaoDynamics } from "./liuyao-extended-dynamics";
 test("quiet 旺相 line clashed by day is only marked as hidden-movement candidate",()=>{
  const chart=buildLiuYaoChart("111111");
- const report=analyzeExtendedLiuYaoDynamics(chart,"寅","申");
+ const report=analyzeExtendedLiuYaoDynamics(chart,"子","午");
  assert.equal(report.lines[0].staticDayClash,"暗动候选");
 });
 test("quiet 休囚 line clashed by day is marked as day-break candidate",()=>{
  const chart=buildLiuYaoChart("111111");
- const report=analyzeExtendedLiuYaoDynamics(chart,"申","申");
+ const report=analyzeExtendedLiuYaoDynamics(chart,"寅","午");
  assert.equal(report.lines[0].staticDayClash,"日破候选");
 });
 test("void quiet line under day clash is not automatically called hidden movement",()=>{
  const chart=buildLiuYaoChart("111111");
  const lines=chart.lines.map((line,i)=>i===0?{...line,void:true}:line);
- const report=analyzeExtendedLiuYaoDynamics({...chart,lines},"寅","申");
+ const report=analyzeExtendedLiuYaoDynamics({...chart,lines},"子","午");
  assert.equal(report.lines[0].staticDayClash,"旬空受冲待辨");
 });
 test("same-branch moving transformation is a Fu Yin candidate",()=>{
