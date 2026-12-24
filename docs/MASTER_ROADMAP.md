@@ -299,3 +299,11 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - BaZi: added explicit 月令司令-stem audit, including hidden-stem role, ten-god mapping and 透干 evidence. The caller must supply the commander stem and source; no unverified 分日司令 table is assumed.
 - Qi Men: added an eight-spirit arrangement layer from an explicitly supplied 值符 palace and dun direction. Center-palace寄宫 must be explicit.
 - Source and test fixtures are committed to the batch branch. Per the current development instruction, test execution, bug-fixing passes and APK builds are deferred to the consolidated milestone.
+
+
+## 15. Further core expansion (2026-12-24; verification intentionally deferred)
+- Zi Wei: added a structured fourteen-main-star reference catalog (five-element attribution, star-system grouping, neutral keywords and analysis prompts) and twelve-palace opposite/trine relationship index. Actual star placement remains a separate astronomical/calendar-sensitive calculation.
+- Qi Men: added eight-door arrangement from explicit 值使门 and palace; added palace/star/door five-element relation audit for an already assembled plate.
+- Da Liu Ren: added 旬空 and 驿马 auxiliary calculation based on a supplied sexagenary day-cycle index and day branch.
+- BaZi: existing bazi-luck-cycles.ts already calculates directional decade pillars and derives direction from year-stem polarity and sex; no duplicate module was added. Starting age remains caller-supplied.
+- No tests, type checks, bug-fix pass or APK build were run in this batch, as requested.
