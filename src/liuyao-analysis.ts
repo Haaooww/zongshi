@@ -20,7 +20,7 @@ export interface LiuYaoAnalysisInput {
 }
 export interface LiuYaoAnalysisReport {
   engineId: "zongshi-liuyao-analysis";
-  engineVersion: "0.2.0";
+  engineVersion: "0.3.0";
   status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND" | "INVALID_USEFUL_GOD_SELECTION";
   input: {
     monthBranch: Branch;
