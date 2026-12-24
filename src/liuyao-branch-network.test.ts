@@ -41,3 +41,21 @@ test("invalid month/day branches and incomplete charts are rejected", () => {
   assert.throws(() => analyzeLiuYaoBranchNetwork(chart, { monthBranch: "13" }));
   assert.throws(() => analyzeLiuYaoBranchNetwork({ lines: chart.lines.slice(1) }));
 });
+
+test("all 144 month/day branch pairs preserve explicit nodes and only emit valid pair relations", () => {
+  const chart = buildLiuYaoChart("101010");
+  const branches = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+  for (const monthBranch of branches) {
+    for (const dayBranch of branches) {
+      const report = analyzeLiuYaoBranchNetwork(chart, { monthBranch, dayBranch });
+      assert.equal(report.nodes.filter(node => node.kind === "本卦爻").length, 6);
+      assert.equal(report.nodes.filter(node => node.kind === "月建").length, 1);
+      assert.equal(report.nodes.filter(node => node.kind === "日辰").length, 1);
+      for (const pair of report.pairs) {
+        assert.ok(pair.relations.length > 0);
+        assert.ok(report.nodes.some(node => node.id === pair.left.id));
+        assert.ok(report.nodes.some(node => node.id === pair.right.id));
+      }
+    }
+  }
+});
