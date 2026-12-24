@@ -36,6 +36,7 @@ export function auditLiuYaoVoidAndTomb(
     if(!asBranch(line.branch)||BRANCH_ELEMENT[line.branch]!==line.element) throw new Error("爻支与五行不一致");
     const branch=line.branch, tombBranch=TOMB[line.element as Element];
     const isVoid=voidKnown && !!voidBranches?.includes(branch);
+    const voidKind: LiuYaoVoidTombEntry["voidKind"] = !voidKnown ? "未知" : isVoid ? (line.changing ? "动空" : "静空") : "不空";
     const monthBreak=branchPairRelations(branch,monthInput).includes("六冲");
     const dayClash=branchPairRelations(branch,dayInput).includes("六冲");
     const tombedByMonth=monthInput===tombBranch, tombedByDay=dayInput===tombBranch;
@@ -48,7 +49,7 @@ export function auditLiuYaoVoidAndTomb(
     if(tombedByMonth) signals.push("月建临本爻五行墓库候选");
     if(tombedByDay) signals.push("日辰临本爻五行墓库候选");
     return {
-      position:line.position,branch,void:isVoid,voidKnown,voidKind:!voidKnown?"未知":isVoid?(line.changing?"动空":"静空"):"不空",
+      position:line.position,branch,void:isVoid,voidKnown,voidKind,
       monthBreak,dayClash,tombBranch,tombedByMonth,tombedByDay,signals,
       cautions:[
         "旬空须结合旺衰、动静、日月冲合、动变及所问事项，不可一律视为无力。",
