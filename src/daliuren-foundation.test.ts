@@ -97,3 +97,11 @@ test("no direct ke-zei candidates are explicitly deferred to non-ke-zei methods"
  assert.equal(result.status,"NO_KE_ZEI");
  assert.equal(result.initialBranch,null);
 });
+
+test("unique 上克下 selects 元首 from the upper controlling branch",()=>{
+ const lesson={name:"三课" as const,lower:"寅" as const,upper:"申" as const,relation:"上克下" as const};
+ const result=resolveDaLiuRenInitialTransmission({dayStem:"甲",dayBranch:"子",dayStemPalace:"寅",lessons:[lesson],keCandidates:[lesson],zeiCandidates:[],status:"KE_CANDIDATES",ruleVersion:"daliuren-four-lessons-foundation-v1",warnings:[]});
+ assert.equal(result.method,"元首");
+ assert.equal(result.initialBranch,"申");
+ assert.equal(result.candidateLessons[0],"三课");
+});
