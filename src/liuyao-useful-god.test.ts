@@ -70,3 +70,11 @@ test("invalid manual candidate selection is rejected without falling back to the
   assert.equal(report.status, "INVALID_USEFUL_GOD_SELECTION");
   assert.equal(report.usefulElement, null);
 });
+
+test("manual selection can explicitly choose a hidden-line useful god", () => {
+  const report = analyzeUsefulGod(chart, "父母", { source: "伏神", position: 3 });
+  assert.equal(report.status, "READY");
+  assert.deepEqual(report.selectedCandidate, { source: "伏神", position: 3 });
+  assert.equal(report.entries.find(entry => entry.source === "伏神" && entry.position === 3)?.role, "用神");
+  assert.equal(report.entries.filter(entry => entry.kin === "父母" && entry.role === "用神候选").length, 2);
+});

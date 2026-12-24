@@ -18,7 +18,7 @@ export interface LiuYaoAnalysisInput {
 }
 export interface LiuYaoAnalysisReport {
   engineId: "zongshi-liuyao-analysis";
-  engineVersion: "0.1.0";
+  engineVersion: "0.2.0";
   status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND" | "INVALID_USEFUL_GOD_SELECTION";
   input: {
     monthBranch: Branch;
@@ -72,7 +72,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   warnings.push("报告为可追踪的规则分析层，不是自动吉凶断语或应期结论。");
   return {
     engineId: "zongshi-liuyao-analysis",
-    engineVersion: "0.1.0",
+    engineVersion: "0.2.0",
     status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : usefulGod?.status === "MISSING_USEFUL_GOD" ? "USEFUL_GOD_NOT_FOUND" : usefulGod?.status === "INVALID_USEFUL_GOD_SELECTION" ? "INVALID_USEFUL_GOD_SELECTION" : "READY",
     input: {
       monthBranch,
