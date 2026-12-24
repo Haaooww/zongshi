@@ -154,7 +154,7 @@ export function buildLiuYaoJudgementLedger(input: {
   if (lines.some(x => x.pressureSignals.length)) globalEvidence.push("盘内存在空破冲克或墓库等压力性证据，须区分作用对象及是否成立。");
   if (adjudicated.length) globalEvidence.push("已把 " + adjudicated.length + " 项六合/六冲候选拆成支持、反向与待裁定证据。");
   if (advancedMovement.length) globalEvidence.push("已识别 " + advancedMovement.length + " 条进退神候选，需与用神旺衰和空破合看。");
-  if (hiddenEmergence.length) globalEvidence.push("已为 " + hiddenEmergence.length + 条伏神建立飞伏出伏条件账本。");
+  if (hiddenEmergence.length) globalEvidence.push("已为 " + hiddenEmergence.length + " 条伏神建立飞伏出伏条件账本。");
   if (formations.length) globalEvidence.push("已识别 " + formations.length + " 组地支三合/半合/三会/三刑结构候选。");
   return {
     ruleVersion: "liuyao-judgement-ledger-v1", lines, interactions: adjudicated, advancedMovement, hiddenEmergence, formations, globalEvidence,
