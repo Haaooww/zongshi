@@ -3,6 +3,7 @@ import { analysePillar } from "./bazi-foundation";
 import { branchPairRelations, branchGroupRelations, type Branch, type BranchRelation, type Stem } from "./five-elements";
 import { twelveGrowthStage, type TwelveGrowthStage } from "./bazi-twelve-growth";
 import { stemPairRelation, type StemPairRelation } from "./bazi-stem-relations";
+import { calculateBaZiLuckCycles, type BaZiLuckCycleReport, type BaZiLuckCycleInput } from "./bazi-luck-cycles";
 
 export type BaziPillarKey = "year" | "month" | "day" | "hour";
 export interface BaziPillarAnalysis {
@@ -30,6 +31,7 @@ export interface BaziAnalysisReport {
   branchPairs: BaziBranchPairAnalysis[];
   branchGroups: ReturnType<typeof branchGroupRelations>;
   stemPairs: StemPairRelation[];
+  luckCycles?: BaZiLuckCycleReport;
   warnings: string[];
   judgementBoundary: string[];
 }
@@ -89,7 +91,7 @@ export function analyzeBazi(input: BaziInput): BaziAnalysisReport {
     stemPairs,
     warnings: [
       "节气交节时刻由调用方提供；若来源或时区错误，四柱月柱与年柱可能随之错误。",
-      "当前只计算四柱、藏干、十神及地支关系；已补充十二长生与天干五合关系标记；尚未计算大运、流年、格局、旺衰、调候或用神。"
+      "当前只计算四柱、藏干、十神及地支关系；已补充十二长生与天干五合关系标记；大运干支序列仅在调用方提供经核定起运年龄/时刻后生成；流年、格局、旺衰、调候或用神仍未计算。"
     ],
     judgementBoundary: [
       "地支关系与天干五合标签不等于合化成功、冲散或吉凶；必须检查月令、透干、根气、位置和流派条件。",
