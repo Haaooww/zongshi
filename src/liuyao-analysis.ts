@@ -14,6 +14,7 @@ import { auditFuShenEmergenceCandidates, type FuShenEmergenceReport } from "./li
 import { buildLiuYaoEvidenceDossier, type LiuYaoSynthesisReport } from "./liuyao-evidence-dossier";
 import { auditLiuYaoBranchFormations, type LiuYaoFormationReport } from "./liuyao-branch-formations";
 import { auditLiuYaoVoidAndTomb, type LiuYaoVoidTombReport } from "./liuyao-void-tomb-audit";
+import { analyzeLiuYaoShiYing, type LiuYaoShiYingReport } from "./liuyao-shiying-analysis";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
@@ -48,6 +49,7 @@ export interface LiuYaoAnalysisReport {
   synthesis: LiuYaoSynthesisReport;
   branchFormations: LiuYaoFormationReport;
   voidTomb: LiuYaoVoidTombReport;
+  shiYing: LiuYaoShiYingReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -95,6 +97,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   const synthesis = buildLiuYaoEvidenceDossier({ chart: input.chart, strength, usefulGod, environment, interactions, dynamics, advanceRetreat, fuShen, extendedDynamics });
   const branchFormations = auditLiuYaoBranchFormations(input.chart, input.monthBranch, input.dayBranch, input.includeChangedBranches ?? true);
   const voidTomb = auditLiuYaoVoidAndTomb(input.chart, input.monthBranch, input.dayBranch);
+  const shiYing = analyzeLiuYaoShiYing(input.chart);
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
@@ -124,6 +127,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     synthesis,
     branchFormations,
     voidTomb,
+    shiYing,
     interactions,
     ...(timing ? { timing } : {}),
     ...(usefulGod ? { usefulGod } : {}),
