@@ -267,3 +267,6 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 - Backtest metrics foundation: preregistered binary forecasts now have accuracy, Brier score, log loss, climatology baseline skill and calibration bins; invalid timestamps, duplicate IDs and hindsight-ordered outcomes are rejected. This is an evaluation utility, not evidence that any metaphysical method is accurate.
 
 - Qi Men Dun Jia foundation: explicit 阳遁/阴遁 and 1–9 局 input now builds the nine-palace 地盘三奇六仪 rotation, with a dedicated app screen. It intentionally does not infer 局数 or fabricate 天盘九星、八门、八神、值符值使.
+
+- Case review lifecycle: actual outcomes append timestamped review history without rewriting the original prediction or calculation snapshot; empty and pre-registration review timestamps are rejected. The case UI now records append-only review entries.
+- Liuyao casting now accepts local cast time and an explicit midnight / Zi-hour day rollover convention; both are persisted into case snapshots for later reproducibility. Timezone conversion and true solar time remain separate calendar work.
