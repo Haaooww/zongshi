@@ -12,6 +12,7 @@ test("integrated Liuyao report exposes separate auditable layers without inventi
     selectedKin: "妻财"
   });
   assert.equal(report.engineId, "zongshi-liuyao-analysis");
+  assert.equal(report.engineVersion, "0.3.1");
   assert.equal(report.status, "READY");
   assert.equal(report.strength.lines.length, 6);
   assert.equal(report.dynamics.movingLineCount, 1);
