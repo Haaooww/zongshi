@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {analyzeLiuYaoStrength,seasonalStrength} from "./liuyao-strength";
+import {analyzeLiuYaoStrength,seasonalStrength,LIUYAO_STRENGTH_RULE_VERSION} from "./liuyao-strength";
 
 test("seasonal 旺相休囚死 follows generating and controlling cycles",()=>{
  assert.equal(seasonalStrength("木","木"),"旺"); assert.equal(seasonalStrength("火","木"),"相");
@@ -42,4 +42,5 @@ test("month and day element notes use the month/day as the source perspective",(
  const dayControls=analyzeLiuYaoStrength([{position:1,branch:"巳",element:"火"}],"寅","子");
  assert.ok(dayControls.lines[0].notes.includes("日辰五行克爻"));
  assert.equal(r.ruleVersion,"liuyao-month-day-strength-v3");
+ assert.equal(r.ruleVersion,LIUYAO_STRENGTH_RULE_VERSION,"report and exported engine rule versions must stay aligned");
 });
