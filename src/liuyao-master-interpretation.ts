@@ -115,8 +115,8 @@ export function interpretLiuYaoForUser(input: {
   const hasBreak = useful.conditionalSignals.some(x => /月破|日冲/.test(x));
   if (isVoid) pressure.push("用神处于" + useful.voidState + "状态，须辨动空、出空或填实条件");
   if (hasBreak) pressure.push("用神涉及月破或日冲候选，须结合旺衰及动静辨冲散、冲开或暗动");
-  const hasStrongSupport = useful.seasonalStrength === "旺" || useful.seasonalStrength === "相" || useful.supportSignals.some(x => /回头生|月令五行 同我|月令五行 我生/.test(x));
-  const hasStrongPressure = useful.seasonalStrength === "囚" || useful.seasonalStrength === "死" || useful.pressureSignals.some(x => /回头克|月令五行克爻|日辰五行克爻/.test(x)) || isVoid || hasBreak;
+  const hasStrongSupport = useful.seasonalStrength === "旺" || useful.seasonalStrength === "相" || useful.supportSignals.some(x => /回头生|月令五行 同我|月令五行 我生/.test(x)) || roleSupports.length > 0;
+  const hasStrongPressure = useful.seasonalStrength === "囚" || useful.seasonalStrength === "死" || useful.pressureSignals.some(x => /回头克|月令五行克爻|日辰五行克爻/.test(x)) || rolePressures.length > 0 || isVoid || hasBreak;
   let verdict: LiuYaoJudgementTone = "暂不能定";
   if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
   else if (hasStrongSupport && !hasStrongPressure) verdict = "偏向有利";
