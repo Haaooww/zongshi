@@ -30,6 +30,8 @@ test("BaZi analysis preserves pillar source labels in branch interaction pairs",
     assert.ok(pair.relations.length > 0);
   }
   assert.ok(Array.isArray(report.branchGroups));
+  assert.ok(report.pillars.every(pillar => typeof pillar.twelveGrowthStage === "string"));
+  assert.ok(Array.isArray(report.stemPairs));
   assert.ok(report.judgementBoundary.length >= 2);
 });
 
