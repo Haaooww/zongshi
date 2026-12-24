@@ -90,6 +90,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     advanceRetreat,
     fuShen,
     branchNetwork,
+    environment,
     ...(usefulGod ? { usefulGod } : {}),
     warnings,
     judgementBoundary: [
