@@ -10,6 +10,7 @@ import { analyzeLiuYaoEnvironment, type LiuYaoEnvironmentReport } from "./liuyao
 import { analyzeExtendedLiuYaoDynamics, type ExtendedDynamicsReport } from "./liuyao-extended-dynamics";
 import { auditLiuYaoInteractions, type LiuYaoInteractionAudit } from "./liuyao-interactions";
 import { auditLiuYaoTimingCandidates, type LiuYaoTimingAuditReport } from "./liuyao-timing-audit";
+import { auditFuShenEmergenceCandidates, type FuShenEmergenceReport } from "./liuyao-fushen-emergence";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
@@ -40,6 +41,7 @@ export interface LiuYaoAnalysisReport {
   extendedDynamics: ExtendedDynamicsReport;
   interactions: LiuYaoInteractionAudit;
   timing?: LiuYaoTimingAuditReport;
+  fuShenEmergence: FuShenEmergenceReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -68,6 +70,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   const fuShen = analyzeFuShenStrength(input.chart, input.monthBranch, input.dayBranch);
   const environment = analyzeLiuYaoEnvironment(input.chart, input.monthBranch, input.dayBranch);
   const extendedDynamics = analyzeExtendedLiuYaoDynamics(input.chart, input.monthBranch, input.dayBranch);
+  const fuShenEmergence = auditFuShenEmergenceCandidates(input.chart, fuShen, input.monthBranch, input.dayBranch);
   const interactions = auditLiuYaoInteractions(input.chart, input.monthBranch, input.dayBranch);
   const branchNetwork = analyzeLiuYaoBranchNetwork(input.chart, {
     monthBranch: input.monthBranch,
@@ -108,13 +111,14 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     branchNetwork,
     environment,
     extendedDynamics,
+    fuShenEmergence,
     interactions,
     ...(timing ? { timing } : {}),
     ...(usefulGod ? { usefulGod } : {}),
     warnings,
     judgementBoundary: [
       "不得把旺相休囚、月日五行关系、地支冲合、动爻回头生克、进退神及伏神强弱简单相加成分数。",
-      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟、合绊冲散及应期信号均为候选审计。",
+      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟、伏神出伏、合绊冲散及应期信号均为候选审计.",
       "任何合化、成局、出伏、填实或应期判断都必须由对应专门规则和经过核验的盘例支持。"
     ]
   };
