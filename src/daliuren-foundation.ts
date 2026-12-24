@@ -253,3 +253,60 @@ export function buildDaLiuRenThreeTransmissions(
     ]
   };
 }
+
+
+export interface DaLiuRenInitialTransmissionDecision {
+  status:"AUTO_REVIEW_REQUIRED"|"MULTIPLE_CANDIDATES_REQUIRE_SPECIAL_METHOD"|"MIXED_CONFLICT_REQUIRES_REVIEW"|"NO_KE_ZEI";
+  method:"重审"|"元首"|null;
+  initialBranch:Branch|null;
+  candidateLessons:FourLessonName[];
+  ruleVersion:"daliuren-single-ke-zei-initial-transmission-v1";
+  warnings:string[];
+}
+/**
+ * Resolves only the unambiguous single 贼克 cases:
+ * one 下贼上 -> 重审; one 上克下 -> 元首.
+ * Multiple candidates, mixed 克贼, and no 克贼 are explicitly deferred to
+ * 比用/涉害/遥克/昴星/别责/八专 or manual school-specific resolution.
+ */
+export function resolveDaLiuRenInitialTransmission(
+ report:DaLiuRenFourLessonsReport
+):DaLiuRenInitialTransmissionDecision {
+ if(report.zeiCandidates.length===1&&report.keCandidates.length===0) {
+  return {
+   status:"AUTO_REVIEW_REQUIRED",method:"重审",initialBranch:report.zeiCandidates[0].upper,
+   candidateLessons:[report.zeiCandidates[0].name],
+   ruleVersion:"daliuren-single-ke-zei-initial-transmission-v1",
+   warnings:["仅处理唯一一处下贼上；初传结果仍须结合昼夜、旬遁、课体及流派盘例复核。"]
+  };
+ }
+ if(report.keCandidates.length===1&&report.zeiCandidates.length===0) {
+  return {
+   status:"AUTO_REVIEW_REQUIRED",method:"元首",initialBranch:report.keCandidates[0].upper,
+   candidateLessons:[report.keCandidates[0].name],
+   ruleVersion:"daliuren-single-ke-zei-initial-transmission-v1",
+   warnings:["仅处理唯一一处上克下；初传结果仍须结合昼夜、旬遁、课体及流派盘例复核。"]
+  };
+ }
+ if(report.keCandidates.length&&report.zeiCandidates.length) {
+  return {
+   status:"MIXED_CONFLICT_REQUIRES_REVIEW",method:null,initialBranch:null,
+   candidateLessons:[...report.zeiCandidates,...report.keCandidates].map(item=>item.name),
+   ruleVersion:"daliuren-single-ke-zei-initial-transmission-v1",
+   warnings:["四课同时出现克与贼候选；本函数不擅自决定优先级，需按指定流派处理。"]
+  };
+ }
+ if(report.keCandidates.length>1||report.zeiCandidates.length>1) {
+  return {
+   status:"MULTIPLE_CANDIDATES_REQUIRE_SPECIAL_METHOD",method:null,initialBranch:null,
+   candidateLessons:[...report.zeiCandidates,...report.keCandidates].map(item=>item.name),
+   ruleVersion:"daliuren-single-ke-zei-initial-transmission-v1",
+   warnings:["多处克贼需进入比用、涉害等后续取传法；当前没有足够规则依据自动选择。"]
+  };
+ }
+ return {
+  status:"NO_KE_ZEI",method:null,initialBranch:null,candidateLessons:[],
+  ruleVersion:"daliuren-single-ke-zei-initial-transmission-v1",
+  warnings:["四课未发现直接克贼；需继续判断遥克、昴星、别责、八专等法。"]
+ };
+}
