@@ -2,6 +2,7 @@ import type { LiuYaoChart, SixKin } from "./liuyao";
 import { getLiuYaoQuestionProfile, type LiuYaoQuestionCategory } from "./liuyao-question-profiles";
 import type { LiuYaoAnalysisReport } from "./liuyao-analysis";
 import { getLiuYaoSixGodProfile } from "./liuyao-six-gods";
+import type { LiuYaoGuaShenReport } from "./liuyao-gua-shen";
 
 export interface LiuYaoReadingReport {
   version: "liuyao-reading-report-v1";
@@ -11,6 +12,7 @@ export interface LiuYaoReadingReport {
   hexagram: string;
   palace: string;
   palaceStage: string;
+  guaShen: LiuYaoGuaShenReport;
   shiYing: string[];
   usefulGodSection: string[];
   questionFocus: string[];
@@ -39,6 +41,7 @@ export function buildLiuYaoReadingReport(input: {
   analysis: LiuYaoAnalysisReport;
   questionCategory: LiuYaoQuestionCategory;
   selectedKin?: SixKin;
+  guaShen: LiuYaoGuaShenReport;
 }): LiuYaoReadingReport {
   const analysis = input.analysis;
   const questionProfile = getLiuYaoQuestionProfile(input.questionCategory);
@@ -90,6 +93,7 @@ export function buildLiuYaoReadingReport(input: {
     hexagram: input.chart.hexagram.name,
     palace: input.chart.palace,
     palaceStage: analysis.hexagramStructure.palaceStage,
+    guaShen: input.guaShen,
     shiYing,
     usefulGodSection,
     questionFocus: questionProfile.readingFocus,
