@@ -234,3 +234,17 @@ The following implementation work is staged on the `core-engine-batch` branch an
 - Regression fixtures have been added for the new modules, including all 144 month/day branch combinations. They are pending the next consolidated test run by design.
 
 Current batch state: IMPLEMENTING / TESTING PENDING. The current app release remains the last successful main-branch APK until this batch is merged and a new standalone APK passes the full release gate.
+
+
+## 10. Core engine expansion batch (2026-12-24; verification pending)
+
+Additional code staged after the previous batch note:
+
+- Liuyao environment audit: month/day branch pair relations, explicit void flags and five-element tomb-branch candidates are reported separately. It does not infer 暗动、日破、入墓成立、合绊 or final 吉凶.
+- The integrated Liuyao report now includes the environment audit, and the casting UI displays each line's flags and tomb-candidate note.
+- Xiao Liu Ren now has an explicit profile-driven calculator. Start palace, direction and month counting origin are supplied as versioned inputs; the legacy common method remains unchanged.
+- Da Liu Ren now has a first auditable plate layer: fixed earth plate, 月将加时 heaven-plate rotation and explicitly supplied 贵人 branch / general direction. Month-general derivation, day/night 贵人 selection, 四课 and 三传 remain unsupported; this is not a complete Da Liu Ren chart.
+- BaZi foundation analysis now includes the common yang-forward / yin-reverse 十二长生 mapping and the five 天干五合 pair labels. Combination labels do not imply successful 合化.
+- New regression fixtures cover these additions and are pending the consolidated test/typecheck run.
+
+Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from this branch. The last successful main-branch standalone APK remains the only release candidate until the consolidated release gate is green.
