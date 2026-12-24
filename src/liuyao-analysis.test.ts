@@ -25,7 +25,7 @@ test("integrated Liuyao report exposes separate auditable layers without inventi
 
 test("multiple useful-god candidates block automatic selection in the integrated report", () => {
   const chart = buildLiuYaoChart("111111");
-  const report = analyzeLiuYao({ chart, monthBranch: "寅", dayBranch: "子", selectedKin: "兄弟" });
+  const report = analyzeLiuYao({ chart, monthBranch: "寅", dayBranch: "子", selectedKin: "父母" });
   assert.equal(report.status, "REQUIRES_USEFUL_GOD_SELECTION");
   assert.equal(report.usefulGod?.status, "MULTIPLE_USEFUL_GOD");
   assert.ok(report.warnings.some(warning => warning.includes("人工确认")));
