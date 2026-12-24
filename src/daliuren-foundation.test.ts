@@ -7,7 +7,7 @@ test("month general is placed over occupation hour", () => {
     monthGeneral: "申", hourBranch: "子", noblemanBranch: "丑", generalDirection: "顺布"
   });
   const zi = report.positions.find(position => position.earthBranch === "子");
-  assert.equal(zi?.heavenBranch, "子");
+  assert.equal(zi?.heavenBranch, "申");
   assert.equal(report.positions.length, 12);
   assert.equal(report.positions[1].general, "贵人");
 });
