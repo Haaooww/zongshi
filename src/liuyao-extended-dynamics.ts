@@ -16,6 +16,7 @@ export interface ExtendedLineDynamics {
 export interface ExtendedDynamicsReport {
   monthBranch:Branch;
   dayBranch:Branch;
+  wholeChartPattern:"全卦伏吟候选"|"全卦反吟候选"|"非全卦伏吟反吟"|"无法判定";
   lines:ExtendedLineDynamics[];
   ruleVersion:"liuyao-hidden-movement-and-return-v1";
   warnings:string[];
@@ -74,8 +75,16 @@ export function analyzeExtendedLiuYaoDynamics(
   return {position:line.position,originalBranch:original,...(changedBranch?{changedBranch}:{}),seasonalStrength:strength,staticDayClash,...(transformation?{transformation}:{}),notes};
  });
  if(positions.size!==6) throw new Error("六爻资料必须包含完整六个爻位");
+ const ordered=[...chart.lines].sort((a,b)=>a.position-b.position);
+ const allChanging=ordered.every(line=>line.changing&&!!line.changedBranch);
+ let wholeChartPattern:ExtendedDynamicsReport["wholeChartPattern"]="无法判定";
+ if(allChanging) {
+  const allSame=ordered.every(line=>line.branch===line.changedBranch);
+  const allClash=ordered.every(line=>branchPairRelations(line.branch as Branch,line.changedBranch as Branch).includes("六冲"));
+  wholeChartPattern=allSame?"全卦伏吟候选":allClash?"全卦反吟候选":"非全卦伏吟反吟";
+ }
  return {
-  monthBranch:month,dayBranch:day,lines,ruleVersion:"liuyao-hidden-movement-and-return-v1",
+  monthBranch:month,dayBranch:day,wholeChartPattern,lines,ruleVersion:"liuyao-hidden-movement-and-return-v1",
   warnings:[
    "暗动/日破仅按本模块的旺相与日冲条件给出候选；旬空受冲、合住、月破及多重制化仍须另行处理。",
    "全卦伏吟/反吟候选仅按六爻逐位原支与变支相同/六冲识别；其他纳甲结构与流派定义仍须复核。",
