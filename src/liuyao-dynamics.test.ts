@@ -30,7 +30,8 @@ test("original controlling transformed is 化制 and branch clash is reported in
   assert.deepEqual(result.lines[0].branchRelations,["六冲"]);
 });
 test("static lines are not reported as moving lines", () => {
-  const result=analyzeLiuYaoDynamics({lines:[{position:1,branch:"子",element:"水",changing:false} as any]});
+  const full=chart("子","水","午","火");
+  const result=analyzeLiuYaoDynamics({lines:full.lines.map(line=>({...line,changing:false}))});
   assert.equal(result.movingLineCount,0);
 });
 test("incomplete transformed Na Jia is rejected", () => {
