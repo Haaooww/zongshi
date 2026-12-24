@@ -30,6 +30,7 @@ export interface LiuYaoLineJudgementLedgerEntry {
   movementSignals: string[];
   supportSignals: string[];
   pressureSignals: string[];
+  conditionalSignals: string[];
   unresolved: string[];
 }
 export interface LiuYaoInteractionAdjudication {
@@ -40,6 +41,7 @@ export interface LiuYaoInteractionAdjudication {
   candidate: "合绊候选" | "冲散候选";
   conditionSignals: string[];
   counterSignals: string[];
+  conditionalSignals: string[];
   unresolved: string[];
   verdict: "待人工/流派规则裁定";
 }
@@ -91,6 +93,7 @@ export function buildLiuYaoJudgementLedger(input: {
     const dayRelations = s?.dayBranchRelations.map(String) ?? [];
     const supportSignals: string[] = [];
     const pressureSignals: string[] = [];
+    const conditionalSignals: string[] = [];
     const unresolved: string[] = [];
     if (s?.seasonalStrength === "旺" || s?.seasonalStrength === "相") supportSignals.push("月令季节强度 " + s.seasonalStrength);
     if (s?.seasonalStrength === "休" || s?.seasonalStrength === "囚" || s?.seasonalStrength === "死") pressureSignals.push("月令季节强度 " + s.seasonalStrength);
@@ -98,12 +101,12 @@ export function buildLiuYaoJudgementLedger(input: {
     if (s?.monthElementRelation === "我克" || s?.monthElementRelation === "生我") pressureSignals.push("月令五行克制");
     if (s?.dayElementRelation === "我生" || s?.dayElementRelation === "同我") supportSignals.push("日辰五行 " + s.dayElementRelation);
     if (s?.dayElementRelation === "我克" || s?.dayElementRelation === "生我") pressureSignals.push("日辰五行克制");
-    if (monthRelations.includes("六合") || dayRelations.includes("六合")) supportSignals.push("月日出现六合关系");
-    if (monthRelations.includes("六冲") || dayRelations.includes("六冲")) pressureSignals.push("月日出现六冲关系");
-    if (t?.void) pressureSignals.push(t.voidKind + "：旬空线索");
-    if (t?.monthBreak) pressureSignals.push("月破关系");
-    if (t?.dayClash) pressureSignals.push("日冲关系");
-    if (t?.tombedByMonth || t?.tombedByDay) pressureSignals.push("月日临墓库支候选");
+    if (monthRelations.length) conditionalSignals.push("月建地支关系：" + monthRelations.join("、"));
+    if (dayRelations.length) conditionalSignals.push("日辰地支关系：" + dayRelations.join("、"));
+    if (t?.void) conditionalSignals.push(t.voidKind + "：旬空条件待辨");
+    if (t?.monthBreak) conditionalSignals.push("月破候选：须结合旺衰与动静");
+    if (t?.dayClash) conditionalSignals.push("日冲候选：须辨暗动、日破或冲开");
+    if (t?.tombedByMonth || t?.tombedByDay) conditionalSignals.push("月日临墓库支候选：入墓/冲墓待裁定");
     if (m?.effect === "回头生") supportSignals.push("动变回头生");
     if (m?.effect === "回头克") pressureSignals.push("动变化回头克");
     if (m?.effect === "化泄") pressureSignals.push("动变化泄");
@@ -126,18 +129,20 @@ export function buildLiuYaoJudgementLedger(input: {
       tombBranch: t?.tombBranch ?? TOMB_BY_ELEMENT[line.element as Element],
       tombSignals: t?.signals ?? [],
       movementSignals: m ? [m.effect, ...m.branchRelations] : [],
-      supportSignals, pressureSignals, unresolved
+      supportSignals, pressureSignals, conditionalSignals, unresolved
     };
   });
   const adjudicated = input.interactions.candidates.map(candidate => {
     const conditionSignals: string[] = [];
     const counterSignals: string[] = [];
+    const conditionalSignals: string[] = [];
     const unresolved: string[] = [];
     for (const position of candidate.positions) {
       const line = lines.find(x => x.position === position);
       if (!line) { unresolved.push("关联爻位缺失：" + position); continue; }
       conditionSignals.push(...line.supportSignals.map(x => position + "爻：" + x));
       counterSignals.push(...line.pressureSignals.map(x => position + "爻：" + x));
+      conditionalSignals.push(...line.conditionalSignals.map(x => position + "爻：" + x));
       if (line.voidState !== "不空" && line.voidState !== "未知") unresolved.push(position + "爻旬空状态需裁定");
       if (line.unresolved.length) unresolved.push(position + "爻：" + line.unresolved.join("、"));
     }
@@ -147,7 +152,7 @@ export function buildLiuYaoJudgementLedger(input: {
     return {
       source: candidate.source, relation: candidate.relation, positions: candidate.positions,
       branches: candidate.branches, candidate: candidate.kind,
-      conditionSignals: [...new Set(conditionSignals)], counterSignals: [...new Set(counterSignals)],
+      conditionSignals: [...new Set(conditionSignals)], counterSignals: [...new Set(counterSignals)], conditionalSignals: [...new Set(conditionalSignals)],
       unresolved: [...new Set(unresolved)], verdict: "待人工/流派规则裁定" as const
     };
   });
