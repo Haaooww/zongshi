@@ -54,6 +54,7 @@ export interface LiuYaoAnalysisReport {
   shiYing: LiuYaoShiYingReport;
   roleEvidence?: LiuYaoRoleEvidenceReport;
   movingNetwork: LiuYaoMovingNetworkReport;
+  hexagramStructure: LiuYaoHexagramStructureReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -104,6 +105,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   const shiYing = analyzeLiuYaoShiYing(input.chart);
   const roleEvidence = usefulGod ? buildLiuYaoRoleEvidence({ chart: input.chart, usefulGod, strength, environment, dynamics, voidTomb, fuShen }) : undefined;
   const movingNetwork = analyzeLiuYaoMovingLineNetwork(input.chart);
+  const hexagramStructure = analyzeLiuYaoHexagramStructure(input.chart as LiuYaoChart);
   const warnings: string[] = [];
   if (usefulGod?.status === "MULTIPLE_USEFUL_GOD") warnings.push("所选六亲多现：必须人工确认主用神，系统未擅自选取。");
   if (usefulGod?.status === "MISSING_USEFUL_GOD") warnings.push("当前明爻及伏神未找到所选六亲，需复核用神选择与伏神规则。");
