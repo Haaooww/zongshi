@@ -44,3 +44,11 @@ test("rejects incomplete visible six-line chart even when no hidden lines exist"
  const chart=buildLiuYaoChart("111111");
  assert.throws(()=>analyzeFuShen({lines:chart.lines.slice(0,5),hiddenLines:[]}),/完整六个爻位/);
 });
+
+test("rejects flying or hidden branch-element mismatches",()=>{
+ const chart=buildLiuYaoChart("111111");
+ const badVisible=chart.lines.map((line,index)=>index===0?{...line,element:"火"}:line);
+ assert.throws(()=>analyzeFuShen({lines:badVisible,hiddenLines:[]}),/飞神地支与五行不一致/);
+ const badHidden=[{position:1,kin:"父母" as const,stem:"甲",branch:"子",element:"火" as const}];
+ assert.throws(()=>analyzeFuShen({lines:chart.lines,hiddenLines:badHidden}),/伏神地支与五行不一致/);
+});

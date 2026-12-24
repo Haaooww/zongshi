@@ -1,4 +1,4 @@
-import { elementRelation, type Element, type ElementRelation } from "./five-elements";
+import { BRANCHES, BRANCH_ELEMENT, elementRelation, type Branch, type Element, type ElementRelation } from "./five-elements";
 import type { LiuYaoChart, NaJiaLine, FuShenLine } from "./liuyao";
 
 export type FuShenRelation = ElementRelation;
@@ -28,6 +28,8 @@ export function analyzeFuShen(chart: Pick<LiuYaoChart, "lines" | "hiddenLines">)
       throw new Error("飞神爻位必须是 1 至 6");
     }
     if (visibleByPosition.has(line.position)) throw new Error("明爻爻位不可重复：" + line.position);
+    if (!(BRANCHES as readonly string[]).includes(line.branch)) throw new Error("飞神地支无效");
+    if (line.element !== BRANCH_ELEMENT[line.branch as Branch]) throw new Error("飞神地支与五行不一致");
     visibleByPosition.set(line.position, line);
   }
   if (visibleByPosition.size !== 6) throw new Error("明爻资料必须包含完整六个爻位");
@@ -37,6 +39,8 @@ export function analyzeFuShen(chart: Pick<LiuYaoChart, "lines" | "hiddenLines">)
       throw new Error("伏神爻位必须是 1 至 6");
     }
     if (hiddenPositions.has(hidden.position)) throw new Error("伏神爻位不可重复：" + hidden.position);
+    if (!(BRANCHES as readonly string[]).includes(hidden.branch)) throw new Error("伏神地支无效");
+    if (hidden.element !== BRANCH_ELEMENT[hidden.branch as Branch]) throw new Error("伏神地支与五行不一致");
     hiddenPositions.add(hidden.position);
     const flying = visibleByPosition.get(hidden.position);
     if (!flying) throw new Error("找不到伏神对应位置的飞神：" + hidden.position);
