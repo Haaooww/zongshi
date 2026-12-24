@@ -265,3 +265,5 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 - Zi Wei Dou Shu foundation: added lunar-month/hour-derived 命宫 and 身宫, twelve palace branch layout, and 五虎遁 palace stems; exposed as a dedicated app screen. Star placement, bureau, four transformations and luck limits are not yet implemented.
 
 - Backtest metrics foundation: preregistered binary forecasts now have accuracy, Brier score, log loss, climatology baseline skill and calibration bins; invalid timestamps, duplicate IDs and hindsight-ordered outcomes are rejected. This is an evaluation utility, not evidence that any metaphysical method is accurate.
+
+- Qi Men Dun Jia foundation: explicit 阳遁/阴遁 and 1–9 局 input now builds the nine-palace 地盘三奇六仪 rotation, with a dedicated app screen. It intentionally does not infer 局数 or fabricate 天盘九星、八门、八神、值符值使.
