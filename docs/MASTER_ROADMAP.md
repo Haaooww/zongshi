@@ -274,3 +274,5 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 ## 12. Consolidated verification gate
 
 Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao Liu Ren, Da Liu Ren, Mei Hua Yi Shu, Zi Wei palace layout, Qi Men earth plate, case lifecycle and backtest metrics. The complete batch remains unverified. Do not merge or publish an APK until unit tests, typecheck, standalone release bundle check and real-device acceptance are all green.
+
+- AI gateway foundation: added a consent-gated HTTPS client contract, bearer-token support, structured answer/provenance parsing, explicit guardrails that AI cannot alter engine calculations, and request timeout/cancellation. It is not live-connected until a trusted gateway endpoint and credential are configured; no API key is embedded in the APK.
