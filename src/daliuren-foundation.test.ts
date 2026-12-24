@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildDaLiuRenFoundation, buildDaLiuRenFourLessons, resolveDaLiuRenNobleman, resolveDaLiuRenMonthGeneral } from "./daliuren-foundation";
+import { buildDaLiuRenFoundation, buildDaLiuRenFourLessons, resolveDaLiuRenNobleman, resolveDaLiuRenMonthGeneral, buildDaLiuRenThreeTransmissions } from "./daliuren-foundation";
 
 test("month general is placed over occupation hour", () => {
   const report = buildDaLiuRenFoundation({
@@ -62,4 +62,16 @@ test("maps the twelve zhongqi boundaries to explicit month generals", () => {
   assert.equal(resolveDaLiuRenMonthGeneral("夏至").monthGeneral, "未");
   assert.equal(resolveDaLiuRenMonthGeneral("冬至").monthGeneral, "丑");
   assert.equal(resolveDaLiuRenMonthGeneral("大寒").monthGeneral, "子");
+});
+
+test("builds three transmissions only from an explicitly selected initial branch", () => {
+  const plate = buildDaLiuRenFoundation({
+    monthGeneral:"寅", hourBranch:"子", noblemanBranch:"丑", generalDirection:"顺布"
+  });
+  const report = buildDaLiuRenThreeTransmissions(plate.positions, "子");
+  assert.deepEqual(report.transmissions.map(item => item.branch), ["子","寅","辰"]);
+  assert.equal(report.transmissions[0].source, "人工选定初传");
+  assert.equal(report.transmissions[1].source, "天盘传递");
+  assert.equal(report.ruleVersion, "daliuren-three-transmissions-explicit-chain-v1");
+  assert.throws(() => buildDaLiuRenThreeTransmissions(plate.positions.slice(0,11), "子"), /十二个/);
 });
