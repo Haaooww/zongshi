@@ -60,8 +60,10 @@ export function analyzeLiuYaoEnvironment(
     const isVoid = line.void === true;
     if (isVoid) flags.push("旬空");
     const tombBranch = tombByElement[element];
-    const tombCandidate = branch === tombBranch;
-    if (tombCandidate) notes.push("本爻地支为本五行墓库候选；是否入墓须结合动静、日月、冲开及流派规则。");
+    const tombByMonth = monthBranch === tombBranch;
+    const tombByDay = dayBranch === tombBranch;
+    const tombCandidate = tombByMonth || tombByDay;
+    if (tombCandidate) notes.push("月建或日辰临本爻五行墓库（"+[tombByMonth?"月墓":null,tombByDay?"日墓":null].filter(Boolean).join("、")+"）；仅列入墓候选，仍须结合动静、旺衰、冲开及流派规则。");
     if (!notes.length) notes.push("未发现本模块编码的月日冲合害破或墓库候选。");
     return { position: line.position, branch, element, voidState: isVoid ? "旬空" as const : "不空" as const,
       monthRelations, dayRelations, flags, tombBranches: [tombBranch], tombCandidate, notes };
@@ -72,7 +74,7 @@ export function analyzeLiuYaoEnvironment(
     limitations: [
       "本层只做关系审计，不自动把日冲解释为暗动/日破，也不把月冲直接量化为衰败。",
       "旬空依赖排盘输入的日柱旬空标记；本模块不会猜测缺失的日干支。",
-      "墓库只给出五行墓支候选，不等于入墓成立；土、水墓库在不同体系中存在口径差异。",
+      "墓库只检查月建/日辰是否临本爻五行墓支并列候选，不等于入墓成立；土、水墓库在不同体系中存在口径差异。",
       "合绊、冲散、填实、冲空、出墓及应期尚未形成完整可验证规则链。"
     ]
   };
