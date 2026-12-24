@@ -195,3 +195,61 @@ export function resolveDaLiuRenMonthGeneral(term: DaLiuRenMonthGeneralTerm): {
   if (!Object.prototype.hasOwnProperty.call(MONTH_GENERAL_BY_TERM, term)) throw new Error("中气名称无效");
   return { solarTerm: term, monthGeneral: MONTH_GENERAL_BY_TERM[term], ruleVersion: "daliuren-month-general-zhongqi-v1" };
 }
+
+export interface DaLiuRenTransmission {
+  stage: "初传" | "中传" | "末传";
+  branch: Branch;
+  source: "人工选定初传" | "天盘传递";
+}
+export interface DaLiuRenThreeTransmissionsReport {
+  initialBranch: Branch;
+  transmissions: [DaLiuRenTransmission, DaLiuRenTransmission, DaLiuRenTransmission];
+  ruleVersion: "daliuren-three-transmissions-explicit-chain-v1";
+  trace: string[];
+  warnings: string[];
+}
+/**
+ * Builds the three-stage branch chain only after an initial branch has been
+ * explicitly selected from a verified 取传 method. This does NOT decide 贼克、
+ * 比用、涉害、遥克、昴星、别责 or 八专 priority.
+ */
+export function buildDaLiuRenThreeTransmissions(
+  positions: readonly DaLiuRenPlatePosition[], initialBranch: Branch
+): DaLiuRenThreeTransmissionsReport {
+  if (!(BRANCHES as readonly string[]).includes(initialBranch)) throw new Error("初传地支无效");
+  if (positions.length !== 12) throw new Error("天地盘必须完整包含十二个地盘位置");
+  const byEarth = new Map<Branch, Branch>();
+  for (const position of positions) {
+    if (!(BRANCHES as readonly string[]).includes(position.earthBranch) ||
+        !(BRANCHES as readonly string[]).includes(position.heavenBranch)) throw new Error("天地盘地支无效");
+    if (byEarth.has(position.earthBranch)) throw new Error("天地盘地盘地支不可重复");
+    byEarth.set(position.earthBranch, position.heavenBranch);
+  }
+  if (byEarth.size !== 12) throw new Error("天地盘地支必须齐全");
+  const transmit = (branch: Branch): Branch => {
+    const next = byEarth.get(branch);
+    if (!next) throw new Error("天地盘缺少地支：" + branch);
+    return next;
+  };
+  const middle = transmit(initialBranch);
+  const ending = transmit(middle);
+  return {
+    initialBranch,
+    transmissions: [
+      { stage:"初传", branch:initialBranch, source:"人工选定初传" },
+      { stage:"中传", branch:middle, source:"天盘传递" },
+      { stage:"末传", branch:ending, source:"天盘传递" }
+    ],
+    ruleVersion:"daliuren-three-transmissions-explicit-chain-v1",
+    trace:[
+      `初传由操作者按已核验取传法选定：${initialBranch}。`,
+      `以天盘映射地盘${initialBranch}，得中传${middle}。`,
+      `再以天盘映射地盘${middle}，得末传${ending}。`
+    ],
+    warnings:[
+      "本函数只计算给定初传后的天地盘传递链，不代表已完成大六壬自动取三传。",
+      "初传必须由已核验的贼克、比用、涉害、遥克、昴星、别责、八专等规则决定；本模块不会自行选择。",
+      "涉害深浅、四课重复、伏吟反吟及特殊课式须由完整流派规则另行处理。"
+    ]
+  };
+}
