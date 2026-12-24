@@ -54,9 +54,22 @@ export async function requestZongshiAi(
  if(!Number.isInteger(timeout)||timeout<1000||timeout>120000) throw new Error("AI 请求超时必须在 1 至 120 秒之间");
  const headers:Record<string,string>={"Content-Type":"application/json","Accept":"application/json"};
  if(config.accessToken) headers.Authorization="Bearer "+config.accessToken;
- const response=await transport(config.endpoint,{
-  method:"POST",headers,body:buildZongshiAiPayload(input),signal
- });
- if(!response.ok) throw new Error("AI 网关请求失败，HTTP "+response.status);
- return parseZongshiAiResponse(await response.json());
+ const controller=new AbortController();
+ const abortFromCaller=()=>controller.abort();
+ if(signal?.aborted) controller.abort();
+ else signal?.addEventListener("abort",abortFromCaller,{once:true});
+ const timer=setTimeout(()=>controller.abort(),timeout);
+ try {
+  const response=await transport(config.endpoint,{
+   method:"POST",headers,body:buildZongshiAiPayload(input),signal:controller.signal
+  });
+  if(!response.ok) throw new Error("AI 网关请求失败，HTTP "+response.status);
+  return parseZongshiAiResponse(await response.json());
+ } catch(error) {
+  if(controller.signal.aborted) throw new Error("AI 请求超时或已取消");
+  throw error;
+ } finally {
+  clearTimeout(timer);
+  signal?.removeEventListener("abort",abortFromCaller);
+ }
 }
