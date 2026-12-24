@@ -1,4 +1,4 @@
-import { BRANCH_ELEMENT, branchPairRelations, elementRelation, type Branch, type Element } from "./five-elements";
+import { BRANCH_ELEMENT, type Branch, type Element } from "./five-elements";
 import type { LiuYaoChart } from "./liuyao";
 import type { LiuYaoStrengthReport } from "./liuyao-strength";
 import type { LiuYaoEnvironmentReport } from "./liuyao-environment";
@@ -48,6 +48,7 @@ export interface LiuYaoJudgementLedgerReport {
   policy: string[];
 }
 const validBranch = (value: string): value is Branch => Object.prototype.hasOwnProperty.call(BRANCH_ELEMENT, value);
+const TOMB_BY_ELEMENT: Readonly<Record<Element,Branch>> = { 木:"未",火:"戌",土:"辰",金:"丑",水:"辰" };
 
 /**
  * Consolidates evidence into a judgement ledger. This is deliberately not a
@@ -110,7 +111,7 @@ export function buildLiuYaoJudgementLedger(input: {
       dayElementRelation: s?.dayElementRelation ?? "未知",
       monthBranchRelations: monthRelations, dayBranchRelations: dayRelations,
       voidState: t?.voidKind ?? (line.void === undefined ? "未知" : line.void ? (line.changing ? "动空" : "静空") : "不空"),
-      tombBranch: t?.tombBranch ?? "辰",
+      tombBranch: t?.tombBranch ?? TOMB_BY_ELEMENT[line.element as Element],
       tombSignals: t?.signals ?? [],
       movementSignals: m ? [m.effect, ...m.branchRelations] : [],
       supportSignals, pressureSignals, unresolved
