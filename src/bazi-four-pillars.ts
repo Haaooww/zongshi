@@ -34,7 +34,7 @@ export interface BaziChart {
 }
 
 function parseDate(date: string): {year:number;month:number;day:number} {
-  const m = /^(\\d{4})-(\\d{2})-(\\d{2})$/.exec(date);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
   if (!m) throw new Error("日期必须为 YYYY-MM-DD");
   const year=Number(m[1]), month=Number(m[2]), day=Number(m[3]);
   // Reuse the day engine's strict Gregorian validation.
@@ -42,14 +42,14 @@ function parseDate(date: string): {year:number;month:number;day:number} {
   return {year,month,day};
 }
 function parseTime(time: string): {hour:number;minute:number} {
-  const m=/^(\\d{2}):(\\d{2})$/.exec(time);
+  const m=/^(\d{2}):(\d{2})$/.exec(time);
   if(!m) throw new Error("时间必须为 HH:mm");
   const hour=Number(m[1]), minute=Number(m[2]);
   if(hour>23||minute>59) throw new Error("时间超出有效范围");
   return {hour,minute};
 }
 function validLocalDateTime(value:string): boolean {
-  if(!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(value)) return false;
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return false;
   const [date,time]=value.split("T");
   try { parseDate(date); parseTime(time); return true; } catch { return false; }
 }
