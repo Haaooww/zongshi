@@ -33,7 +33,7 @@ export function arrangeQiMenNineStars(input: QiMenNineStarInput): QiMenNineStarR
   if (!Number.isInteger(input.chiefPalace) || input.chiefPalace < 1 || input.chiefPalace > 9) throw new Error("值符星宫位无效");
   let start = input.chiefPalace;
   if (start === 5) {
-    if (!input.center寄Palace || input.center寄Palace === 5) throw new Error("值符星落中五宫时必须明确指定寄宫");
+    if (!input.center寄Palace) throw new Error("值符星落中五宫时必须明确指定寄宫");
     start = input.center寄Palace;
   }
   const startIndex = RING.indexOf(start as Exclude<QiMenPalaceNo, 5>);
@@ -42,12 +42,12 @@ export function arrangeQiMenNineStars(input: QiMenNineStarInput): QiMenNineStarR
   const positions: QiMenNineStarPosition[] = STARS.map((_, offset) => {
     const star = STARS[(chiefIndex + offset) % STARS.length];
     const palace = RING[(startIndex + direction * offset + RING.length * 2) % RING.length];
-    return { palace, star, sequence: offset + 1, isCenter寄入: palace === 5 };
+    return { palace, star, sequence: offset + 1, isCenter寄入: false };
   });
   if (input.centerStarPalace !== undefined) {
     if (!Number.isInteger(input.centerStarPalace) || input.centerStarPalace < 1 || input.centerStarPalace > 9) throw new Error("天禽星寄宫输入无效");
     const center = positions.find(item => item.star === "天禽");
-    if (center) center.palace = input.centerStarPalace;
+    if (center) { center.palace = input.centerStarPalace; center.isCenter寄入 = input.centerStarPalace === 5; }
   }
   return {
     input, positions, ruleVersion: "qimen-nine-stars-explicit-chief-star-v1",
