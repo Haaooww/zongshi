@@ -8,7 +8,7 @@ test("strength audit reports support and roots without forcing a strength score"
  assert.equal(report.dayMaster,"甲");
  assert.equal(report.dayMasterElement,"木");
  assert.ok(report.supportEvidence.length>0);
- assert.equal(report.monthSeasonRelation,"月令克身");
+ assert.equal(report.monthSeasonRelation,"日主克月令");
  assert.ok(report.supportEvidence.some(item=>item.kind==="印星"));
  assert.ok(report.roots.length>0);
  assert.equal(report.ruleVersion,"bazi-daymaster-strength-evidence-v1");
