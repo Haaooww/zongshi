@@ -95,7 +95,7 @@ export function rankLiuYaoTimingDates(input: {
       matchedSignals.includes("旬空填实候选") || matchedSignals.includes("旬空冲空候选") ? 1 :
       matchedSignals.includes("用神值月") ? 2 :
       matchedSignals.length ? 3 : 4;
-    const tier = rank === 0 ? "优先复核" : rank === 1 ? "次级复核" : rank === 2 ? "观察窗口" : rank === 3 ? "观察窗口" : "未命中主要信号";
+    const tier: LiuYaoRankedTimingDate["tier"] = rank === 0 ? "优先复核" : rank === 1 ? "次级复核" : rank === 2 ? "观察窗口" : rank === 3 ? "观察窗口" : "未命中主要信号";
     if (!rationale.length) rationale.push("未命中当前已配置的主要应期地支信号。");
     return { ...candidate, rank, tier, matchedSignals, competingSignals, rationale };
   }).sort((a,b) => a.rank-b.rank || a.date.localeCompare(b.date));
