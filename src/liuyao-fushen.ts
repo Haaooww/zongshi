@@ -1,7 +1,7 @@
-import { elementRelation, type Element } from "./five-elements";
+import { elementRelation, type Element, type ElementRelation } from "./five-elements";
 import type { LiuYaoChart, NaJiaLine, FuShenLine } from "./liuyao";
 
-export type FuShenRelation = "同我" | "我生" | "生我" | "我克" | "克我";
+export type FuShenRelation = ElementRelation;
 export interface FuShenAnalysisEntry {
   position: number;
   hidden: FuShenLine;
@@ -30,6 +30,7 @@ export function analyzeFuShen(chart: Pick<LiuYaoChart, "lines" | "hiddenLines">)
     if (visibleByPosition.has(line.position)) throw new Error("明爻爻位不可重复：" + line.position);
     visibleByPosition.set(line.position, line);
   }
+  if (visibleByPosition.size !== 6) throw new Error("明爻资料必须包含完整六个爻位");
   const hiddenPositions = new Set<number>();
   const entries = chart.hiddenLines.map(hidden => {
     if (!Number.isInteger(hidden.position) || hidden.position < 1 || hidden.position > 6) {

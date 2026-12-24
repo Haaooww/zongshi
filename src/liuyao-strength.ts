@@ -1,10 +1,10 @@
-import { BRANCHES, BRANCH_ELEMENT, branchPairRelations, elementRelation, generates, controls, type Branch, type Element, type BranchRelation } from "./five-elements";
+import { BRANCHES, BRANCH_ELEMENT, branchPairRelations, elementRelation, generates, controls, type Branch, type Element, type ElementRelation, type BranchRelation } from "./five-elements";
 
 export type SeasonalStrength = "旺" | "相" | "休" | "囚" | "死";
 export interface LiuYaoStrengthInput { position:number; branch:Branch; element:Element; }
 export interface LiuYaoLineStrength {
   position:number; branch:Branch; element:Element; seasonalStrength:SeasonalStrength;
-  monthElementRelation:string; dayElementRelation:string;
+  monthElementRelation:ElementRelation; dayElementRelation:ElementRelation;
   monthBranchRelations:BranchRelation[]; dayBranchRelations:BranchRelation[]; notes:string[];
 }
 export interface LiuYaoStrengthReport {

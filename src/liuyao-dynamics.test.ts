@@ -4,10 +4,15 @@ import { analyzeLiuYaoDynamics } from "./liuyao-dynamics";
 import type { LiuYaoChart } from "./liuyao";
 
 function chart(originalBranch:string, originalElement:string, changedBranch:string, changedElement:string): LiuYaoChart {
-  return { lines:[{
-    position:1,stem:"甲",branch:originalBranch,element:originalElement,kin:"妻财",
-    shi:false,ying:false,changing:true,changedStem:"乙",changedBranch,changedElement,changedKin:"兄弟"
-  } as any] } as LiuYaoChart;
+  const branches=["子","丑","寅","卯","辰","巳"] as const;
+  const elements=["水","土","木","木","土","火"] as const;
+  const lines=branches.map((branch,index)=>({
+    position:index+1,stem:"甲",branch:index===0?originalBranch:branch,
+    element:index===0?originalElement:elements[index],kin:"妻财",
+    shi:false,ying:false,changing:index===0,
+    ...(index===0?{changedStem:"乙",changedBranch,changedElement,changedKin:"兄弟"}:{})
+  } as any));
+  return {lines} as LiuYaoChart;
 }
 
 test("transformed element generating original is 回头生", () => {
@@ -30,4 +35,9 @@ test("static lines are not reported as moving lines", () => {
 });
 test("incomplete transformed Na Jia is rejected", () => {
   assert.throws(()=>analyzeLiuYaoDynamics({lines:[{position:1,branch:"子",element:"水",changing:true} as any]}),/缺少变出纳甲/);
+});
+
+test("incomplete six-line chart is rejected",()=>{
+ const incomplete=chart("子","水","午","火");
+ assert.throws(()=>analyzeLiuYaoDynamics({lines:incomplete.lines.slice(1)}),/完整六个爻位/);
 });

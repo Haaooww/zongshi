@@ -5,6 +5,7 @@
  * seasonal prosperity, transformation, or a complete BaZi/Liuyao judgement.
  */
 export type Element = "木" | "火" | "土" | "金" | "水";
+export type ElementRelation = "同我" | "我生" | "生我" | "我克" | "克我";
 export type Stem = "甲" | "乙" | "丙" | "丁" | "戊" | "己" | "庚" | "辛" | "壬" | "癸";
 export type Branch = "子" | "丑" | "寅" | "卯" | "辰" | "巳" | "午" | "未" | "申" | "酉" | "戌" | "亥";
 
@@ -19,7 +20,7 @@ const GENERATES: Readonly<Record<Element, Element>> = {木:"火",火:"土",土:"
 const CONTROLS: Readonly<Record<Element, Element>> = {木:"土",土:"水",水:"火",火:"金",金:"木"};
 export function generates(source: Element, target: Element): boolean { return GENERATES[source] === target; }
 export function controls(source: Element, target: Element): boolean { return CONTROLS[source] === target; }
-export function elementRelation(source: Element, target: Element): "同我" | "我生" | "生我" | "我克" | "克我" {
+export function elementRelation(source: Element, target: Element): ElementRelation {
   if (source === target) return "同我";
   if (generates(source,target)) return "我生";
   if (generates(target,source)) return "生我";

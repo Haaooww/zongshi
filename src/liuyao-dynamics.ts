@@ -41,6 +41,7 @@ export function analyzeLiuYaoDynamics(chart: Pick<LiuYaoChart, "lines">): LiuYao
       if (line.changedElement !== BRANCH_ELEMENT[line.changedBranch as Branch]) throw new Error("变爻地支与五行不一致");
     }
   }
+  if (positions.size !== 6) throw new Error("六爻资料必须包含完整六个爻位");
   const lines = chart.lines.filter(line => line.changing).map(line => {
     if (!line.changedBranch || !line.changedElement) {
       throw new Error("动爻缺少变出纳甲资料，不能分析回头生克");

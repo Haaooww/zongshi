@@ -1,14 +1,14 @@
 import { analyzeFuShen, type FuShenRelation } from "./liuyao-fushen";
 import { analyzeLiuYaoStrength, type SeasonalStrength } from "./liuyao-strength";
 import type { LiuYaoChart, FuShenLine } from "./liuyao";
-import type { Branch, BranchRelation, Element } from "./five-elements";
+import type { Branch, BranchRelation, Element, ElementRelation } from "./five-elements";
 
 export interface FuShenSideStrength {
-  branch: string;
+  branch: Branch;
   element: Element;
   seasonalStrength: SeasonalStrength;
-  monthElementRelation: string;
-  dayElementRelation: string;
+  monthElementRelation: ElementRelation;
+  dayElementRelation: ElementRelation;
   monthBranchRelations: BranchRelation[];
   dayBranchRelations: BranchRelation[];
 }

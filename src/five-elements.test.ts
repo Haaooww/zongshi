@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {STEM_ELEMENT,BRANCH_ELEMENT,STEM_POLARITY,BRANCH_POLARITY,generates,controls,elementRelation,branchPairRelations,branchGroupRelations,FIVE_ELEMENT_RULE_VERSION} from "./five-elements";
+import {STEM_ELEMENT,BRANCH_ELEMENT,STEM_POLARITY,BRANCH_POLARITY,generates,controls,elementRelation,branchPairRelations,branchGroupRelations,FIVE_ELEMENT_RULE_VERSION,type Element,type Branch} from "./five-elements";
 
 test("stem and branch element mappings cover all stems and branches",()=>{
  assert.equal(Object.keys(STEM_ELEMENT).length,10); assert.equal(Object.keys(BRANCH_ELEMENT).length,12);
@@ -33,3 +33,21 @@ test("self-punishment branches are identified",()=>{
  assert.deepEqual(branchPairRelations("辰","辰"),["自刑"]); assert.deepEqual(branchPairRelations("子","子"),[]);
 });
 test("rule version is explicit",()=>assert.equal(FIVE_ELEMENT_RULE_VERSION,"five-elements-branch-relations-v1"));
+
+test("all 25 five-element relations match the directional generation/control matrix",()=>{
+ const elements:Element[]=["木","火","土","金","水"];
+ const expected:Record<Element,Record<Element,string>>={
+  木:{木:"同我",火:"我生",土:"我克",金:"克我",水:"生我"},
+  火:{木:"生我",火:"同我",土:"我生",金:"我克",水:"克我"},
+  土:{木:"克我",火:"生我",土:"同我",金:"我生",水:"我克"},
+  金:{木:"我克",火:"克我",土:"生我",金:"同我",水:"我生"},
+  水:{木:"我生",火:"我克",土:"克我",金:"生我",水:"同我"}
+ };
+ for(const source of elements) for(const target of elements)
+  assert.equal(elementRelation(source,target),expected[source][target],source+" -> "+target);
+});
+test("all earthly-branch pair relations are symmetric",()=>{
+ const branches=Object.keys(BRANCH_ELEMENT) as Branch[];
+ for(const a of branches) for(const b of branches)
+  assert.deepEqual(branchPairRelations(a,b),branchPairRelations(b,a),a+" / "+b);
+});
