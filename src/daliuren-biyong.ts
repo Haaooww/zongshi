@@ -1,3 +1,4 @@
+import type { DaLiuRenFourLessonsReport } from "./daliuren-foundation";
 import { BRANCHES, BRANCH_POLARITY, STEM_POLARITY, type Branch, type Stem } from "./five-elements";
 
 export type BiYongCandidateKind = "上克下" | "下贼上";
@@ -52,4 +53,15 @@ export function resolveDaLiuRenBiYong(dayStem:Stem,candidates:readonly BiYongCan
  if(matches.length===1) return {...base,status:"RESOLVED" as const,selected:matches[0],initialBranch:matches[0].takeBranch,warnings:["本结果仅为同类多候选中的比用筛选；仍需与涉害、课体及所选流派规则交叉核对。"]};
  if(matches.length===0) return {...base,status:"NO_POLARITY_MATCH" as const,warnings:["没有候选取用支与日干阴阳相同；需进入涉害或相应特殊规则，不可强行选取。"]};
  return {...base,status:"MULTIPLE_POLARITY_MATCHES" as const,warnings:["仍有多个候选与日干阴阳相同；比用未能唯一取传，需进入涉害或其他专门规则。"]};
+}
+
+/** Adapts the four-lessons report to 比用 candidates without changing the original lesson evidence. */
+export function resolveDaLiuRenBiYongFromFourLessons(
+ report:DaLiuRenFourLessonsReport
+):DaLiuRenBiYongReport {
+ const candidates:BiYongCandidate[]=[
+  ...report.keCandidates.map(item=>({name:item.name,lower:item.lower,upper:item.upper,kind:"上克下" as const})),
+  ...report.zeiCandidates.map(item=>({name:item.name,lower:item.lower,upper:item.upper,kind:"下贼上" as const}))
+ ];
+ return resolveDaLiuRenBiYong(report.dayStem,candidates);
 }
