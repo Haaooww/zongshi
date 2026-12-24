@@ -94,10 +94,10 @@ export function buildLiuYaoJudgementLedger(input: {
     const unresolved: string[] = [];
     if (s?.seasonalStrength === "旺" || s?.seasonalStrength === "相") supportSignals.push("月令季节强度 " + s.seasonalStrength);
     if (s?.seasonalStrength === "休" || s?.seasonalStrength === "囚" || s?.seasonalStrength === "死") pressureSignals.push("月令季节强度 " + s.seasonalStrength);
-    if (s?.monthElementRelation === "生我" || s?.monthElementRelation === "同我") supportSignals.push("月令五行 " + s.monthElementRelation);
-    if (s?.monthElementRelation === "克我") pressureSignals.push("月令五行克制");
-    if (s?.dayElementRelation === "生我" || s?.dayElementRelation === "同我") supportSignals.push("日辰五行 " + s.dayElementRelation);
-    if (s?.dayElementRelation === "克我") pressureSignals.push("日辰五行克制");
+    if (s?.monthElementRelation === "我生" || s?.monthElementRelation === "同我") supportSignals.push("月令五行 " + s.monthElementRelation);
+    if (s?.monthElementRelation === "我克" || s?.monthElementRelation === "生我") pressureSignals.push("月令五行克制");
+    if (s?.dayElementRelation === "我生" || s?.dayElementRelation === "同我") supportSignals.push("日辰五行 " + s.dayElementRelation);
+    if (s?.dayElementRelation === "我克" || s?.dayElementRelation === "生我") pressureSignals.push("日辰五行克制");
     if (monthRelations.includes("六合") || dayRelations.includes("六合")) supportSignals.push("月日出现六合关系");
     if (monthRelations.includes("六冲") || dayRelations.includes("六冲")) pressureSignals.push("月日出现六冲关系");
     if (t?.void) pressureSignals.push(t.voidKind + "：旬空线索");
