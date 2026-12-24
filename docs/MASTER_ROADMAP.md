@@ -261,3 +261,5 @@ Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from th
 - Xiao Liu Ren configurable start palace and forward/reverse counting are now wired into the app screen.
 - Regression fixtures added for Mei Hua's 8×8×6 input combinations, BaZi luck-cycle direction/sequence, and Da Liu Ren explicit three-transmission propagation.
 - All additions remain IMPLEMENTING / TESTING PENDING until the consolidated CI run and device acceptance pass.
+
+- Zi Wei Dou Shu foundation: added lunar-month/hour-derived 命宫 and 身宫, twelve palace branch layout, and 五虎遁 palace stems; exposed as a dedicated app screen. Star placement, bureau, four transformations and luck limits are not yet implemented.
