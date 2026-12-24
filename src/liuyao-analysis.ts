@@ -18,6 +18,7 @@ import { analyzeLiuYaoShiYing, type LiuYaoShiYingReport } from "./liuyao-shiying
 import { buildLiuYaoRoleEvidence, type LiuYaoRoleEvidenceReport } from "./liuyao-role-evidence";
 import { analyzeLiuYaoMovingLineNetwork, type LiuYaoMovingNetworkReport } from "./liuyao-moving-line-network";
 import { buildLiuYaoJudgementLedger, type LiuYaoJudgementLedgerReport } from "./liuyao-judgement-ledger";
+import { analyzeLiuYaoHexagramStructure, type LiuYaoHexagramStructureReport } from "./liuyao-hexagram-structure";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines" | "voidBranches">;
@@ -94,11 +95,12 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   });
   const usefulGod = input.selectedKin ? analyzeUsefulGod(input.chart, input.selectedKin, input.selectedCandidate) : undefined;
   const selectedUseful = usefulGod?.entries.find(entry => entry.role === "用神");
+  const validVoidBranches = input.chart.voidBranches.filter((value): value is Branch => ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"].includes(value));
   const timing = selectedUseful ? auditLiuYaoTimingCandidates({
     usefulGodBranch: selectedUseful.branch as Branch,
     monthBranch,
     dayBranch,
-    voidBranches: input.chart.voidBranches as [Branch, Branch],
+    voidBranches: validVoidBranches,
     movingLines: input.chart.lines.filter(line => line.changing).map(line => ({ position: line.position, branch: line.branch as Branch }))
   }) : undefined;
   const synthesis = buildLiuYaoEvidenceDossier({ chart: input.chart, strength, usefulGod, environment, interactions, dynamics, advanceRetreat, fuShen, extendedDynamics });
