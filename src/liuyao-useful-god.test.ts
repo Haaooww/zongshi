@@ -1,0 +1,38 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeUsefulGod } from "./liuyao-useful-god";
+import type { LiuYaoChart } from "./liuyao";
+
+const chart = {
+  lines: [
+    { position:1, stem:"甲", branch:"寅", element:"木", kin:"父母", shi:false, ying:false, changing:false },
+    { position:2, stem:"丙", branch:"午", element:"火", kin:"兄弟", shi:false, ying:false, changing:true },
+    { position:3, stem:"戊", branch:"辰", element:"土", kin:"妻财", shi:true, ying:false, changing:false },
+    { position:4, stem:"庚", branch:"申", element:"金", kin:"官鬼", shi:false, ying:true, changing:false },
+    { position:5, stem:"壬", branch:"子", element:"水", kin:"子孙", shi:false, ying:false, changing:false },
+    { position:6, stem:"甲", branch:"卯", element:"木", kin:"父母", shi:false, ying:false, changing:false }
+  ],
+  hiddenLines: [{ position:3, kin:"父母", stem:"甲", branch:"寅", element:"木" }]
+} as unknown as LiuYaoChart;
+
+test("useful god relationship chain resolves from selected six kin", () => {
+  const report = analyzeUsefulGod(chart, "妻财");
+  assert.equal(report.status, "READY");
+  assert.equal(report.usefulElement, "土");
+  assert.equal(report.originalElement, "火");
+  assert.equal(report.tabooElement, "木");
+  assert.equal(report.enemyElement, "水");
+  assert.equal(report.entries.find(x => x.position===3 && x.source==="明爻")?.role, "用神");
+  assert.equal(report.entries.find(x => x.position===2)?.role, "原神");
+  assert.equal(report.entries.find(x => x.position===1)?.role, "忌神");
+  assert.equal(report.entries.find(x => x.position===5)?.role, "仇神");
+  assert.equal(report.entries.find(x => x.source==="伏神")?.role, "忌神");
+});
+
+test("missing useful god is explicit instead of silently guessing", () => {
+  const report = analyzeUsefulGod({ lines: chart.lines, hiddenLines: [] }, "父母");
+  assert.equal(report.status, "READY");
+  const missing = analyzeUsefulGod({ lines: [], hiddenLines: [] }, "父母");
+  assert.equal(missing.status, "MISSING_USEFUL_GOD");
+  assert.equal(missing.usefulElement, null);
+});
