@@ -291,3 +291,11 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - Zi Wei Dou Shu: added the commonly used ten-stem birth-year 四化 lookup table (化禄、化权、化科、化忌). It returns the four star names and an explicit school/version label; it does not claim star placement or reuse birth-year transformations for decade/year layers.
 - Xiao Liu Ren: added a six-palace interpretation lexicon with general, people, travel and dispute domains, plus explicit method boundaries. This is a traditional symbolic lexicon, not a probability model.
 - These are incremental engine libraries, not completion of either discipline. They remain IMPLEMENTING until the consolidated regression and rule-source review.
+
+
+## 14. Continued development batch (2026-12-24; verification deferred)
+- Liuyao: added an interaction candidate audit for 六合/六冲 among lines, against month/day branches, and between original and changed branches. It is integrated into the unified Liuyao report and records moving/void evidence while deferring conditional 合绊/冲散 judgement.
+- Da Liu Ren: added 比用 polarity filtering for homogeneous 克/贼 candidate sets, plus an adapter from the four-lessons report. Mixed candidate types and non-unique matches remain explicitly unresolved.
+- BaZi: added explicit 月令司令-stem audit, including hidden-stem role, ten-god mapping and 透干 evidence. The caller must supply the commander stem and source; no unverified 分日司令 table is assumed.
+- Qi Men: added an eight-spirit arrangement layer from an explicitly supplied 值符 palace and dun direction. Center-palace寄宫 must be explicit.
+- Source and test fixtures are committed to the batch branch. Per the current development instruction, test execution, bug-fixing passes and APK builds are deferred to the consolidated milestone.
