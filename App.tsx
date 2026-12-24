@@ -41,12 +41,10 @@ const currentLocalDate=()=>{const now=new Date();const pad=(value:number)=>Strin
 function AppContent(){
  const [tab,setTab]=useState("首页"),[name,setName]=useState(""),[birth,setBirth]=useState("1990-01-01"),[time,setTime]=useState("12:00"),[place,setPlace]=useState("Kuala Lumpur");
  const screenMotion = useRef(new Animated.Value(1)).current;
- const [motionEnabled,setMotionEnabled]=useState(true);
  useEffect(()=>{
-   if(!motionEnabled){screenMotion.setValue(1);return;}
    screenMotion.setValue(0);
    Animated.timing(screenMotion,{toValue:1,duration:360,easing:Easing.out(Easing.cubic),useNativeDriver:true}).start();
- },[tab,motionEnabled,screenMotion]);
+ },[tab,screenMotion]);
  const [question,setQuestion]=useState(""),[cast,setCast]=useState<HexagramCast|null>(null),[cases,setCases]=useState<CaseItem[]>([]);
  const [bzLichun,setBzLichun]=useState(""),[bzJieAt,setBzJieAt]=useState(""),[bzMonthBranch,setBzMonthBranch]=useState<Branch>("寅"),[bzSex,setBzSex]=useState<"男"|"女">("男"),[bzStartAge,setBzStartAge]=useState("7"),[bzDayBoundary,setBzDayBoundary]=useState<"midnight"|"zi-hour">("midnight"),[bzReport,setBzReport]=useState<BaziAnalysisReport|null>(null);
  const [meiUpper,setMeiUpper]=useState("1"),[meiLower,setMeiLower]=useState("1"),[meiMoving,setMeiMoving]=useState("1"),[meiReport,setMeiReport]=useState<MeiHuaReport|null>(null);
