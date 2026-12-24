@@ -18,6 +18,8 @@ test("integrated Liuyao report exposes separate auditable layers without inventi
   assert.equal(report.advanceRetreat.movingLineCount, 1);
   assert.ok(report.branchNetwork.nodes.some(node => node.kind === "月建"));
   assert.ok(report.branchNetwork.nodes.some(node => node.kind === "日辰"));
+  assert.equal(report.environment.lines.length, 6);
+  assert.equal(report.environment.ruleVersion, "liuyao-environment-audit-v1");
   assert.ok(report.usefulGod);
   assert.ok(!("verdict" in report));
   assert.ok(report.judgementBoundary.length >= 3);
