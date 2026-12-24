@@ -29,3 +29,15 @@ test("invalid month and day branches fail closed",()=>{
  assert.throws(()=>analyzeExtendedLiuYaoDynamics(chart,"bad","子"));
  assert.throws(()=>analyzeExtendedLiuYaoDynamics(chart,"寅","bad"));
 });
+
+test("all six moving lines with identical original and changed branches mark whole-chart Fu Yin candidate",()=>{
+ const chart=buildLiuYaoChart("111111","000000");
+ const lines=chart.lines.map(line=>({...line,changing:true,changedBranch:line.branch,changedElement:line.element}));
+ const report=analyzeExtendedLiuYaoDynamics({...chart,lines},"寅","子");
+ assert.equal(report.wholeChartPattern,"全卦伏吟候选");
+});
+test("a chart without six valid moving transformations remains undetermined",()=>{
+ const chart=buildLiuYaoChart("111111");
+ const report=analyzeExtendedLiuYaoDynamics(chart,"寅","子");
+ assert.equal(report.wholeChartPattern,"无法判定");
+});
