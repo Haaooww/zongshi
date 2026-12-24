@@ -1,5 +1,5 @@
 import type { LiuYaoAnalysisReport } from "./liuyao-analysis";
-import type { LiuYaoQuestionCategory } from "./liuyao-question-profiles";
+import { getLiuYaoQuestionProfile, type LiuYaoQuestionCategory } from "./liuyao-question-profiles";
 
 export type LiuYaoJudgementTone = "偏向有利" | "偏向受阻" | "吉凶参半" | "暂不能定";
 
@@ -44,6 +44,18 @@ export function interpretLiuYaoForUser(input: {
     timingGuidance: [] as string[],
     limitations: [] as string[]
   };
+  const profile = getLiuYaoQuestionProfile(input.category);
+  if (!input.question.trim()) {
+    return {
+      ...base, status: "NEEDS_MORE_EVIDENCE", headline: "先写清楚要问的事情",
+      verdict: "暂不能定",
+      plainAnswer: "目前没有具体占问内容。请写明你真正想知道的结果，例如「这次面试能否获得录取」或「这笔交易能否按期回款」。同一卦象必须围绕一个明确问题解释。",
+      why: ["缺少具体占问，无法判断六亲取用是否与现实问题对应。", ...profile.readingFocus],
+      practicalGuidance: ["一次只问一件事，并说明你在事情中的身份、对象和时间范围。"],
+      timingGuidance: ["问题未明确，不给应期。"],
+      limitations: [...profile.cautions, "未提供具体问题，因此不生成吉凶结论。"]
+    };
+  }
   const status = analysis.usefulGod?.status;
   if (status !== "READY") {
     const reason = status === "MULTIPLE_USEFUL_GOD"
@@ -134,6 +146,8 @@ export function interpretLiuYaoForUser(input: {
   const why = [
     "本次占问类别为「" + input.category + "」，主用神为第" + useful.position + "爻「" + useful.kin + "」，地支" + useful.branch + "，五行" + useful.element + "。",
     "用神月令状态为「" + useful.seasonalStrength + "」，旬空状态为「" + useful.voidState + "」。",
+    ...profile.readingFocus.map(x => "事项取象提示：" + x),
+    ...(useful.kin !== profile.primaryKin ? ["当前选定六亲为「" + useful.kin + "」，与此事项常见主用神「" + profile.primaryKin + "」不同；请确认是否因具体问法而调整。"] : []),
     ...roleSummary("原神", originals),
     ...roleSummary("忌神", taboos)
   ];
@@ -145,6 +159,7 @@ export function interpretLiuYaoForUser(input: {
   const practicalGuidance = [
     "先把卦意当作趋势与条件分析，不要把它当成必然发生的结果。",
     "判断重点：主用神是否持续得生扶、忌神是否发动、世应关系是否支持事情落实。",
+    ...profile.cautions.map(x => "事项提醒：" + x),
     ...(input.category === "求财" ? ["落实到现实：核对现金流、付款能力、合同条款与回款节点，不因卦象扩大投资或借贷。"] : []),
     ...(input.category === "求职" || input.category === "事业职位" ? ["落实到现实：继续跟进招聘方/主管，核对职位职责、薪酬、书面 offer 与决策时间。"] : []),
     ...(input.category === "婚姻感情" ? ["落实到现实：以双方明确沟通、意愿和实际行动为准，不用卦象替对方作决定。"] : []),
