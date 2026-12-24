@@ -80,6 +80,8 @@ export function buildLiuYaoReadingReport(input: {
     palaceStage: analysis.hexagramStructure.palaceStage,
     shiYing,
     usefulGodSection,
+    questionFocus: questionProfile.readingFocus,
+    questionCautions: questionProfile.cautions,
     lineReadings,
     interactionSection: interactionSection.length ? interactionSection : ["当前未发现六合/六冲候选。"],
     timingSection,
