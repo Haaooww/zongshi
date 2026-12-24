@@ -6,6 +6,10 @@ import type { LiuYaoVoidTombReport } from "./liuyao-void-tomb-audit";
 import type { LiuYaoInteractionAudit } from "./liuyao-interactions";
 import type { LiuYaoDynamicsReport } from "./liuyao-dynamics";
 import type { LiuYaoRoleEvidenceReport } from "./liuyao-role-evidence";
+import type { AdvanceRetreatReport } from "./liuyao-advance-retreat";
+import type { ExtendedDynamicsReport } from "./liuyao-extended-dynamics";
+import type { FuShenEmergenceReport } from "./liuyao-fushen-emergence";
+import type { LiuYaoFormationReport } from "./liuyao-branch-formations";
 
 export interface LiuYaoLineJudgementLedgerEntry {
   position: number;
@@ -43,6 +47,9 @@ export interface LiuYaoJudgementLedgerReport {
   ruleVersion: "liuyao-judgement-ledger-v1";
   lines: LiuYaoLineJudgementLedgerEntry[];
   interactions: LiuYaoInteractionAdjudication[];
+  advancedMovement: Array<{position:number;kind:string;originalBranch:string;changedBranch:string}>;
+  hiddenEmergence: Array<{position:number;hiddenBranch:string;flyingBranch:string;status:string;signals:string[];evidence:string[]}>;
+  formations: Array<{kind:string;branches:string[];status:string;members:string[]}>;
   globalEvidence: string[];
   unresolved: string[];
   policy: string[];
@@ -139,12 +146,18 @@ export function buildLiuYaoJudgementLedger(input: {
       unresolved: [...new Set(unresolved)], verdict: "待人工/流派规则裁定" as const
     };
   });
+  const advancedMovement = input.advanceRetreat.entries.map(x => ({position:x.position,kind:x.kind,originalBranch:x.originalBranch,changedBranch:x.changedBranch}));
+  const hiddenEmergence = input.fuShenEmergence.entries.map(x => ({position:x.position,hiddenBranch:x.hiddenBranch,flyingBranch:x.flyingBranch,status:x.status,signals:x.signals,evidence:x.evidence}));
+  const formations = input.branchFormations.formations.map(x => ({kind:x.kind,branches:x.branches.map(String),status:x.status,members:x.members.map(m=>m.branch+(m.position?"（"+m.position+"爻）":"（"+m.source+"）"))}));
   const globalEvidence: string[] = [];
   if (lines.some(x => x.supportSignals.length)) globalEvidence.push("盘内存在生扶、旺相或回头生等支持性证据，须确认是否作用于主用神。");
   if (lines.some(x => x.pressureSignals.length)) globalEvidence.push("盘内存在空破冲克或墓库等压力性证据，须区分作用对象及是否成立。");
   if (adjudicated.length) globalEvidence.push("已把 " + adjudicated.length + " 项六合/六冲候选拆成支持、反向与待裁定证据。");
+  if (advancedMovement.length) globalEvidence.push("已识别 " + advancedMovement.length + " 条进退神候选，需与用神旺衰和空破合看。");
+  if (hiddenEmergence.length) globalEvidence.push("已为 " + hiddenEmergence.length + 条伏神建立飞伏出伏条件账本。");
+  if (formations.length) globalEvidence.push("已识别 " + formations.length + " 组地支三合/半合/三会/三刑结构候选。");
   return {
-    ruleVersion: "liuyao-judgement-ledger-v1", lines, interactions: adjudicated, globalEvidence,
+    ruleVersion: "liuyao-judgement-ledger-v1", lines, interactions: adjudicated, advancedMovement, hiddenEmergence, formations, globalEvidence,
     unresolved: [
       "旺衰、空破、墓库与动变不可简单相加；必须以用神、原神、忌神、仇神为中心解释。",
       "三合、三会、三刑及伏神出伏仍须依完整成局/出伏条件与流派口径审查。",
