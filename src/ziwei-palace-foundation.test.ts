@@ -15,7 +15,7 @@ test("builds life/body palaces and twelve palace stems",()=>{
 test("month and hour move life/body palace in opposite directions",()=>{
  const report=buildZiWeiPalaceFoundation({lunarMonth:1,hourBranch:"卯",yearStem:"乙"});
  assert.equal(report.lifePalace,"亥");
- assert.equal(report.bodyPalace,"午");
+ assert.equal(report.bodyPalace,"巳");
 });
 test("rejects invalid lunar month",()=>{
  assert.throws(()=>buildZiWeiPalaceFoundation({lunarMonth:13,hourBranch:"子",yearStem:"甲"}));
