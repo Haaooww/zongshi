@@ -43,7 +43,7 @@ export function resolveDaLiuRenBiYong(dayStem:Stem,candidates:readonly BiYongCan
   dayStem,targetPolarity:STEM_POLARITY[dayStem],candidates:normalized,
   ruleVersion:"daliuren-biyong-polarity-v1" as const,
   trace:[
-   `日干${dayStem}为${STEM_POLARITY[dayStem}性。`,
+   `日干${dayStem}为${STEM_POLARITY[dayStem]}性。`,
    "上克下取上神，下贼上取下神，比较取用支与日干阴阳。",
    ...normalized.map(item=>`${item.name}：取用支${item.takeBranch}（${item.polarity}），${item.matchesDayPolarity?"与日干相比":"与日干不比"}。`)
   ]
