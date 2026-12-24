@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { calculateXiaoLiuRen, XIAO_LIU_REN_PALACES } from "./xiaoliuren";
+import { calculateXiaoLiuRen, XIAO_LIU_REN_PALACES, xiaoLiuRenHourBranches } from "./xiaoliuren";
 
 test("six palaces have stable order and traditional five elements", () => {
   assert.deepEqual(XIAO_LIU_REN_PALACES.map(x => x.name), ["大安","留连","速喜","赤口","小吉","空亡"]);
@@ -22,9 +22,14 @@ test("counting wraps through the six palaces", () => {
   assert.equal(calculateXiaoLiuRen(7, 1, "子").finalPalace.name, "大安");
 });
 
-test("every double-hour maps to its sequential palace offset",()=>{
- const branches=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
- branches.forEach((branch,index)=>assert.equal(calculateXiaoLiuRen(1,1,branch).finalPalace.name,XIAO_LIU_REN_PALACES[index].name));
+test("all twelve double-hours advance sequentially and wrap through six palaces", () => {
+  const branches = xiaoLiuRenHourBranches();
+  assert.equal(branches.length, 12);
+  branches.forEach((branch, index) => {
+    const result = calculateXiaoLiuRen(1, 1, branch);
+    assert.equal(result.hourIndex, index, `${branch}时应对应第${index}个时辰`);
+    assert.equal(result.finalPalace.name, XIAO_LIU_REN_PALACES[index % 6].name);
+  });
 });
 
 test("invalid month, day and double-hour are rejected", () => {
