@@ -48,6 +48,7 @@ export interface LiuYaoJudgementLedgerReport {
   lines: LiuYaoLineJudgementLedgerEntry[];
   interactions: LiuYaoInteractionAdjudication[];
   advancedMovement: Array<{position:number;kind:string;originalBranch:string;changedBranch:string}>;
+  extendedLineDynamics: Array<{position:number;staticDayClash:string;transformation?:string;notes:string[]}>;
   hiddenEmergence: Array<{position:number;hiddenBranch:string;flyingBranch:string;status:string;signals:string[];evidence:string[]}>;
   formations: Array<{kind:string;branches:string[];status:string;members:string[]}>;
   globalEvidence: string[];
@@ -151,6 +152,7 @@ export function buildLiuYaoJudgementLedger(input: {
     };
   });
   const advancedMovement = input.advanceRetreat.entries.map(x => ({position:x.position,kind:x.kind,originalBranch:x.originalBranch,changedBranch:x.changedBranch}));
+  const extendedLineDynamics = input.extendedDynamics.lines.map(x => ({position:x.position,staticDayClash:x.staticDayClash,...(x.transformation?{transformation:x.transformation}:{}),notes:x.notes}));
   const hiddenEmergence = input.fuShenEmergence.entries.map(x => ({position:x.position,hiddenBranch:x.hiddenBranch,flyingBranch:x.flyingBranch,status:x.status,signals:x.signals,evidence:x.evidence}));
   const formations = input.branchFormations.formations.map(x => ({kind:x.kind,branches:x.branches.map(String),status:x.status,members:x.members.map(m=>m.branch+(m.position?"（"+m.position+"爻）":"（"+m.source+"）"))}));
   const globalEvidence: string[] = [];
@@ -161,7 +163,7 @@ export function buildLiuYaoJudgementLedger(input: {
   if (hiddenEmergence.length) globalEvidence.push("已为 " + hiddenEmergence.length + " 条伏神建立飞伏出伏条件账本。");
   if (formations.length) globalEvidence.push("已识别 " + formations.length + " 组地支三合/半合/三会/三刑结构候选。");
   return {
-    ruleVersion: "liuyao-judgement-ledger-v1", lines, interactions: adjudicated, advancedMovement, hiddenEmergence, formations, globalEvidence,
+    ruleVersion: "liuyao-judgement-ledger-v1", lines, interactions: adjudicated, advancedMovement, extendedLineDynamics, hiddenEmergence, formations, globalEvidence,
     unresolved: [
       "旺衰、空破、墓库与动变不可简单相加；必须以用神、原神、忌神、仇神为中心解释。",
       "三合、三会、三刑及伏神出伏仍须依完整成局/出伏条件与流派口径审查。",
