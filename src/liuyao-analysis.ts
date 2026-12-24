@@ -117,6 +117,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   warnings.push("当前日辰/月建须由调用方按选定历法、时区和流派口径提供；本引擎不自行推算节气换月、子时换日或真太阳时。");
   warnings.push("报告为可追踪的规则分析层，不是自动吉凶断语或应期结论。");
   warnings.push("卦宫阶段、游魂归魂及本卦纳支六合六冲逐对结构已纳入审计；不替代合绊、冲散、整卦定性与卦身流派规则。");
+  warnings.push("逐爻支持/压力证据、进退神、伏神出伏、暗动日破及地支成组关系已纳入统一断卦账本；条件未裁定时不生成确定吉凶。");
   return {
     engineId: "zongshi-liuyao-analysis",
     engineVersion: "0.3.4",
@@ -142,6 +143,8 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     shiYing,
     ...(roleEvidence ? { roleEvidence } : {}),
     movingNetwork,
+    hexagramStructure,
+    judgementLedger,
     interactions,
     ...(timing ? { timing } : {}),
     ...(usefulGod ? { usefulGod } : {}),
