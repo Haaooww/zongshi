@@ -24,6 +24,7 @@ export interface LiuYaoAnalysisReport {
     monthBranch: Branch;
     dayBranch: Branch;
     selectedKin?: SixKin;
+    selectedCandidate?: UsefulGodCandidateSelection;
     advanceRetreatProfile: AdvanceRetreatProfile;
   };
   strength: LiuYaoStrengthReport;
@@ -78,6 +79,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
       monthBranch,
       dayBranch,
       ...(input.selectedKin ? { selectedKin: input.selectedKin } : {}),
+      ...(input.selectedCandidate ? { selectedCandidate: input.selectedCandidate } : {}),
       advanceRetreatProfile: profile
     },
     strength,
