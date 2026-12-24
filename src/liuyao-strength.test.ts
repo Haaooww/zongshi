@@ -4,8 +4,8 @@ import {analyzeLiuYaoStrength,seasonalStrength,LIUYAO_STRENGTH_RULE_VERSION} fro
 
 test("seasonal 旺相休囚死 follows the month-season perspective for every element pair",()=>{
  const expected:Record<string,Record<string,string>>={
-  木:{木:"旺",火:"相",土:"囚",金:"死",水:"休"},
-  火:{木:"休",火:"旺",土:"相",金:"囚",水:"死"},
+  木:{木:"旺",火:"相",土:"死",金:"囚",水:"休"},
+  火:{木:"休",火:"旺",土:"相",金:"死",水:"囚"},
   土:{木:"死",火:"休",土:"旺",金:"相",水:"囚"},
   金:{木:"囚",火:"死",土:"休",金:"旺",水:"相"},
   水:{木:"相",火:"囚",土:"死",金:"休",水:"旺"}
@@ -48,7 +48,7 @@ test("month and day element notes use the month/day as the source perspective",(
  assert.ok(r.lines[2].notes.includes("日辰五行生爻"));
  const dayControls=analyzeLiuYaoStrength([{position:1,branch:"巳",element:"火"}],"寅","子");
  assert.ok(dayControls.lines[0].notes.includes("日辰五行克爻"));
- assert.equal(r.ruleVersion,"liuyao-month-day-strength-v4");
+ assert.equal(r.ruleVersion,"liuyao-month-day-strength-v5");
  assert.equal(r.ruleVersion,LIUYAO_STRENGTH_RULE_VERSION);
 });
 

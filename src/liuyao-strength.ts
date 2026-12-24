@@ -9,7 +9,7 @@ export interface LiuYaoLineStrength {
 }
 export interface LiuYaoStrengthReport {
   monthBranch:Branch; dayBranch:Branch; seasonElement:Element; monthElement:Element; dayElement:Element;
-  ruleVersion:"liuyao-month-day-strength-v4"; lines:LiuYaoLineStrength[];
+  ruleVersion:"liuyao-month-day-strength-v5"; lines:LiuYaoLineStrength[];
 }
 // Explicit convention: 寅卯木、巳午火、申酉金、亥子水; 辰戌丑未土.
 // Seasonal transition-day details vary by school and are not inferred here.
@@ -26,8 +26,8 @@ export function seasonalStrength(line:Element, season:Element):SeasonalStrength 
   if(line===season) return "旺";
   if(generates(season,line)) return "相";
   if(generates(line,season)) return "休";
-  if(controls(season,line)) return "囚";
-  return "死"; // the only remaining distinct-element case is line controls season
+  if(controls(line,season)) return "囚";
+  return "死"; // the remaining distinct-element case is the month season controlling the line
 }
 export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], monthBranchInput:string, dayBranchInput:string):LiuYaoStrengthReport {
   if(!(BRANCHES as readonly string[]).includes(monthBranchInput)) throw new Error("月建地支必须是子丑寅卯辰巳午未申酉戌亥之一");

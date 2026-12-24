@@ -21,7 +21,7 @@ test("hidden and flying lines are independently evaluated against month and day"
   assert.equal(entry.flying.seasonalStrength,flying.seasonalStrength);
   assert.equal(entry.flying.dayElementRelation,flying.dayElementRelation);
  }
- assert.equal(report.strengthRuleVersion,"liuyao-month-day-strength-v4");
+ assert.equal(report.strengthRuleVersion,"liuyao-month-day-strength-v5");
 });
 test("all 64 hexagrams produce internally consistent hidden-line strength entries",()=>{
  for(const hex of allHexagrams()){

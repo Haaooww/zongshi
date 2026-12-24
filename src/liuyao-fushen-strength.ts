@@ -23,7 +23,7 @@ export interface FuShenStrengthEntry {
 export interface FuShenStrengthReport {
   status: "READY" | "NO_HIDDEN_LINES";
   ruleVersion: "liuyao-fushen-strength-v1";
-  strengthRuleVersion: "liuyao-month-day-strength-v4";
+  strengthRuleVersion: "liuyao-month-day-strength-v5";
   entries: FuShenStrengthEntry[];
   notes: string[];
 }
