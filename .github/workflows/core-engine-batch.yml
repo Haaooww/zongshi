@@ -1,9 +1,6 @@
 name: Core Engine Batch Verification and APK
 on:
-  push:
-    branches: [ core-engine-batch ]
-  pull_request:
-    branches: [ main ]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
