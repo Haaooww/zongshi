@@ -28,3 +28,16 @@ test("master interpretation produces a readable, evidence-linked answer after ex
   assert.ok(reading.practicalGuidance.length>0);
   assert.ok(reading.limitations.length>0);
 });
+
+
+test("master interpretation refuses to invent a verdict when the question is blank", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母",
+    selectedCandidate: {source:"明爻",position:6}
+  });
+  const reading = interpretLiuYaoForUser({question:"   ",category:"求职",analysis});
+  assert.equal(reading.status,"NEEDS_MORE_EVIDENCE");
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.headline,/写清楚/);
+});
