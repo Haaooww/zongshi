@@ -30,7 +30,7 @@ export interface LiuYaoAnalysisInput {
 }
 export interface LiuYaoAnalysisReport {
   engineId: "zongshi-liuyao-analysis";
-  engineVersion: "0.3.4";
+  engineVersion: "0.3.5";
   status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND" | "INVALID_USEFUL_GOD_SELECTION";
   input: {
     monthBranch: Branch;
@@ -117,10 +117,10 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   warnings.push("当前日辰/月建须由调用方按选定历法、时区和流派口径提供；本引擎不自行推算节气换月、子时换日或真太阳时。");
   warnings.push("报告为可追踪的规则分析层，不是自动吉凶断语或应期结论。");
   warnings.push("卦宫阶段、游魂归魂及本卦纳支六合六冲逐对结构已纳入审计；不替代合绊、冲散、整卦定性与卦身流派规则。");
-  warnings.push("逐爻支持/压力证据、进退神、伏神出伏、暗动日破及地支成组关系已纳入统一断卦账本；条件未裁定时不生成确定吉凶。");
+  warnings.push("逐爻支持、受克、泄气与条件信号分层；六合、六冲、六害、六破、自刑及子卯刑已纳入统一关系账本，进退神、伏神出伏、暗动日破及地支成组关系同步展示。");
   return {
     engineId: "zongshi-liuyao-analysis",
-    engineVersion: "0.3.4",
+    engineVersion: "0.3.5",
     status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : usefulGod?.status === "MISSING_USEFUL_GOD" ? "USEFUL_GOD_NOT_FOUND" : usefulGod?.status === "INVALID_USEFUL_GOD_SELECTION" ? "INVALID_USEFUL_GOD_SELECTION" : "READY",
     input: {
       monthBranch,
@@ -151,7 +151,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     warnings,
     judgementBoundary: [
       "不得把旺相休囚、月日五行关系、地支冲合、动爻回头生克、进退神及伏神强弱简单相加成分数。",
-      "完整断卦仍需事项取用、原神忌神链、合绊冲散条件裁定、入墓细判、应期及流派规则；本报告中的暗动/日破/伏吟/反吟、伏神出伏、三合三会、旬空墓库、合绊冲散及应期信号均为候选审计。",
+      "完整断卦仍需卦身流派规则、合绊冲散与刑害破的条件裁定、入墓细判及可信历法日期映射；本报告中的暗动/日破/伏吟/反吟、伏神出伏、三合三会、旬空墓库、合绊冲散及应期信号均保留候选与反证。",
       "任何合化、成局、出伏、填实或应期判断都必须由对应专门规则和经过核验的盘例支持。"
     ]
   };
