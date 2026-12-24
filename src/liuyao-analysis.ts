@@ -18,7 +18,7 @@ export interface LiuYaoAnalysisInput {
 export interface LiuYaoAnalysisReport {
   engineId: "zongshi-liuyao-analysis";
   engineVersion: "0.1.0";
-  status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION";
+  status: "READY" | "REQUIRES_USEFUL_GOD_SELECTION" | "USEFUL_GOD_NOT_FOUND";
   input: {
     monthBranch: Branch;
     dayBranch: Branch;
@@ -71,7 +71,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   return {
     engineId: "zongshi-liuyao-analysis",
     engineVersion: "0.1.0",
-    status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : "READY",
+    status: usefulGod?.status === "MULTIPLE_USEFUL_GOD" ? "REQUIRES_USEFUL_GOD_SELECTION" : usefulGod?.status === "MISSING_USEFUL_GOD" ? "USEFUL_GOD_NOT_FOUND" : "READY",
     input: {
       monthBranch,
       dayBranch,
