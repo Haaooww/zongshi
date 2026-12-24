@@ -6,6 +6,7 @@ import { analyzeLiuYaoDynamics, type LiuYaoDynamicsReport } from "./liuyao-dynam
 import { analyzeAdvanceRetreat, type AdvanceRetreatProfile, type AdvanceRetreatReport } from "./liuyao-advance-retreat";
 import { analyzeFuShenStrength, type FuShenStrengthReport } from "./liuyao-fushen-strength";
 import { analyzeLiuYaoBranchNetwork, type LiuYaoBranchNetworkReport } from "./liuyao-branch-network";
+import { analyzeLiuYaoEnvironment, type LiuYaoEnvironmentReport } from "./liuyao-environment";
 
 export interface LiuYaoAnalysisInput {
   chart: Pick<LiuYaoChart, "lines" | "hiddenLines">;
@@ -32,6 +33,7 @@ export interface LiuYaoAnalysisReport {
   advanceRetreat: AdvanceRetreatReport;
   fuShen: FuShenStrengthReport;
   branchNetwork: LiuYaoBranchNetworkReport;
+  environment: LiuYaoEnvironmentReport;
   usefulGod?: UsefulGodReport;
   warnings: string[];
   judgementBoundary: string[];
@@ -58,6 +60,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
   const dynamics = analyzeLiuYaoDynamics(input.chart);
   const advanceRetreat = analyzeAdvanceRetreat(input.chart, profile);
   const fuShen = analyzeFuShenStrength(input.chart, input.monthBranch, input.dayBranch);
+  const environment = analyzeLiuYaoEnvironment(input.chart, input.monthBranch, input.dayBranch);
   const branchNetwork = analyzeLiuYaoBranchNetwork(input.chart, {
     monthBranch: input.monthBranch,
     dayBranch: input.dayBranch,
