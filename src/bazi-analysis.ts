@@ -97,6 +97,7 @@ export function analyzeBazi(input: BaziInput, luckCycleOptions?: Omit<BaZiLuckCy
     branchPairs,
     branchGroups,
     stemPairs,
+    strengthEvidence,
     ...(luckCycles ? { luckCycles } : {}),
     warnings: [
       "节气交节时刻由调用方提供；若来源或时区错误，四柱月柱与年柱可能随之错误。",
