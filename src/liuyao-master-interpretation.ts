@@ -276,7 +276,7 @@ export function interpretLiuYaoForUser(input: {
     ? "卦象中代表核心事项的线索，落在从下往上第" + usefulLine.position + "条线上，" +
       (usefulLine.moving ? "这一爻正在发动，说明事情有变化点，后续发展值得重点观察。" : "这一爻目前没有发动，暂时看不到它主动改变的迹象。")
     : selectedCandidate?.source === "伏神"
-      ? "代表核心事项的线索目前藏在卦中，没有直接显现在明面；要结合外部条件和后续变化观察它能否发挥作用。"
+      ? "代表核心事项的线索目前伏在从下往上第" + selectedCandidate.position + "条线之下，没有直接显现在明面；要结合外部条件和后续变化观察它能否发挥作用。"
       : "";
   const movingSummary = ledger.lines.filter(line => line.moving).slice(0, 2).map(line =>
     "从下往上第" + line.position + "条线出现变化" + (line.changedBranch ? "，后续状态也随之改变" : "")
