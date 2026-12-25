@@ -71,7 +71,7 @@ export function calculateAdjacentJieForBirth(input:{date:string;time:string;time
   const check=new Date(Date.UTC(y,mo-1,d,h,mi));
   if(check.getUTCFullYear()!==y||check.getUTCMonth()+1!==mo||check.getUTCDate()!==d||h>23||mi>59) throw new Error("出生日期或时间不存在");
   const birthUtc=Date.UTC(y,mo-1,d,h,mi)-input.timezoneOffsetMinutes*60000;
-  const terms=[];
+  const terms:SolarTermInstant[]=[];
   for(let year=y-1;year<=y+1;year++) for(const item of TERMS) terms.push(termForYear(year,item,input.timezoneOffsetMinutes));
   terms.sort((a,b)=>a.utcAt.localeCompare(b.utcAt));
   const previous=[...terms].reverse().find(x=>Date.parse(x.utcAt)<=birthUtc);
