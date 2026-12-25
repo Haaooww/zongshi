@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { analyzeLiuYao } from "./liuyao-analysis";
 import { buildLiuYaoChart } from "./liuyao";
+import { allHexagrams } from "./hexagrams";
 import { interpretLiuYaoForUser } from "./liuyao-master-interpretation";
 
 test("master interpretation explains why it refuses to judge an ambiguous useful god", () => {
@@ -77,5 +78,24 @@ test("void is retained as a condition, not treated as automatic failure", () => 
   const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.equal(reading.verdict,"暂不能定");
   assert.match(reading.opposingEvidence.join("、"),/静空/);
+});
+
+test("master interpretation can resolve a manually selected hidden-line useful god", () => {
+  const bits: Record<string,string> = {"乾":"111","兑":"110","离":"101","震":"100","巽":"011","坎":"010","艮":"001","坤":"000"};
+  const chart = allHexagrams()
+    .map(hex => buildLiuYaoChart(bits[hex.lower] + bits[hex.upper]))
+    .find(item => item.hiddenLines.length > 0);
+  assert.ok(chart);
+  const hidden = chart.hiddenLines[0];
+  const analysis = analyzeLiuYao({
+    chart, monthBranch:"寅", dayBranch:"子", selectedKin:hidden.kin,
+    selectedCandidate:{source:"伏神",position:hidden.position}
+  });
+  assert.equal(analysis.usefulGod?.status,"READY");
+  const reading = interpretLiuYaoForUser({
+    question:"这件事后续还有机会吗？",category:"其他",analysis
+  });
+  assert.ok(reading.why.some(line => line.includes("主用神为第" + hidden.position + "爻")));
+  assert.doesNotMatch(reading.plainAnswer,/找不到对应爻位/);
 });
 
