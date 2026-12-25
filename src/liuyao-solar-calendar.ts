@@ -29,6 +29,7 @@ export interface LiuYaoDateCalendar {
   monthBranch: Branch;
   dayGanzhi: DayGanzhi;
   solarLongitude: number;
+  nearJieBoundary: boolean;
   ruleVersion: typeof LIUYAO_CALENDAR_RULE_VERSION;
   note: string;
 }
@@ -47,10 +48,18 @@ export function calculateLiuYaoDateCalendar(date: string): LiuYaoDateCalendar {
   const longitude = apparentSolarLongitude(referenceUtc);
   const offset = ((longitude - 315 + 360) % 360 + 360) % 360;
   const index = Math.floor(offset / 30) % 12;
+  const distanceToJie = Math.min(...Array.from({length:12},(_,i)=>{
+    const boundary = (315 + i * 30) % 360;
+    const difference = Math.abs(longitude - boundary);
+    return Math.min(difference,360-difference);
+  }));
+  const nearJieBoundary = distanceToJie <= 0.6;
   return {
     date, referenceTime: "12:00", timezone: "Asia/Kuala_Lumpur",
-    monthBranch: MONTH_BRANCHES[index], dayGanzhi, solarLongitude: longitude,
+    monthBranch: MONTH_BRANCHES[index], dayGanzhi, solarLongitude: longitude, nearJieBoundary,
     ruleVersion: LIUYAO_CALENDAR_RULE_VERSION,
-    note: "按马来西亚当地日期中午的太阳视黄经判定节气月；若日期正逢节气交接日，需以精确交节时刻复核。"
+    note: nearJieBoundary
+      ? "此日期接近节气交接点。由于你只输入日期，系统暂按马来西亚中午换算；若实际起卦在交节前后，月建可能不同，需用准确起卦时刻复核。"
+      : "按马来西亚当地日期中午的太阳视黄经判定节气月；此为日期简化模式，不等同于精确起卦时刻换算。"
   };
 }
