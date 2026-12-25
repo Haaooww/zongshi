@@ -8,6 +8,7 @@ export interface LiuYaoGuaShenReport {
   branch?: Branch;
   position?: number;
   kin?: string;
+  judgement: string;
   explanation: string[];
 }
 
@@ -22,6 +23,7 @@ export function resolveLiuYaoGuaShen(chart?: LiuYaoChart): LiuYaoGuaShenReport {
       version: "liuyao-gua-shen-classical-v2",
       status: "待排",
       methodLabel,
+      judgement: "请先完成六爻排盘，系统会自动推算；无需用户选择门派或填写爻位。",
       explanation: ["完成六爻排盘后，系统会按世爻阴阳自动推算月卦身。"]
     };
   }
@@ -31,20 +33,29 @@ export function resolveLiuYaoGuaShen(chart?: LiuYaoChart): LiuYaoGuaShenReport {
       version: "liuyao-gua-shen-classical-v2",
       status: "待排",
       methodLabel,
+      judgement: "当前排盘缺少必要的阴阳资料，系统不会猜测卦身；请重新生成卦盘。",
       explanation: ["当前卦盘缺少世爻原始阴阳信息，无法可靠推算月卦身；请检查排盘数据。"]
     };
   }
   const branches = BRANCHES as readonly Branch[];
+  if (typeof shiLine.yang !== "boolean") {
+    return { version: "liuyao-gua-shen-classical-v2", status: "待排", methodLabel, judgement: "当前排盘未保留世爻阴阳，系统不会猜测卦身；请重新起卦。", explanation: ["缺少原始阴阳资料，无法按传统口诀可靠推算。"] };
+  }
   const start = shiLine.yang ? branches.indexOf("子") : branches.indexOf("午");
   const branch = branches[(start + chart.shiPosition - 1) % 12];
   const matchingLine = chart.lines.find(line => line.branch === branch);
+  const judgement = matchingLine
+    ? "宗师判断：卦身落在第" + matchingLine.position + "爻，临" + matchingLine.kin + "，是事情主题的一条辅助线索。该爻" + (matchingLine.changing ? "正在发动，事情主题有变化迹象" : "目前安静，暂未显示主动变化") + "；仍须核对它的月日旺衰、冲合及变爻，再与主用神、世应交叉判断，不能单凭卦身定吉凶。"
+    : "宗师判断：卦身地支没有直接出现在本卦六爻，属于不上卦。它提示事情主题可能不直接显露，后续要结合伏神、月日环境和动变查找线索；不上卦本身不等于坏结果，也不能单独定吉凶。";
   return {
     version: "liuyao-gua-shen-classical-v2",
     status: "已自动推算",
     methodLabel,
+    judgement,
     branch,
     ...(matchingLine ? { position: matchingLine.position, kin: matchingLine.kin } : {}),
     explanation: [
+      judgement,
       "世爻在第" + chart.shiPosition + "爻，属于" + (shiLine.yang ? "阳爻" : "阴爻") + "持世。",
       (shiLine.yang ? "阳世从子起数" : "阴世从午起数") + "，由初爻顺数至世爻，月卦身为" + branch + "。",
       matchingLine
