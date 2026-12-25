@@ -55,13 +55,14 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
     conflicts:["格局未定前，不应直接把扶抑候选当作格局用神。"],
     confidence:"资料不足"
   });
+  const bridges=reading.elementCirculation.controlConflicts.filter(x=>x.mediatorPresent);
   tracks.push({
     school:"通关",
-    conclusion:"需检查命局中克战双方是否有中介五行流通",
-    elementCandidates:[],
-    support:["目前已记录四柱五行、藏干、天干五合与地支关系。"],
-    conflicts:["尚未建立完整克战双方强弱与通关有效性判定。"],
-    confidence:"资料不足"
+    conclusion:bridges.length?"发现五行中介通关候选，仍须核查中介是否有力":"当前未发现足够的通关中介线索",
+    elementCandidates:[...new Set(bridges.map(x=>x.mediator))],
+    support:reading.elementCirculation.controlConflicts.flatMap(x=>x.evidence),
+    conflicts:["五行同时出现不代表通关有效；仍须检查月令、透干、根气、位置与是否被破坏。"],
+    confidence:bridges.length?"有条件":"资料不足"
   });
   tracks.push({
     school:"病药",
