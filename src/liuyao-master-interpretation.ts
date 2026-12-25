@@ -266,18 +266,31 @@ export function interpretLiuYaoForUser(input: {
   const plainEvidence = (items: string[], empty: string) => items.length
     ? items.slice(0, 2).map(toBeginnerLanguage)
     : [empty];
-  const helpfulText = plainEvidence(support, "目前没有看到明确、直接的助力信号。")[0];
-  const obstacleText = plainEvidence(pressure, "目前没有看到明确、直接的阻碍信号。")[0];
+  const helpfulText = plainEvidence(support, "目前没有看到明确、直接的助力信号。").slice(0, 2).join("；");
+  const obstacleText = plainEvidence(pressure, "目前没有看到明确、直接的阻碍信号。").slice(0, 2).join("；");
   const unresolvedText = unresolved.length
-    ? "仍需留意：" + toBeginnerLanguage(unresolved[0]) + "。"
+    ? "仍需留意：" + unresolved.slice(0, 2).map(toBeginnerLanguage).join("；") + "。"
     : "";
+  const usefulLine = ledger.lines.find(line => line.usefulRole === "用神");
+  const lineContext = usefulLine
+    ? "卦中代表核心事项的线索落在第" + usefulLine.position + "爻，" +
+      (usefulLine.moving ? "这一爻正在发动，说明事情有变化点，后续发展值得重点观察。" : "这一爻目前没有发动，暂时看不到它主动改变的迹象。")
+    : selectedCandidate?.source === "伏神"
+      ? "代表核心事项的线索目前藏在卦中，没有直接显现在明面；要结合外部条件和后续变化观察它能否发挥作用。"
+      : "";
+  const movingSummary = ledger.lines.filter(line => line.moving).slice(0, 2).map(line =>
+    "第" + line.position + "爻出现变化" + (line.changedBranch ? "，后续转到另一种状态" : "")
+  );
+  const movementText = movingSummary.length
+    ? "另外，" + movingSummary.join("；") + "。"
+    : "目前没有明显发动的爻，判断重点放在现有条件能否持续。";
   const plainAnswer = verdict === "偏向有利"
-    ? subject + "目前偏向有利。卦中较明确的帮助是：" + helpfulText + "。这代表事情有推进条件，但不等于结果已经确定；仍要核实对方回应和实际安排。"
+    ? subject + "目前偏向有利。卦中较明确的帮助是：" + helpfulText + "。 " + lineContext + movementText + "这代表事情具备推进条件，但还不等于结果已经落实；仍要核实对方回应、资源和实际安排。"
     : verdict === "偏向受阻"
-      ? subject + "目前偏向受阻。主要压力来自：" + obstacleText + "。这表示推进时较容易遇到卡点，建议先处理这个环节，再投入更多成本。"
+      ? subject + "目前偏向受阻。主要压力来自：" + obstacleText + "。 " + lineContext + movementText + "这表示推进时较容易遇到卡点，建议先处理最明显的障碍，再决定是否继续投入时间或成本。"
       : verdict === "吉凶参半"
-        ? subject + "目前利弊并存。较有利的一面是：" + helpfulText + "；需要处理的一面是：" + obstacleText + "。现阶段宜小步推进、边走边核实，不宜孤注一掷。"
-        : subject + "目前还不能可靠地断定成败，但并不是完全没有信息。有利线索：" + helpfulText + "；不利线索：" + obstacleText + "。" + (unresolvedText ? unresolvedText : "") + "因此暂时只能说明趋势和条件，不能把它说成必成或必败。接下来重点观察现实进展、明确回应和承诺是否兑现。";
+        ? subject + "目前利弊并存。较有利的一面是：" + helpfulText + "；需要处理的一面是：" + obstacleText + "。 " + lineContext + movementText + "现阶段适合小步推进、逐项核实，不宜孤注一掷。"
+        : subject + "目前还不能可靠地断定成败，但卦象仍提供了可参考的方向。有利线索：" + helpfulText + "；不利线索：" + obstacleText + "。 " + lineContext + movementText + (unresolvedText ? unresolvedText : "") + "因此暂时只能说明趋势和条件，不能把它说成必成或必败。接下来重点观察现实进展、明确回应，以及承诺是否兑现。";
 
 
   const why = [
