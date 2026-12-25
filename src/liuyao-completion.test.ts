@@ -5,22 +5,14 @@ import { buildLiuYaoCalendarCandidates, rankLiuYaoTimingDates } from "./liuyao-t
 import { analyzeLiuYao } from "./liuyao-analysis";
 import { buildLiuYaoChart } from "./liuyao";
 
-test("gua-shen refuses to invent a lineage-dependent result", () => {
+test("gua-shen waits only until a chart exists, then uses the classical automatic rule", () => {
   const unresolved = resolveLiuYaoGuaShen();
-  assert.equal(unresolved.status, "待指定");
-  assert.ok(unresolved.explanation.some(item => item.includes("流派")));
-});
-
-test("gua-shen accepts only an explicit, named manual override", () => {
-  const report = resolveLiuYaoGuaShen({
-    position: 3, branch: "午", methodLabel: "用户指定的卦身口诀", source: "人工确认"
-  });
-  assert.equal(report.status, "已确认");
-  assert.equal(report.position, 3);
-  assert.equal(report.branch, "午");
-  assert.throws(() => resolveLiuYaoGuaShen({
-    position: 7, branch: "午", methodLabel: "invalid", source: "人工确认"
-  }));
+  assert.equal(unresolved.status, "待排");
+  const chart = buildLiuYaoChart("111111", "111111", "甲", 0);
+  const report = resolveLiuYaoGuaShen(chart);
+  assert.equal(report.status, "已自动推算");
+  assert.equal(report.branch, "巳");
+  assert.ok(report.explanation.some(item => item.includes("阳世从子起数")));
 });
 
 test("timing calendar maps civil day pillars and requires sourced month branch", () => {
