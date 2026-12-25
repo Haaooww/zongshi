@@ -1,5 +1,5 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
-import { STEMS, BRANCHES, STEM_ELEMENT, type Stem, type Branch } from "./five-elements";
+import { STEMS, BRANCHES, type Stem, type Branch } from "./five-elements";
 import { tenGod, HIDDEN_STEMS } from "./bazi-foundation";
 import { branchPairRelations } from "./five-elements";
 import { stemPairRelation } from "./bazi-stem-relations";
