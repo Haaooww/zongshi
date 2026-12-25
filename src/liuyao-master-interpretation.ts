@@ -67,9 +67,14 @@ export function interpretLiuYaoForUser(input: {
           : "尚未完成代表事项的爻位确认。";
     const candidates = analysis.usefulGod?.usefulCandidates ?? [];
     const candidateDescriptions = candidates.map(candidate =>
-      (candidate.source === "明爻" ? "第" : "伏于第") + candidate.position + "爻，" +
+      "从下往上第" + candidate.position + "条线" +
+      (candidate.source === "明爻" ? "直接出现相关线索" : "下方藏有相关线索") +
+      (candidate.changing ? "，目前正在变化" : "，目前暂时稳定")
+    );
+    const candidateAuditDescriptions = candidates.map(candidate =>
+      (candidate.source === "明爻" ? "明爻" : "伏神") + "第" + candidate.position + "爻，" +
       candidate.branch + "，" + candidate.element + "，" +
-      (candidate.changing ? "正在发动" : "目前安静")
+      (candidate.changing ? "发动" : "安静")
     );
     const movingDescriptions = analysis.judgementLedger.lines.filter(line => line.moving).map(line =>
       "第" + line.position + "爻发动，" + line.kin + "临" + line.branch +
@@ -87,7 +92,7 @@ export function interpretLiuYaoForUser(input: {
         : reason + "但卦象的整体结构仍可分析；当前先保留为条件判断，不把缺少直接代表爻误说成事情必然不好。",
       why: [
         reason,
-        ...candidateDescriptions.map(x => "相关候选：" + x),
+        ...candidateAuditDescriptions.map(x => "相关候选：" + x),
         "世爻在第" + analysis.shiYing.shi.position + "爻，应爻在第" + analysis.shiYing.ying.position + "爻。",
         ...analysis.shiYing.signals.map(x => "世应关系：" + x),
         ...movingDescriptions,
