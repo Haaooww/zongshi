@@ -13,7 +13,7 @@ export interface BaziCaseSnapshot {
   rules:{fourPillars:string;analysis:string;master:string;startAge:string;annual:string;monthly:string;daily:string};
   startAgeYears:number;
   masterSummary:{headline:string;strength:string;usefulDirection:string;favourableCandidates:string[];limitations:string[]};
-  originalInputDigest:string;
+  canonicalInputJson:string;
 }
 function validIso(value:string):boolean { return !Number.isNaN(Date.parse(value)); }
 /** Immutable pre-registration snapshot for local-only case tracking and future blind backtests. */
@@ -28,7 +28,7 @@ export function createBaziCaseSnapshot(input:{
   if(input.longitudeDegrees!==undefined&&(!Number.isFinite(input.longitudeDegrees)||input.longitudeDegrees < -180||input.longitudeDegrees>180)) throw new Error("出生经度无效");
   if(!Number.isFinite(input.startAgeYears)||input.startAgeYears<0||input.startAgeYears>120) throw new Error("起运年龄无效");
   const birth={date:input.birthDate,time:input.birthTime,timezoneOffsetMinutes:input.timezoneOffsetMinutes,...(input.longitudeDegrees!==undefined?{longitudeDegrees:input.longitudeDegrees}:{}),...(input.placeLabel?{placeLabel:input.placeLabel}:{}),timeBasis:input.timeBasis,dayBoundary:input.dayBoundary,sex:input.sex};
-  const originalInputDigest=JSON.stringify({birth,solarTerms:input.solarTerms,chart:input.analysis.chart,rule:input.analysis.ruleVersion});
+  const canonicalInputJson=JSON.stringify({birth,solarTerms:input.solarTerms,chart:input.analysis.chart,rule:input.analysis.ruleVersion});
   return {
     schemaVersion:1,id:input.id,createdAt:input.createdAt,birth,
     solarTerms:input.solarTerms,
@@ -37,6 +37,6 @@ export function createBaziCaseSnapshot(input:{
     rules:{fourPillars:input.analysis.chart.ruleVersion,analysis:input.analysis.ruleVersion,master:input.master.version,startAge:"bazi-start-age-three-days-one-year-v1",annual:"bazi-annual-flow-interaction-v1",monthly:"bazi-monthly-flow-solar-jie-v1",daily:"bazi-daily-flow-local-day-v1"},
     startAgeYears:input.startAgeYears,
     masterSummary:{headline:input.master.headline,strength:input.master.strength.conclusion,usefulDirection:input.master.usefulElements.primaryDirection,favourableCandidates:[...input.master.usefulElements.favourableCandidates],limitations:[...input.master.limitations]},
-    originalInputDigest
+    canonicalInputJson
   };
 }
