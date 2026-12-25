@@ -60,7 +60,16 @@ export function buildLiuYaoRoleEvidence(input:{
   if(m) movementEvidence.push(m.effect,...m.branchRelations);
   if(v) movementEvidence.push(...v.signals);
   const hiddenFlyingEvidence:string[]=[];
-  if(isHidden&&h) hiddenFlyingEvidence.push("伏神季令"+h.hidden.seasonalStrength,"飞神季令"+h.flying.seasonalStrength,"飞伏关系"+h.relation,...(h.flying.changing?["飞神发动，须另审其对伏神的影响"]:[]));
+  if(isHidden&&h) hiddenFlyingEvidence.push(
+   "伏神季令"+h.hidden.seasonalStrength,
+   "飞神季令"+h.flying.seasonalStrength,
+   "飞伏关系"+h.relation,
+   ...(h.hidden.monthBranchRelations.includes("六冲")?["伏神受月建六冲（月破候选）"]:[]),
+   ...(h.hidden.dayBranchRelations.includes("六冲")?["伏神受日辰六冲（日冲候选）"]:[]),
+   ...(h.hidden.monthBranchRelations.length?["伏神月建地支关系："+h.hidden.monthBranchRelations.join("、")]:[]),
+   ...(h.hidden.dayBranchRelations.length?["伏神日辰地支关系："+h.hidden.dayBranchRelations.join("、")]:[]),
+   ...(h.flying.changing?["飞神发动，须另审其对伏神的影响"]:[])
+  );
   const unresolved:string[]=[];
   if(!isHidden&&!s) unresolved.push("缺少旺衰数据");
   if(!isHidden&&!v) unresolved.push("缺少旬空墓库审计");
