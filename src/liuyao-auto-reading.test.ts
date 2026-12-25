@@ -34,10 +34,16 @@ test("compares every repeated useful-god candidate independently instead of sele
 });
 
 test("missing primary useful god still produces an overall contextual interpretation", () => {
-  const chart = buildLiuYaoChart("111111");
+  const bits: Record<string,string> = {"乾":"111","兑":"110","离":"101","震":"100","巽":"011","坎":"010","艮":"001","坤":"000"};
+  const chart = allHexagrams().map(hex => buildLiuYaoChart(bits[hex.lower] + bits[hex.upper])).find(item =>
+    !item.lines.some(line => line.kin === "官鬼") && !item.hiddenLines.some(line => line.kin === "官鬼")
+  );
+  assert.ok(chart);
   const reading = interpretLiuYaoAutomatically({
     question: "这次求职有机会吗？", category: "求职", chart,
     monthBranch: "寅", dayBranch: "子"
   });
+  assert.equal(reading.resolution, "NO_PRIMARY_CANDIDATE");
   assert.ok(reading.plainAnswer.length > 0);
+  assert.match(reading.plainAnswer, /仍可/);
 });
