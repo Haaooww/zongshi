@@ -77,8 +77,42 @@ export function interpretLiuYaoForUser(input: {
   }
 
   const ledger = analysis.judgementLedger;
+  const selectedCandidate = analysis.usefulGod?.selectedCandidate;
+  const hiddenUsefulEvidence = selectedCandidate?.source === "伏神"
+    ? analysis.roleEvidence?.entries.find(entry =>
+        entry.source === "伏神" && entry.position === selectedCandidate.position && entry.role === "用神"
+      )
+    : undefined;
+  const hiddenUsefulKin = selectedCandidate?.source === "伏神"
+    ? analysis.usefulGod?.entries.find(entry =>
+        entry.source === "伏神" && entry.position === selectedCandidate.position && entry.role === "用神"
+      )
+    : undefined;
+  const hiddenRelationSignals = hiddenUsefulEvidence?.monthDayEvidence ?? [];
+  const hiddenUseful = hiddenUsefulEvidence && hiddenUsefulKin ? {
+    position: hiddenUsefulEvidence.position,
+    kin: hiddenUsefulKin.kin,
+    branch: hiddenUsefulKin.branch,
+    element: hiddenUsefulKin.element,
+    seasonalStrength: hiddenUsefulEvidence.seasonalStrength,
+    voidState: hiddenUsefulEvidence.voidState,
+    supportSignals: [
+      ...hiddenRelationSignals.filter(x => /^(月令|日辰)(我生|同我)$/.test(x))
+        .map(x => x.replace(/^月令/, "月令五行 ").replace(/^日辰/, "日辰五行 ")),
+      ...hiddenUsefulEvidence.movementEvidence.filter(x => /回头生/.test(x))
+    ],
+    pressureSignals: [
+      ...hiddenRelationSignals.filter(x => /^(月令|日辰)我克$/.test(x))
+        .map(x => x.replace(/^月令/, "月令五行克爻").replace(/^日辰/, "日辰五行克爻")),
+      ...hiddenUsefulEvidence.movementEvidence.filter(x => /回头克|化泄|化制/.test(x))
+    ],
+    movementSignals: hiddenUsefulEvidence.movementEvidence,
+    conditionalSignals: [...hiddenUsefulEvidence.hiddenFlyingEvidence, ...hiddenUsefulEvidence.unresolved],
+    unresolved: hiddenUsefulEvidence.unresolved
+  } : undefined;
   const useful = ledger.lines.find(line => line.usefulRole === "用神")
-    ?? ledger.lines.find(line => line.position === analysis.usefulGod?.selectedCandidate?.position && line.kin === analysis.input.selectedKin);
+    ?? hiddenUseful
+    ?? ledger.lines.find(line => line.position === selectedCandidate?.position && line.kin === analysis.input.selectedKin);
   const originals = analysis.roleEvidence?.entries.filter(entry => entry.role === "原神") ?? [];
   const taboos = analysis.roleEvidence?.entries.filter(entry => entry.role === "忌神") ?? [];
   const roleSummary = (label: string, entries: typeof originals) => entries.map(entry =>
