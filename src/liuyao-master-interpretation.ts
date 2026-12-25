@@ -191,7 +191,6 @@ export function interpretLiuYaoForUser(input: {
   } else if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
   else if (hasStrongSupport && !hasStrongPressure) verdict = "偏向有利";
   else if (hasStrongPressure && !hasStrongSupport) verdict = "偏向受阻";
-  else if (support.length && pressure.length) verdict = "吉凶参半";
 
   const plainAnswer = verdict === "偏向有利"
     ? "从目前已确认的主用神证据看，事情发展偏向有利；关键依据是用神有支持条件，暂未发现同等明确的核心反向条件。仍要看世应互动和未裁定的冲合条件。"
