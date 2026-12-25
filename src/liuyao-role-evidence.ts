@@ -20,7 +20,7 @@ export interface LiuYaoRoleEvidenceEntry {
   unresolved: string[];
 }
 export interface LiuYaoRoleEvidenceReport {
-  ruleVersion: "liuyao-useful-god-role-evidence-v1";
+  ruleVersion: "liuyao-useful-god-role-evidence-v2";
   status: string;
   entries: LiuYaoRoleEvidenceEntry[];
   roleSummary: Record<string, number>;
@@ -86,7 +86,7 @@ export function buildLiuYaoRoleEvidence(input:{
  const roleSummary:Record<string,number>={};
  for(const entry of entries) roleSummary[entry.role]=(roleSummary[entry.role]??0)+1;
  return {
-  ruleVersion:"liuyao-useful-god-role-evidence-v1",status:input.usefulGod.status,entries,roleSummary,
+  ruleVersion:"liuyao-useful-god-role-evidence-v2",status:input.usefulGod.status,entries,roleSummary,
   warnings:[
    "原神、忌神、仇神按五行相对用神的生克关系标记；不是每一条同五行爻都在所有事项中具有同等作用。",
    "六亲角色与五行角色是两套不同维度：例如妻财爻可以同时是原神、忌神或仇神。",
@@ -95,4 +95,4 @@ export function buildLiuYaoRoleEvidence(input:{
   ]
  };
 }
-export const LIUYAO_ROLE_EVIDENCE_VERSION="liuyao-useful-god-role-evidence-v1";
+export const LIUYAO_ROLE_EVIDENCE_VERSION="liuyao-useful-god-role-evidence-v2";
