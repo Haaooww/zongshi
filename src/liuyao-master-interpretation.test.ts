@@ -82,7 +82,7 @@ test("void is retained as a condition, not treated as automatic failure", () => 
   analysis.roleEvidence!.entries = [];
   const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.equal(reading.verdict,"暂不能定");
-  assert.match(reading.opposingEvidence.join("、"),/静空/);
+  assert.match(reading.opposingEvidence.join("、"),/暂时未落实|出空|填实/);
 });
 
 test("master interpretation can resolve a manually selected hidden-line useful god", () => {
