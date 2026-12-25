@@ -14,7 +14,7 @@ export interface NaJiaLine {
   shi: boolean;
   ying: boolean;
   changing: boolean;
-  yang: boolean;
+  yang?: boolean;
   sixGod?: SixGod;
   void?: boolean;
   changedStem?: string;
