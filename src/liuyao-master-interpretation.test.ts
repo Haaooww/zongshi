@@ -108,3 +108,25 @@ test("master interpretation can resolve a manually selected hidden-line useful g
   assert.doesNotMatch(reading.plainAnswer,/找不到对应爻位/);
 });
 
+test("a moving taboo line that is strengthened is counted as opposing evidence", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  const taboo = analysis.roleEvidence?.entries.find(entry => entry.role === "忌神" && entry.source === "明爻");
+  assert.ok(usefulLine);
+  assert.ok(taboo);
+  usefulLine.seasonalStrength = "休";
+  usefulLine.supportSignals = [];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  taboo.seasonalStrength = "旺";
+  taboo.movementEvidence = ["回头生"];
+  const reading = interpretLiuYaoForUser({question:"这件事能否顺利？",category:"其他",analysis});
+  assert.equal(reading.verdict,"偏向受阻");
+  assert.match(reading.opposingEvidence.join("、"),/忌神第.*回头生/);
+});
+
