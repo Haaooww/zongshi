@@ -73,10 +73,6 @@ const SEASON: Record<Branch,string> = {
   寅:"春",卯:"春",辰:"春末土",巳:"夏",午:"夏",未:"夏末土",
   申:"秋",酉:"秋",戌:"秋末土",亥:"冬",子:"冬",丑:"冬末土"
 };
-const MONTH_COMMANDER: Record<Branch,Stem> = {
-  子:"癸",丑:"己",寅:"甲",卯:"乙",辰:"戊",巳:"丙",
-  午:"丁",未:"己",申:"庚",酉:"辛",戌:"戊",亥:"壬"
-};
 function blankGodRecord(): BaziMasterReading["tenGodDossier"] {
   return Object.fromEntries(GODS.map(g => [g,{visible:0,hidden:0,plainMeaning:GOD_MEANING[g],evidence:[]}])) as BaziMasterReading["tenGodDossier"];
 }
@@ -146,9 +142,6 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     "不同层面的证据互有矛盾，暂不强定身强或身弱；保留两套推演路线。";
 
   const monthBranch=chart.month.branch as Branch;
-  const commander=MONTH_COMMANDER[monthBranch];
-  const commanderGod=tenGod(dm,commander);
-  const commanderEvidence=HIDDEN_STEMS[monthBranch].find(x=>x.stem===commander)!;
   const patternCandidates:BaziPatternCandidate[]=HIDDEN_STEMS[monthBranch].map(hidden=>{
     const god=tenGod(dm,hidden.stem);
     const visible=dossier[god].visible>0;
