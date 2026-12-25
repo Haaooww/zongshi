@@ -223,7 +223,7 @@ test("uncertain verdict still explains the actual helpful and adverse signals in
   assert.match(reading.plainAnswer,/这次求职/);
   assert.match(reading.plainAnswer,/有利线索/);
   assert.match(reading.plainAnswer,/不利线索/);
-  assert.match(reading.plainAnswer,/卦中代表核心事项的线索落在第6爻/);
+  assert.match(reading.plainAnswer,/卦象中代表核心事项的线索，落在从下往上第6条线上/);
   assert.match(reading.plainAnswer,/目前没有明显发动的爻/);
   assert.doesNotMatch(reading.plainAnswer,/用神|月令|日辰|旬空/);
   assert.match(reading.headline,/暂时无法定成败/);
