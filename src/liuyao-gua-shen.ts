@@ -8,6 +8,9 @@ export interface LiuYaoGuaShenReport {
   branch?: Branch;
   position?: number;
   kin?: string;
+  shiShenPosition?: number;
+  shiShenBranch?: Branch;
+  shiShenLineBranch?: Branch;
   judgement: string;
   explanation: string[];
 }
@@ -44,18 +47,30 @@ export function resolveLiuYaoGuaShen(chart?: LiuYaoChart): LiuYaoGuaShenReport {
   const start = shiLine.yang ? branches.indexOf("子") : branches.indexOf("午");
   const branch = branches[(start + chart.shiPosition - 1) % 12];
   const matchingLine = chart.lines.find(line => line.branch === branch);
+  const shiShenPositionByBranch: Record<Branch, number> = {
+    "子":1,"午":1,"丑":2,"未":2,"寅":3,"申":3,
+    "卯":4,"酉":4,"辰":5,"戌":5,"巳":6,"亥":6
+  };
+  const shiShenPosition = shiShenPositionByBranch[shiLine.branch as Branch];
+  const shiShenLine = chart.lines.find(line => line.position === shiShenPosition);
   const judgement = matchingLine
     ? "宗师判断：卦身落在第" + matchingLine.position + "爻，临" + matchingLine.kin + "，是事情主题的一条辅助线索。该爻" + (matchingLine.changing ? "正在发动，事情主题有变化迹象" : "目前安静，暂未显示主动变化") + "；仍须核对它的月日旺衰、冲合及变爻，再与主用神、世应交叉判断，不能单凭卦身定吉凶。"
-    : "宗师判断：卦身地支没有直接出现在本卦六爻，属于不上卦。它提示事情主题可能不直接显露，后续要结合伏神、月日环境和动变查找线索；不上卦本身不等于坏结果，也不能单独定吉凶。";
+    : "月卦身不上卦：事情主题可能暂时不够显露，需结合伏神、月日环境和动变继续查找；不上卦本身不等于坏结果。";
+  const masterJudgement = "宗师综合判断：" + judgement + " 另按《卜筮全书》《易隐》世身法，世爻纳支为" + shiLine.branch + "，世身落在第" + shiShenPosition + "爻" + (shiShenLine ? "（" + shiShenLine.branch + "，" + shiShenLine.kin + "）" : "") + "。月卦身看所问事体的辅助线索，世身看世爻所系之身，两法不可混算。最终仍以所问事项的用神为核心，交叉核对世应、旺衰、动变、冲合及空破；卦身不单独决定吉凶。";
   return {
     version: "liuyao-gua-shen-classical-v2",
     status: "已自动推算",
     methodLabel,
-    judgement,
+    judgement: masterJudgement,
     branch,
+    shiShenPosition,
+    shiShenBranch: shiLine.branch as Branch,
+    ...(shiShenLine ? { shiShenLineBranch: shiShenLine.branch as Branch } : {}),
     ...(matchingLine ? { position: matchingLine.position, kin: matchingLine.kin } : {}),
     explanation: [
-      judgement,
+      masterJudgement,
+      "月卦身：" + branch + (matchingLine ? "，落在本卦第" + matchingLine.position + "爻" : "，本卦不上卦") + "。",
+      "世身：" + shiLine.branch + "，按世身口诀落在第" + shiShenPosition + "爻" + (shiShenLine ? "（" + shiShenLine.branch + "爻）" : "") + "。",
       "世爻在第" + chart.shiPosition + "爻，属于" + (shiLine.yang ? "阳爻" : "阴爻") + "持世。",
       (shiLine.yang ? "阳世从子起数" : "阴世从午起数") + "，由初爻顺数至世爻，月卦身为" + branch + "。",
       matchingLine
