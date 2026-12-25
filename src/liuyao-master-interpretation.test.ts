@@ -55,7 +55,7 @@ test("seasonal 旺 alone does not force a favorable verdict", () => {
   usefulLine.pressureSignals = [];
   usefulLine.conditionalSignals = [];
   analysis.roleEvidence!.entries = [];
-  const reading = interpretLiuYao({question:"这份工作能否录取？",category:"求职",analysis});
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.equal(reading.verdict,"暂不能定");
   assert.match(reading.plainAnswer,/不能单独决定成败/);
 });
@@ -74,7 +74,7 @@ test("void is retained as a condition, not treated as automatic failure", () => 
   usefulLine.voidState = "静空";
   usefulLine.conditionalSignals = ["静空：旬空条件待辨"];
   analysis.roleEvidence!.entries = [];
-  const reading = interpretLiuYao({question:"这份工作能否录取？",category:"求职",analysis});
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.equal(reading.verdict,"暂不能定");
   assert.match(reading.opposingEvidence.join("、"),/静空/);
 });
