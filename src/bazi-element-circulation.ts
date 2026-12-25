@@ -1,5 +1,5 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
-import { STEM_ELEMENT, BRANCH_ELEMENT, type Element } from "./five-elements";
+import { STEM_ELEMENT, type Element } from "./five-elements";
 import { HIDDEN_STEMS } from "./bazi-foundation";
 
 const GENERATES:Record<Element,Element>={木:"火",火:"土",土:"金",金:"水",水:"木"};
@@ -26,8 +26,6 @@ export function auditBaziElementCirculation(report:BaziAnalysisReport):BaziEleme
     const stemElement=STEM_ELEMENT[p.stem];
     visible[stemElement].push(labels[key]+"天干"+p.stem);
     for(const h of HIDDEN_STEMS[p.branch]) hidden[h.element].push(labels[key]+p.branch+"藏"+h.stem+"（"+h.role+"）");
-    // Branch main element is represented by hidden stems; BRANCH_ELEMENT is retained as a separate traditional surface layer.
-    void BRANCH_ELEMENT[p.branch];
   }
   const present=(e:Element)=>visible[e].length+hidden[e].length>0;
   const controlConflicts:BaziElementCirculationAudit["controlConflicts"]=[];
