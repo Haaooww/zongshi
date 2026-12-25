@@ -31,7 +31,8 @@ export function analyzeBaziDailyFlow(input:{
   longitudeDegrees?:number;
   timezoneOffsetMinutes?:number;
 }):BaziDailyFlowReport {
-  const solar=input.useTrueSolarTime?calculateTrueSolarTime({date:input.date,time:input.time,longitudeDegrees:input.longitudeDegrees??0,timezoneOffsetMinutes:input.timezoneOffsetMinutes??0}):undefined;
+  if(input.useTrueSolarTime&&(input.longitudeDegrees===undefined||input.timezoneOffsetMinutes===undefined)) throw new Error("启用真太阳时必须提供出生地经度及时区偏移");
+  const solar=input.useTrueSolarTime?calculateTrueSolarTime({date:input.date,time:input.time,longitudeDegrees:input.longitudeDegrees!,timezoneOffsetMinutes:input.timezoneOffsetMinutes!}):undefined;
   const effectiveDate=solar?.solarDate??input.date, effectiveTime=solar?.solarTime??input.time;
   const day=calculateDayGanzhiAtLocalTime(effectiveDate,effectiveTime,input.dayBoundary??"midnight").dayGanzhi;
   const stem=day.stem,branch=day.branch;
