@@ -184,7 +184,11 @@ export function interpretLiuYaoForUser(input: {
     || (directPressureSignals.length >= 1 && (useful.seasonalStrength === "囚" || useful.seasonalStrength === "死"))
     || rolePressureMovement.length > 0;
   let verdict: LiuYaoJudgementTone = "暂不能定";
-  if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
+  // Unresolved void/break conditions block a one-sided conclusion. They may
+  // later prove to be 冲开、暗动、出空 or 真空/破败 depending on context.
+  if (isVoid || hasBreak) {
+    if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
+  } else if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
   else if (hasStrongSupport && !hasStrongPressure) verdict = "偏向有利";
   else if (hasStrongPressure && !hasStrongSupport) verdict = "偏向受阻";
   else if (support.length && pressure.length) verdict = "吉凶参半";
