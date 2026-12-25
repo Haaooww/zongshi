@@ -92,6 +92,15 @@ test("master interpretation can resolve a manually selected hidden-line useful g
     selectedCandidate:{source:"伏神",position:hidden.position}
   });
   assert.equal(analysis.usefulGod?.status,"READY");
+  const hiddenEvidence = analysis.roleEvidence?.entries.find(entry =>
+    entry.source === "伏神" && entry.position === hidden.position && entry.role === "用神"
+  );
+  const fuShenEntry = analysis.fuShen.entries.find(entry => entry.position === hidden.position);
+  assert.ok(hiddenEvidence);
+  assert.ok(fuShenEntry);
+  assert.equal(hiddenEvidence.seasonalStrength,fuShenEntry.hidden.seasonalStrength);
+  assert.equal(hiddenEvidence.monthDayEvidence[1],"月令"+fuShenEntry.hidden.monthElementRelation);
+  assert.equal(hiddenEvidence.voidState,chart.voidBranches.includes(hidden.branch)?"静空":"不空");
   const reading = interpretLiuYaoForUser({
     question:"这件事后续还有机会吗？",category:"其他",analysis
   });
