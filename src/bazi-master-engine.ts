@@ -1,8 +1,6 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod, type TenGod } from "./bazi-foundation";
-import { STEM_ELEMENT, BRANCH_ELEMENT, STEMS, BRANCHES, generates, controls, type Stem, type Branch, type Element } from "./five-elements";
-import { branchPairRelations } from "./five-elements";
-import { stemPairRelation } from "./bazi-stem-relations";
+import { STEM_ELEMENT, type Stem, type Branch, type Element } from "./five-elements";
 
 export type BaziStrengthConclusion = "偏旺倾向" | "偏弱倾向" | "中和倾向" | "证据交错，暂不定";
 export type BaziDomain = "事业" | "财务" | "感情婚姻" | "学习能力" | "家庭人际" | "身心状态";
@@ -144,16 +142,20 @@ export function buildBaziMasterReading(report:BaziAnalysisReport): BaziMasterRea
   const commander=MONTH_COMMANDER[monthBranch];
   const commanderGod=tenGod(dm,commander);
   const commanderEvidence=HIDDEN_STEMS[monthBranch].find(x=>x.stem===commander)!;
-  const patternCandidates:BaziPatternCandidate[]=[{
-    name:commanderGod+"格候选",monthCommander:commander,tenGod:commanderGod,
-    status:"仅作候选",
-    reasons:["月令"+monthBranch+"的常用本气司令候选为"+commander+"，以日主"+dm+"换算为"+commanderGod+"。"],
-    missingChecks:["出生时刻距交节的日数与分日司令深浅","司令是否透干及是否得根","全局是否受到合化、冲克、制化","是否符合特殊格局与所选门派的成格条件"]
-  }];
-  if(dossier[commanderGod].visible>0) {
-    patternCandidates[0].status="条件未齐";
-    patternCandidates[0].reasons.push("月令司令对应十神在天干有透出线索。");
-  } else patternCandidates[0].reasons.push("当前四柱天干未见月令司令对应十神透出。");
+  const patternCandidates:BaziPatternCandidate[]=HIDDEN_STEMS[monthBranch].map(hidden=>{
+    const god=tenGod(dm,hidden.stem);
+    const visible=dossier[god].visible>0;
+    return {
+      name:god+"格候选"+(hidden.role==="本气"?"（月令本气）":"（月令藏干）"),
+      monthCommander:hidden.stem,tenGod:god,
+      status:visible?"条件未齐":"仅作候选",
+      reasons:[
+        "月令"+monthBranch+"藏"+hidden.stem+"（"+hidden.role+"），以日主"+dm+"换算为"+god+"。",
+        visible?"对应十神在天干有透出线索。":"四柱天干未见该司令十神透出。"
+      ],
+      missingChecks:["出生时刻距交节的日数与分日司令深浅","司令是否得根、是否透干及是否受制","全局是否受到合化、冲克、制化","是否符合所选门派的成格条件","是否存在从格、化气、专旺等特殊格局"]
+    } as BaziPatternCandidate;
+  });
 
   const season=SEASON[monthBranch];
   const climateSignals:string[]=[];
@@ -188,7 +190,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport): BaziMasterRea
     "当前旺衰判断："+strength+"。"+strengthExplanation,
     "喜用方向："+usefulElements.primaryDirection+"；候选"+usefulElements.favourableCandidates.join("、")+"。这些是待复核方向，不是已定用神。",
     "月令"+monthBranch+"属"+season+"时段，调候线索："+climateSignals.join("；")+"。",
-    "格局先列"+patternCandidates[0].name+"，尚未满足全部成格审查，暂不定格。"
+    "格局候选包括"+patternCandidates.map(x=>x.name).join("、")+"；尚未满足全部成格审查，暂不定格。"
   ];
   return {
     engineId:"zongshi-bazi-master",version:"0.2.0",profile:"traditional-synthesis-evidence-first-v1",
