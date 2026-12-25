@@ -1,6 +1,5 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import type { BaziMasterReading } from "./bazi-master-engine";
-import type { AdjacentJieReport } from "./bazi-solar-terms";
 import type { TrueSolarTimeReport } from "./bazi-true-solar-time";
 
 export interface BaziCaseSnapshot {
@@ -8,7 +7,7 @@ export interface BaziCaseSnapshot {
   id:string;
   createdAt:string;
   birth:{date:string;time:string;timezoneOffsetMinutes:number;longitudeDegrees?:number;placeLabel?:string;timeBasis:"civil"|"true-solar";dayBoundary:"midnight"|"zi-hour";sex:"男"|"女"};
-  solarTerms:{lichunAt:string;previousJie:AdjacentJieReport["previous"];nextJie:AdjacentJieReport["next"];ruleVersion:string};
+  solarTerms:{lichunAt:string;previousJie:{name:string;at:string;monthBranch:string};nextJie:{name:string;at:string;monthBranch:string};source:"offline-ephemeris"|"manual-verified"};
   trueSolarTime?:Pick<TrueSolarTimeReport,"solarDate"|"solarTime"|"totalCorrectionMinutes"|"ruleVersion">;
   chart:{year:string;month:string;day:string;hour:string;dayMaster:string;effectiveDayDate:string};
   rules:{fourPillars:string;analysis:string;master:string;startAge:string;annual:string;monthly:string;daily:string};
@@ -21,7 +20,7 @@ function validIso(value:string):boolean { return !Number.isNaN(Date.parse(value)
 export function createBaziCaseSnapshot(input:{
   id:string;createdAt:string;birthDate:string;birthTime:string;timezoneOffsetMinutes:number;longitudeDegrees?:number;
   placeLabel?:string;timeBasis:"civil"|"true-solar";dayBoundary:"midnight"|"zi-hour";sex:"男"|"女";
-  solarTerms:AdjacentJieReport;trueSolarTime?:TrueSolarTimeReport;analysis:BaziAnalysisReport;master:BaziMasterReading;startAgeYears:number;
+  solarTerms:{lichunAt:string;previousJie:{name:string;at:string;monthBranch:string};nextJie:{name:string;at:string;monthBranch:string};source:"offline-ephemeris"|"manual-verified"};trueSolarTime?:TrueSolarTimeReport;analysis:BaziAnalysisReport;master:BaziMasterReading;startAgeYears:number;
 }):BaziCaseSnapshot {
   if(!input.id.trim()||!validIso(input.createdAt)) throw new Error("八字案例编号或创建时间无效");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(input.birthDate)||!/^\d{2}:\d{2}$/.test(input.birthTime)) throw new Error("出生日期或时间格式无效");
@@ -32,7 +31,7 @@ export function createBaziCaseSnapshot(input:{
   const originalInputDigest=JSON.stringify({birth,solarTerms:input.solarTerms,chart:input.analysis.chart,rule:input.analysis.ruleVersion});
   return {
     schemaVersion:1,id:input.id,createdAt:input.createdAt,birth,
-    solarTerms:{lichunAt:input.solarTerms.lichun.at,previousJie:input.solarTerms.previous,nextJie:input.solarTerms.next,ruleVersion:input.solarTerms.ruleVersion},
+    solarTerms:input.solarTerms,
     ...(input.trueSolarTime?{trueSolarTime:{solarDate:input.trueSolarTime.solarDate,solarTime:input.trueSolarTime.solarTime,totalCorrectionMinutes:input.trueSolarTime.totalCorrectionMinutes,ruleVersion:input.trueSolarTime.ruleVersion}}:{}),
     chart:{year:input.analysis.chart.year.ganzhi,month:input.analysis.chart.month.ganzhi,day:input.analysis.chart.day.ganzhi,hour:input.analysis.chart.hour.ganzhi,dayMaster:input.analysis.dayMaster,effectiveDayDate:input.analysis.chart.effectiveDayDate},
     rules:{fourPillars:input.analysis.chart.ruleVersion,analysis:input.analysis.ruleVersion,master:input.master.version,startAge:"bazi-start-age-three-days-one-year-v1",annual:"bazi-annual-flow-interaction-v1",monthly:"bazi-monthly-flow-solar-jie-v1",daily:"bazi-daily-flow-local-day-v1"},
