@@ -58,7 +58,7 @@ test("seasonal 旺 alone does not force a favorable verdict", () => {
   analysis.roleEvidence!.entries = [];
   const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.equal(reading.verdict,"暂不能定");
-  assert.match(reading.plainAnswer,/还看不清明确结果/);
+  assert.match(reading.plainAnswer,/还不能可靠地断定成败/);
   // Month 旺 and month generating the line are two descriptions of the same
   // month influence, not two independent confirmations.
   usefulLine.supportSignals = ["月令五行 我生"];
@@ -200,4 +200,26 @@ test("beginner report uses topic-specific everyday language while retaining audi
   assert.doesNotMatch(reading.plainAnswer,/用神|月令|日辰|旺相|旬空/);
   assert.ok(reading.why.some(line=>line.includes("主用神")));
   assert.ok(reading.supportiveEvidence.every(line=>!/(用神|月令|日辰|回头生|回头克)/.test(line)));
+});
+
+test("uncertain verdict still explains the actual helpful and adverse signals in beginner language", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "旺";
+  usefulLine.supportSignals = ["月令五行 我生"];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  const reading = interpretLiuYaoForUser({question:"这次求职有机会吗？",category:"求职",analysis});
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.plainAnswer,/这次求职/);
+  assert.match(reading.plainAnswer,/有利线索/);
+  assert.match(reading.plainAnswer,/不利线索/);
+  assert.doesNotMatch(reading.plainAnswer,/用神|月令|日辰|旬空/);
+  assert.match(reading.headline,/暂时无法定成败/);
 });
