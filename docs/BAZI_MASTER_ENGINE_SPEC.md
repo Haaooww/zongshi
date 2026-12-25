@@ -17,6 +17,10 @@
 | 藏干十神 | `bazi-foundation.ts` | 藏干层次、十神关系 |
 | 十二长生 | `bazi-twelve-growth.ts` | 日主在四支的十二长生状态 |
 | 干支关系 | `bazi-stem-relations.ts` / `five-elements.ts` | 天干五合、地支刑冲合害破、三合三会 |
+| 五行流通 | `bazi-element-circulation.ts` | 五行分布、克战关系与通关中介候选 |
+| 特殊格局筛查 | `bazi-special-pattern-audit.ts` | 建禄、羊刃、从势、化气等候选筛查 |
+| 多流派比较 | `bazi-cross-school-audit.ts` | 扶抑、调候、格局、通关、病药分轨对照 |
+| 案例快照 | `bazi-case-snapshot.ts` / `bazi-case-lifecycle.ts` | 锁定原始命盘与规则版本，追加实际结果复盘 |
 | 旺衰证据 | `bazi-strength-audit.ts` | 月令、透干、同类、印星、通根证据清单，不做简单加总分 |
 | 月令司令 | `bazi-month-commander.ts` | 明确指定司令藏干并记录来源，不猜测分日司令 |
 | 综合报告 | `bazi-master-engine.ts` | 十神分布、格局候选、喜用方向、生活领域白话解释 |
