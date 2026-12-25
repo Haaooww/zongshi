@@ -12,6 +12,7 @@ test("gua-shen waits only until a chart exists, then uses the classical automati
   const report = resolveLiuYaoGuaShen(chart);
   assert.equal(report.status, "已自动推算");
   assert.equal(report.branch, "巳");
+  assert.ok(report.judgement.includes("宗师判断"));
   assert.ok(report.explanation.some(item => item.includes("阳世从子起数")));
 });
 
