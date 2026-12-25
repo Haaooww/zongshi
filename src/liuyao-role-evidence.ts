@@ -28,7 +28,7 @@ export interface LiuYaoRoleEvidenceReport {
 }
 /** Cross-references useful/original/taboo/enemy role assignments with line evidence. */
 export function buildLiuYaoRoleEvidence(input:{
- chart:Pick<LiuYaoChart,"lines"|"hiddenLines">;
+ chart:Pick<LiuYaoChart,"lines"|"hiddenLines"|"voidBranches">;
  usefulGod:UsefulGodReport;
  strength:LiuYaoStrengthReport;
  environment:LiuYaoEnvironmentReport;
@@ -41,25 +41,36 @@ export function buildLiuYaoRoleEvidence(input:{
  const movement=new Map(input.dynamics.lines.map(x=>[x.position,x]));
  const voidTomb=new Map(input.voidTomb.entries.map(x=>[x.position,x]));
  const hidden=new Map(input.fuShen.entries.map(x=>[x.position,x]));
+ const validVoidBranches=input.chart.voidBranches.filter(branch=>["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"].includes(branch));
  const entries=input.usefulGod.entries.map(item=>{
-  const s=strength.get(item.position), e=environment.get(item.position), m=movement.get(item.position), v=voidTomb.get(item.position), h=hidden.get(item.position);
+  const isHidden=item.source==="伏神";
+  // Hidden-line month/day strength must come from the hidden side of the
+  // dedicated FuShenStrength report, never from the visible flying line at
+  // the same position.
+  const s=isHidden?undefined:strength.get(item.position);
+  const e=isHidden?undefined:environment.get(item.position);
+  const m=isHidden?undefined:movement.get(item.position);
+  const v=isHidden?undefined:voidTomb.get(item.position);
+  const h=hidden.get(item.position);
   const monthDayEvidence:string[]=[];
-  if(s) monthDayEvidence.push("季令"+s.seasonalStrength,"月令"+s.monthElementRelation,"日辰"+s.dayElementRelation);
+  if(isHidden&&h) monthDayEvidence.push("季令"+h.hidden.seasonalStrength,"月令"+h.hidden.monthElementRelation,"日辰"+h.hidden.dayElementRelation);
+  else if(s) monthDayEvidence.push("季令"+s.seasonalStrength,"月令"+s.monthElementRelation,"日辰"+s.dayElementRelation);
   if(e) monthDayEvidence.push(...e.flags);
   const movementEvidence:string[]=[];
   if(m) movementEvidence.push(m.effect,...m.branchRelations);
   if(v) movementEvidence.push(...v.signals);
   const hiddenFlyingEvidence:string[]=[];
-  if(item.source==="伏神"&&h) hiddenFlyingEvidence.push("伏神"+h.hidden.seasonalStrength,"飞神"+h.flying.seasonalStrength,"飞伏关系"+h.relation);
+  if(isHidden&&h) hiddenFlyingEvidence.push("伏神季令"+h.hidden.seasonalStrength,"飞神季令"+h.flying.seasonalStrength,"飞伏关系"+h.relation,...(h.flying.changing?["飞神发动，须另审其对伏神的影响"]:[]));
   const unresolved:string[]=[];
-  if(!s) unresolved.push("缺少旺衰数据");
-  if(!v) unresolved.push("缺少旬空墓库审计");
-  if(item.changing&&!m) unresolved.push("动爻缺少回头生克资料");
-  if(item.source==="伏神"&&!h) unresolved.push("缺少飞伏关系与旺衰资料");
+  if(!isHidden&&!s) unresolved.push("缺少旺衰数据");
+  if(!isHidden&&!v) unresolved.push("缺少旬空墓库审计");
+  if(isHidden&&!h) unresolved.push("缺少飞伏关系与伏神旺衰资料");
+  if(isHidden&&!validVoidBranches.length) unresolved.push("未提供有效日柱旬空资料");
+  if(!isHidden&&item.changing&&!m) unresolved.push("动爻缺少回头生克资料");
   return {
    source:item.source,position:item.position,branch:item.branch,kin:item.kin,role:item.role,
-   seasonalStrength:s?.seasonalStrength??"未知",
-   voidState:v?.voidKind??"未知",
+   seasonalStrength:isHidden?(h?.hidden.seasonalStrength??"未知"):(s?.seasonalStrength??"未知"),
+   voidState:isHidden?(validVoidBranches.length?(validVoidBranches.includes(item.branch)?"静空":"不空"):"未知"):(v?.voidKind??"未知"),
    monthDayEvidence,movementEvidence,hiddenFlyingEvidence,unresolved
   };
  });
