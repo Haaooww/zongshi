@@ -35,7 +35,7 @@ export function auditBaziSpecialPatterns(report:BaziAnalysisReport):BaziSpecialP
     requiredChecks:["是否符合所用门派羊刃定义","官杀制刃、食伤泄秀与财印配置","全局根气、透干、刑冲会合","不可单凭羊刃标签断凶"]
   });
   const allStems=[c.year.stem,c.month.stem,c.day.stem,c.hour.stem] as Stem[];
-  const combos=[];
+  const combos:BaziSpecialPatternAudit["stemCombinations"]=[];
   for(let i=0;i<allStems.length;i++) for(let j=i+1;j<allStems.length;j++) {
     const relation=stemPairRelation(allStems[i],allStems[j]);
     if(relation) combos.push({pair:allStems[i]+allStems[j],traditionalElement:relation.traditionalTransformationElement,warning:"五合关系已出现，但合化需要月令、透干、根气、位置与制化条件，当前不判合化。"});
