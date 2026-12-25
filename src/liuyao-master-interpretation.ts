@@ -120,6 +120,14 @@ export function interpretLiuYaoForUser(input: {
     "季令" + entry.seasonalStrength + "；" +
     [...entry.monthDayEvidence, ...entry.movementEvidence, ...entry.hiddenFlyingEvidence].join("、")
   );
+  const roleSupportDirectEvidence = originals.flatMap(entry =>
+    entry.monthDayEvidence.filter(x => /^(月令|日辰)(我生|同我)$/.test(x))
+      .map(x => "原神第" + entry.position + "爻：" + x)
+  );
+  const rolePressureDirectEvidence = taboos.flatMap(entry =>
+    entry.monthDayEvidence.filter(x => /^(月令|日辰)我克$/.test(x))
+      .map(x => "忌神第" + entry.position + "爻：" + x)
+  );
   const roleSupports = originals.flatMap(entry => [
     ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["原神第" + entry.position + "爻得令（" + entry.seasonalStrength + "）"] : []),
     ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "原神第" + entry.position + "爻：" + x)
@@ -143,12 +151,14 @@ export function interpretLiuYaoForUser(input: {
   const support = unique([
     ...useful.supportSignals,
     ...(useful.seasonalStrength === "旺" || useful.seasonalStrength === "相" ? ["用神得月令季节支持（" + useful.seasonalStrength + "）"] : []),
+    ...roleSupportDirectEvidence,
     ...roleSupports,
     ...ledger.hiddenEmergence.filter(x => x.status !== "条件不足").flatMap(x => x.evidence.map(y => "伏神出伏线索：" + y))
   ]);
   const pressure = unique([
     ...useful.pressureSignals,
     ...(useful.seasonalStrength === "囚" || useful.seasonalStrength === "死" ? ["用神失令（" + useful.seasonalStrength + "）"] : []),
+    ...rolePressureDirectEvidence,
     ...rolePressures,
     ...useful.movementSignals.filter(x => /回头克|化泄|化制/.test(x))
   ]);
@@ -177,10 +187,18 @@ export function interpretLiuYaoForUser(input: {
   // Seasonal strength and the month-element relation can describe the same
   // influence, so they are not counted twice. Require both month and day
   // support/pressure, or an explicit moving-line transformation.
-  const hasStrongSupport = directSupportSignals.length >= 2
+  const monthSupport = useful.supportSignals.some(x => /月令五行 (我生|同我)/.test(x))
+    || originals.some(entry => entry.monthDayEvidence.some(x => /^月令(我生|同我)$/.test(x)));
+  const daySupport = useful.supportSignals.some(x => /日辰五行 (我生|同我)/.test(x))
+    || originals.some(entry => entry.monthDayEvidence.some(x => /^日辰(我生|同我)$/.test(x)));
+  const monthPressure = useful.pressureSignals.some(x => /月令五行克爻/.test(x))
+    || taboos.some(entry => entry.monthDayEvidence.includes("月令我克"));
+  const dayPressure = useful.pressureSignals.some(x => /日辰五行克爻/.test(x))
+    || taboos.some(entry => entry.monthDayEvidence.includes("日辰我克"));
+  const hasStrongSupport = (monthSupport && daySupport)
     || directSupportSignals.some(x => /回头生/.test(x))
     || roleSupportMovement.length > 0;
-  const hasStrongPressure = directPressureSignals.length >= 2
+  const hasStrongPressure = (monthPressure && dayPressure)
     || directPressureSignals.some(x => /回头克|化泄|化制/.test(x))
     || rolePressureMovement.length > 0;
   let verdict: LiuYaoJudgementTone = "暂不能定";
