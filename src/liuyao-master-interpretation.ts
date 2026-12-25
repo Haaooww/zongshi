@@ -172,7 +172,8 @@ export function interpretLiuYaoForUser(input: {
     /月令五行克爻|日辰五行克爻|回头克|化泄|化制/.test(x)
   );
   const roleSupportMovement = roleSupports.filter(x => /回头生|进神/.test(x));
-  const rolePressureMovement = rolePressures.filter(x => /回头克|化泄|化制/.test(x));
+  // A taboo line that itself receives 生扶 (回头生/进神) strengthens the obstacle.
+  const rolePressureMovement = rolePressures.filter(x => /回头生|进神/.test(x));
   // A single seasonal label or a single weak contextual signal is not enough.
   // Either two independent direct signals, a direct signal corroborated by
   // seasonal strength, or an explicit transformation of the useful/original
