@@ -133,7 +133,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const positiveSignals=(monthSupport?1:0)+(hasStrongRoot?1:0)+(hasVisibleSupport?1:0);
   const negativeSignals=(!monthSupport?1:0)+(!hasStrongRoot?1:0)+(!hasVisibleSupport?1:0);
   let strength:BaziStrengthConclusion="证据交错，暂不定";
-  if(positiveSignals===3) strength="偏旺倾向";
+  if(positiveSignals===3&&!drain.some(x=>x.role==="天干透出")) strength="偏旺倾向";
   else if(negativeSignals===3) strength="偏弱倾向";
   else strength="证据交错，暂不定";
   const strengthExplanation=strength==="偏旺倾向"?"月令、根气与透干的扶助证据相对完整，但仍需检验合化、冲刑、司令深浅和格局。":
