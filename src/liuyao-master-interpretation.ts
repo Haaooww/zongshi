@@ -59,20 +59,59 @@ export function interpretLiuYaoForUser(input: {
   const status = analysis.usefulGod?.status;
   if (status !== "READY") {
     const reason = status === "MULTIPLE_USEFUL_GOD"
-      ? "盘中出现多个同类用神，尚未选定主用神。"
+      ? "卦中有多个同类对象，需要结合问题问法分辨主次。"
       : status === "MISSING_USEFUL_GOD"
-        ? "盘中没有找到所选六亲的明爻或伏神。"
+        ? "卦中没有直接出现所选类别的代表爻，须检查伏神及问题类别。"
         : status === "INVALID_USEFUL_GOD_SELECTION"
-          ? "当前用神爻位选择与候选资料不一致。"
-          : "尚未完成用神选择。";
+          ? "当前选择的爻位与卦中候选不一致。"
+          : "尚未完成代表事项的爻位确认。";
+    const candidates = analysis.usefulGod?.usefulCandidates ?? [];
+    const candidateDescriptions = candidates.map(candidate =>
+      (candidate.source === "明爻" ? "第" : "伏于第") + candidate.position + "爻，" +
+      candidate.branch + "，" + candidate.element + "，" +
+      (candidate.changing ? "正在发动" : "目前安静")
+    );
+    const movingDescriptions = analysis.judgementLedger.lines.filter(line => line.moving).map(line =>
+      "第" + line.position + "爻发动，" + line.kin + "临" + line.branch +
+      (line.changedBranch ? "，变化后到" + line.changedBranch : "")
+    );
+    const isMultiple = status === "MULTIPLE_USEFUL_GOD";
     return {
-      ...base, status: "NEEDS_USEFUL_GOD", headline: "先确认用神，暂不下断语",
+      ...base, status: "NEEDS_MORE_EVIDENCE",
+      headline: isMultiple ? "卦象已成：有多个相关对象，先看主次" : "卦象已成：代表事项的线索需要核对",
       verdict: "暂不能定",
-      plainAnswer: reason + "六爻断事必须先明确这件事由哪一爻代表；未确认之前，直接说吉或凶会误导使用者。",
-      why: [reason, "请检查占问是否具体，并结合事项类别、世应、动静和伏神，选定唯一主用神。"],
-      practicalGuidance: ["先确认这次占问具体指什么，再核对关键人物、现实条件和事情进展；资料未齐前不急着下结论。"],
-      timingGuidance: ["用神未确定，不给出应期。"],
-      limitations: ["系统不会为了生成答案而擅自选择第一条候选用神。"]
+      plainAnswer: isMultiple
+        ? "这卦并不是没有结果可看，而是出现了多个可能代表" + profile.primaryKin + "的爻。它们分别是：" +
+          (candidateDescriptions.length ? candidateDescriptions.join("；") : "候选资料尚未完整") +
+          "。目前不能随便挑一个来断成败。先结合你问的是哪一个具体对象、谁主动、哪一方正在行动，以及事情处于什么阶段，分清主次后才能作更明确判断。"
+        : reason + "但卦象的整体结构仍可分析；当前先保留为条件判断，不把缺少直接代表爻误说成事情必然不好。",
+      why: [
+        reason,
+        ...candidateDescriptions.map(x => "相关候选：" + x),
+        "世爻在第" + analysis.shiYing.shi.position + "爻，应爻在第" + analysis.shiYing.ying.position + "爻。",
+        ...analysis.shiYing.signals.map(x => "世应关系：" + x),
+        ...movingDescriptions,
+        ...profile.readingFocus
+      ],
+      supportiveEvidence: candidateDescriptions.length
+        ? candidateDescriptions.map(x => "卦中出现相关线索：" + x)
+        : ["目前没有可直接确认的代表爻；这不等于事情没有机会。"],
+      opposingEvidence: [
+        "代表事项的爻位尚未唯一确认，因此不同候选可能对应不同人物或环节。",
+        ...(analysis.warnings.slice(0, 2))
+      ],
+      movingLineMeaning: movingDescriptions.length ? movingDescriptions : ["本卦没有明确发动的爻；仍可结合世应和静爻观察当前关系。"],
+      practicalGuidance: [
+        "先把问题限定为一个对象或一个结果，避免同时问几个人、几件事。",
+        "核对候选爻分别对应谁或哪个环节，再观察现实中的主动方、回应和实际行动。",
+        ...profile.cautions
+      ],
+      timingGuidance: ["目前不强行给日期；先分清代表对象，再结合动爻、日月和空破条件判断时间。"],
+      limitations: [
+        "本次保留多个候选，不会为了给出吉凶而随意挑选第一爻。",
+        "当前结论是条件性分析，不代表整卦所有规则已经完成最终裁定。",
+        ...analysis.judgementBoundary.slice(0, 2)
+      ]
     };
   }
 
