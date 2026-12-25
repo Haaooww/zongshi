@@ -132,7 +132,7 @@ test("a moving taboo line that is strengthened is counted as opposing evidence",
   taboo.movementEvidence = ["回头生"];
   const reading = interpretLiuYaoForUser({question:"这件事能否顺利？",category:"其他",analysis});
   assert.equal(reading.verdict,"偏向受阻");
-  assert.match(reading.opposingEvidence.join("、"),/忌神第.*回头生/);
+  assert.match(reading.opposingEvidence.join("、"),/造成阻碍的因素.*变化后反而得到帮助/);
 });
 
 test("month/day support on the original line contributes to the main judgement", () => {
@@ -158,7 +158,7 @@ test("month/day support on the original line contributes to the main judgement",
   original.monthDayEvidence = ["月令我生"];
   const reading = interpretLiuYaoForUser({question:"这件事能否推进？",category:"其他",analysis});
   assert.equal(reading.verdict,"偏向有利");
-  assert.match(reading.supportiveEvidence.join("、"),/原神第.*月令我生/);
+  assert.match(reading.supportiveEvidence.join("、"),/帮助这件事的力量.*当月环境得到帮助/);
 });
 
 test("month/day pressure on the taboo line contributes to the main judgement", () => {
@@ -184,7 +184,7 @@ test("month/day pressure on the taboo line contributes to the main judgement", (
   taboo.monthDayEvidence = ["月令我克"];
   const reading = interpretLiuYaoForUser({question:"这件事能否推进？",category:"其他",analysis});
   assert.equal(reading.verdict,"偏向受阻");
-  assert.match(reading.opposingEvidence.join("、"),/忌神第.*月令我克/);
+  assert.match(reading.opposingEvidence.join("、"),/造成阻碍的因素.*当月环境受到压制/);
 });
 
 test("beginner report uses topic-specific everyday language while retaining auditable technical reasoning", () => {
