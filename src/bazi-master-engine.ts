@@ -1,3 +1,4 @@
+import { compareBaziSchools, type BaziCrossSchoolAudit } from "./bazi-cross-school-audit";
 import { auditBaziSpecialPatterns, type BaziSpecialPatternAudit } from "./bazi-special-pattern-audit";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod, type TenGod } from "./bazi-foundation";
@@ -46,6 +47,7 @@ export interface BaziMasterReading {
   tenGodDossier: Record<TenGod, { visible: number; hidden: number; plainMeaning: string; evidence: BaziEvidenceItem[] }>;
   patternCandidates: BaziPatternCandidate[];
   specialPatterns: BaziSpecialPatternAudit;
+  crossSchoolAudit: BaziCrossSchoolAudit;
   usefulElements: BaziUsefulElementDossier;
   climate: { season: string; signals: string[]; notes: string[] };
   domains: BaziDomainReading[];
@@ -191,15 +193,19 @@ export function buildBaziMasterReading(report:BaziAnalysisReport): BaziMasterRea
     "命局以日主"+dm+"（"+dmElement+"）为分析中心；四柱、藏干、十神和月令证据已分别列出。",
     "当前旺衰判断："+strength+"。"+strengthExplanation,
     "喜用方向："+usefulElements.primaryDirection+"；候选"+usefulElements.favourableCandidates.join("、")+"。这些是待复核方向，不是已定用神。",
+    "多流派交叉比较："+crossSchoolAudit.overall+"；"+crossSchoolAudit.synthesis[0],
     "月令"+monthBranch+"属"+season+"时段，调候线索："+climateSignals.join("；")+"。",
     "格局候选包括"+patternCandidates.map(x=>x.name).join("、")+"；特殊格局筛查："+auditBaziSpecialPatterns(report).candidates.map(x=>x.name+"（"+x.status+"）").join("、")+"；尚未满足全部成格审查，暂不定格。"
   ];
+  const specialPatterns=auditBaziSpecialPatterns(report);
+  const provisionalReading={strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
+  const crossSchoolAudit=compareBaziSchools(provisionalReading);
   return {
     engineId:"zongshi-bazi-master",version:"0.2.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主是"+dm+"木火土金水五行中的"+dmElement+"，代表传统命理分析的出发点，不等同完整人格描述。"},
     strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},
-    tenGodDossier:dossier,patternCandidates,specialPatterns:auditBaziSpecialPatterns(report),usefulElements,
+    tenGodDossier:dossier,patternCandidates,specialPatterns,crossSchoolAudit,usefulElements,
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]},
     domains,integratedNarrative,
     warnings:[
