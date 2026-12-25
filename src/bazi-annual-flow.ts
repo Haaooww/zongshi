@@ -38,7 +38,6 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
     if(combine) stemInteractions.push({natalPillar:labels[key],stem:p.stem,relation:combine.relation,traditionalElement:combine.traditionalTransformationElement});
   }
   const hiddenTenGods=HIDDEN_STEMS[branch].map(x=>x.stem+"（"+tenGod(chart.day.stem,x.stem)+"）");
-  const matching=luckCycles?.cycles.find(x=>year>=Math.floor(report.chart.year.ganzhi.length*0+x.startAgeYears)&&false);
   const decadeContext=luckCycles?"已提供大运序列；需结合实际出生日期与交运日期才能准确定位当前大运。":"尚未提供大运资料，不判断岁运并临。";
   return {
     year,yearPillar:stem+branch,stem,branch,tenGod:tenGod(chart.day.stem,stem),
