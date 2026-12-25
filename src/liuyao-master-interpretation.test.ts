@@ -15,7 +15,7 @@ test("master interpretation explains why it refuses to judge an ambiguous useful
   assert.equal(reading.verdict,"暂不能定");
   assert.match(reading.headline,/多个相关对象/);
   assert.match(reading.plainAnswer,/多个可能代表/);
-  assert.doesNotMatch(reading.plainAnswer,/寅|木|明爻|伏神/);
+  assert.doesNotMatch(reading.plainAnswer,/寅|木|明爻|伏神|妻财|官鬼|父母|兄弟|子孙/);
   assert.ok(reading.why.some(line=>line.includes("世爻")));
   assert.ok(reading.practicalGuidance.length >= 2);
 });
