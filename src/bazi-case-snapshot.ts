@@ -7,7 +7,7 @@ export interface BaziCaseSnapshot {
   id:string;
   createdAt:string;
   birth:{date:string;time:string;timezoneOffsetMinutes:number;longitudeDegrees?:number;placeLabel?:string;timeBasis:"civil"|"true-solar";dayBoundary:"midnight"|"zi-hour";sex:"男"|"女"};
-  solarTerms:{lichunAt:string;previousJie:{name:string;at:string;monthBranch:string};nextJie:{name:string;at:string;monthBranch:string};source:"offline-ephemeris"|"manual-verified"};
+  solarTerms:{lichunAt:string;previousJie:{name:string;at:string;monthBranch:string};nextJie:{name:string;at:string;monthBranch:string};source:"offline-ephemeris"|"manual-input"};
   trueSolarTime?:Pick<TrueSolarTimeReport,"solarDate"|"solarTime"|"totalCorrectionMinutes"|"ruleVersion">;
   chart:{year:string;month:string;day:string;hour:string;dayMaster:string;effectiveDayDate:string};
   rules:{fourPillars:string;analysis:string;master:string;startAge:string;annual:string;monthly:string;daily:string};
