@@ -23,3 +23,12 @@ test("calendar derives day ganzhi from the selected Gregorian date", () => {
 test("invalid Gregorian dates are rejected", () => {
   assert.throws(() => calculateLiuYaoDateCalendar("2024-02-30"));
 });
+
+test("date-only calendar visibly flags a day near a Jie boundary", () => {
+  const boundaryDay = calculateLiuYaoDateCalendar("2024-02-04");
+  const ordinaryDay = calculateLiuYaoDateCalendar("2024-02-05");
+  assert.equal(boundaryDay.nearJieBoundary,true);
+  assert.equal(ordinaryDay.nearJieBoundary,false);
+  assert.match(boundaryDay.note,/准确起卦时刻复核/);
+});
+
