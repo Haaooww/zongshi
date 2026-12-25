@@ -86,7 +86,7 @@ export function interpretLiuYaoForUser(input: {
       headline: isMultiple ? "卦象已成：有多个相关对象，先看主次" : "卦象已成：代表事项的线索需要核对",
       verdict: "暂不能定",
       plainAnswer: isMultiple
-        ? "这卦并不是没有结果可看，而是出现了多个可能代表" + profile.primaryKin + "的爻。它们分别是：" +
+        ? "这卦并不是没有结果可看，而是出现了多个可能代表这件事关键对象的线索。它们分别是：" +
           (candidateDescriptions.length ? candidateDescriptions.join("；") : "候选资料尚未完整") +
           "。目前不能随便挑一个来断成败。先结合你问的是哪一个具体对象、谁主动、哪一方正在行动，以及事情处于什么阶段，分清主次后才能作更明确判断。"
         : reason + "但卦象的整体结构仍可分析；当前先保留为条件判断，不把缺少直接代表爻误说成事情必然不好。",
