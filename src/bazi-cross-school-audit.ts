@@ -77,7 +77,7 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
   for(const track of candidateTracks) for(const element of track.elementCandidates) counts.set(element,(counts.get(element)||0)+1);
   const commonCandidates=[...counts.entries()].filter(([,count])=>count>=2).map(([element])=>element);
   const allCandidates=[...counts.keys()];
-  const conflictingCandidates=allCandidates.filter(x=>!commonCandidates.includes(x));
+  const conflictingCandidates=candidateTracks.length>1&&commonCandidates.length===0?allCandidates:allCandidates.filter(x=>!commonCandidates.includes(x));
   const overall=commonCandidates.length?"多法方向相近":candidateTracks.length>1?"各法侧重点不同":"暂不能统一";
   return {
     tracks,commonCandidates,conflictingCandidates,overall,
