@@ -50,8 +50,8 @@ test("missing original yin-yang metadata never guesses gua shen", () => {
 });
 
 test("calculates classical shi shen separately from monthly gua shen", () => {
-  const report = resolveLiuYaoGuaShen(chart(6, true, ["子", "丑", "寅", "卯", "辰", "巳"]));
+  const report = resolveLiuYaoGuaShen(chart(6, true, ["巳", "丑", "寅", "卯", "辰", "子"]));
   assert.equal(report.shiShenPosition, 1);
-  assert.equal(report.shiShenBranch, "巳");
+  assert.equal(report.shiShenBranch, "子");
   assert.match(report.judgement, /月卦身看所问事体/);
 });
