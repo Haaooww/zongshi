@@ -218,19 +218,27 @@ export function interpretLiuYaoForUser(input: {
     "子女孕育":"这件家庭计划","失物":"寻找失物","其他":"你问的这件事"
   };
   const subject = topicLabel[input.category] ?? "你问的这件事";
-  const supportCount = support.length;
-  const pressureCount = pressure.length;
-  const plainAnswer = verdict === "偏向有利"
-    ? subject + "目前呈现较有利的迹象。关键不是说一定成功，而是代表事情有可推进的条件；现阶段应把握已有机会，同时确认实际安排是否落实。"
-    : verdict === "偏向受阻"
-      ? subject + "目前阻力比较明显，推进过程可能不如预期顺利。与其急着求结果，不如先找出卡住的环节，补足条件，再决定下一步。"
-      : verdict === "吉凶参半"
-        ? subject + "目前有机会，也有阻碍，不适合简单说成好或坏。事情能否落实，取决于有利条件能不能持续，以及眼前的阻力能否处理。建议边推进边核实，不要一次押上全部。"
-        : subject + "目前还看不清明确结果。现有卦象线索不足，贸然说成吉或凶都不可靠；先补充现实信息、观察关键变化，再作判断。";
-
+  const toBeginnerLanguage = (item: string) => item
+    .replace(/用神/g, "这件事的关键").replace(/原神/g, "帮助这件事的力量").replace(/忌神/g, "造成阻碍的因素").replace(/仇神/g, "间接阻力")
+    .replace(/月令/g, "当月环境").replace(/日辰/g, "当天状况").replace(/我生/g, "得到帮助").replace(/同我/g, "得到支持").replace(/我克/g, "受到压制")
+    .replace(/回头生/g, "变化后反而得到帮助").replace(/回头克/g, "变化后反而受到压制").replace(/化泄/g, "变化后力量减弱").replace(/化制/g, "变化后受到牵制")
+    .replace(/旬空|静空|动空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击")
+    .replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱");
   const plainEvidence = (items: string[], empty: string) => items.length
-    ? items.slice(0, 2).map(item => item.replace(/用神/g, "这件事的关键").replace(/原神/g, "帮助这件事的力量").replace(/忌神/g, "造成阻碍的因素").replace(/仇神/g, "间接阻力").replace(/月令/g, "当月环境").replace(/日辰/g, "当天状况").replace(/我生/g, "得到帮助").replace(/同我/g, "得到支持").replace(/我克/g, "受到压制").replace(/回头生/g, "变化后反而得到帮助").replace(/回头克/g, "变化后反而受到压制").replace(/化泄/g, "变化后力量减弱").replace(/化制/g, "变化后受到牵制").replace(/旬空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击").replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱"))
+    ? items.slice(0, 2).map(toBeginnerLanguage)
     : [empty];
+  const helpfulText = plainEvidence(support, "目前没有看到明确、直接的助力信号。")[0];
+  const obstacleText = plainEvidence(pressure, "目前没有看到明确、直接的阻碍信号。")[0];
+  const unresolvedText = unresolved.length
+    ? "仍需留意：" + toBeginnerLanguage(unresolved[0]) + "。"
+    : "";
+  const plainAnswer = verdict === "偏向有利"
+    ? subject + "目前偏向有利。卦中较明确的帮助是：" + helpfulText + "。这代表事情有推进条件，但不等于结果已经确定；仍要核实对方回应和实际安排。"
+    : verdict === "偏向受阻"
+      ? subject + "目前偏向受阻。主要压力来自：" + obstacleText + "。这表示推进时较容易遇到卡点，建议先处理这个环节，再投入更多成本。"
+      : verdict === "吉凶参半"
+        ? subject + "目前利弊并存。较有利的一面是：" + helpfulText + "；需要处理的一面是：" + obstacleText + "。现阶段宜小步推进、边走边核实，不宜孤注一掷。"
+        : subject + "目前还不能可靠地断定成败，但并不是完全没有信息。有利线索：" + helpfulText + "；不利线索：" + obstacleText + "。" + (unresolvedText ? unresolvedText : "") + "因此暂时只能说明趋势和条件，不能把它说成必成或必败。接下来重点观察现实进展、明确回应和承诺是否兑现。";
 
 
   const why = [
@@ -271,7 +279,7 @@ export function interpretLiuYaoForUser(input: {
   ]);
   return {
     ...base, status: verdict === "暂不能定" ? "NEEDS_MORE_EVIDENCE" : "READY",
-    headline: verdict === "偏向有利" ? "主用神得助，趋势偏顺" : verdict === "偏向受阻" ? "主用神受压，过程偏阻" : verdict === "吉凶参半" ? "有利有阻，关键看后续条件" : "证据未齐，暂缓定论",
+    headline: verdict === "偏向有利" ? "整体趋势偏顺" : verdict === "偏向受阻" ? "目前阻力较明显" : verdict === "吉凶参半" ? "有机会，也有需要处理的阻碍" : "暂时无法定成败，但可以看清当前线索",
     verdict, plainAnswer, why, supportiveEvidence: plainEvidence(support, "目前没有明显的有利迹象。"), opposingEvidence: plainEvidence(pressure, "目前没有明显的阻碍迹象。"),
     movingLineMeaning: movingLineMeaning.length ? movingLineMeaning : ["本卦没有动爻，重点观察静卦用神、世应及月日作用。"],
     practicalGuidance, timingGuidance, limitations
