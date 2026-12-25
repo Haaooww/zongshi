@@ -131,14 +131,24 @@ export function interpretLiuYaoForUser(input: {
   // month/day generation or same-element signal, or a moving-line response.
   // Void, break and clash remain conditional until their school-specific
   // treatment is resolved; they must not be counted as automatic 凶.
-  const hasDirectSupport = useful.supportSignals.some(x =>
+  const directSupportSignals = useful.supportSignals.filter(x =>
     /月令五行 (我生|同我)|日辰五行 (我生|同我)|回头生/.test(x)
-  ) || roleSupports.some(x => /回头生|进神/.test(x));
-  const hasDirectPressure = useful.pressureSignals.some(x =>
+  );
+  const directPressureSignals = useful.pressureSignals.filter(x =>
     /月令五行克爻|日辰五行克爻|回头克|化泄|化制/.test(x)
-  ) || rolePressures.some(x => /回头克|化泄|化制/.test(x));
-  const hasStrongSupport = hasDirectSupport;
-  const hasStrongPressure = hasDirectPressure;
+  );
+  const roleSupportMovement = roleSupports.filter(x => /回头生|进神/.test(x));
+  const rolePressureMovement = rolePressures.filter(x => /回头克|化泄|化制/.test(x));
+  // A single seasonal label or a single weak contextual signal is not enough.
+  // Either two independent direct signals, a direct signal corroborated by
+  // seasonal strength, or an explicit transformation of the useful/original
+  // or taboo line is required before leaning one way.
+  const hasStrongSupport = directSupportSignals.length >= 2
+    || (directSupportSignals.length >= 1 && (useful.seasonalStrength === "旺" || useful.seasonalStrength === "相"))
+    || roleSupportMovement.length > 0;
+  const hasStrongPressure = directPressureSignals.length >= 2
+    || (directPressureSignals.length >= 1 && (useful.seasonalStrength === "囚" || useful.seasonalStrength === "死"))
+    || rolePressureMovement.length > 0;
   let verdict: LiuYaoJudgementTone = "暂不能定";
   if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
   else if (hasStrongSupport && !hasStrongPressure) verdict = "偏向有利";
