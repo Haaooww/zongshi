@@ -33,7 +33,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
   for(const key of keys) {
     const p=chart[key];
     const relations=branchPairRelations(p.branch,branch);
-    if(relations.length) branchInteractions.push({natalPillar:labels[key],branch:p.branch,relations:relations.map(x=>x.relation)});
+    if(relations.length) branchInteractions.push({natalPillar:labels[key],branch:p.branch,relations});
     const combine=stemPairRelation(p.stem,stem);
     if(combine) stemInteractions.push({natalPillar:labels[key],stem:p.stem,relation:combine.relation,traditionalElement:combine.traditionalTransformationElement});
   }
