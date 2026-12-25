@@ -1,4 +1,5 @@
-import { describe, expect, it } from "vitest";
+import test from "node:test";
+import assert from "node:assert/strict";
 import { resolveLiuYaoGuaShen } from "./liuyao-gua-shen";
 import type { LiuYaoChart } from "./liuyao";
 
@@ -20,20 +21,20 @@ function chart(shiPosition: number, yang: boolean, branches: string[]): LiuYaoCh
   } as LiuYaoChart;
 }
 
-describe("classical monthly gua shen", () => {
-  it("counts yang-held世 from 子 at the first line", () => {
+test("counts yang-held世 from 子 at the first line", () => {
     const report = resolveLiuYaoGuaShen(chart(6, true, ["子", "丑", "寅", "卯", "辰", "巳"]));
-    expect(report.branch).toBe("巳");
-    expect(report.status).toBe("已自动推算");
-  });
-  it("counts yin-held世 from 午 at the first line", () => {
+    assert.equal(report.branch, "巳");
+    assert.equal(report.status, "已自动推算");
+});
+
+test("counts yin-held世 from 午 at the first line", () => {
     const report = resolveLiuYaoGuaShen(chart(3, false, ["午", "未", "申", "酉", "戌", "亥"]));
-    expect(report.branch).toBe("申");
-  });
-  it("does not equate an absent gua-shen branch with an automatic bad verdict", () => {
-    const report = resolveLiuYaoGuaShen(chart(2, true, ["子", "丑", "辰", "巳", "午", "未"]));
-    expect(report.branch).toBe("丑");
-    expect(report.position).toBe(2);
-    expect(report.explanation.join(" ")).toContain("不可单凭");
-  });
+    assert.equal(report.branch, "申");
+});
+
+test("does not equate an absent gua-shen branch with an automatic bad verdict", () => {
+    const report = resolveLiuYaoGuaShen(chart(2, true, ["子", "寅", "辰", "巳", "午", "未"]));
+    assert.equal(report.branch, "丑");
+    assert.equal(report.position, undefined);
+    assert.match(report.explanation.join(" "), /不可单凭/);
 });
