@@ -69,8 +69,8 @@ test("void is retained as a condition, not treated as automatic failure", () => 
   });
   const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
   assert.ok(usefulLine);
-  usefulLine.seasonalStrength = "休";
-  usefulLine.supportSignals = [];
+  usefulLine.seasonalStrength = "旺";
+  usefulLine.supportSignals = ["月令五行 我生"];
   usefulLine.pressureSignals = [];
   usefulLine.voidState = "静空";
   usefulLine.conditionalSignals = ["静空：旬空条件待辨"];
