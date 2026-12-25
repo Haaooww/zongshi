@@ -23,7 +23,7 @@ export interface BaziUsefulElementDossier {
 }
 export interface BaziPatternCandidate {
   name: string;
-  monthCommander: Stem;
+  monthHiddenStem: Stem;
   tenGod: TenGod;
   status: "有初步条件" | "条件未齐" | "仅作候选";
   reasons: string[];
@@ -147,7 +147,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     const visible=dossier[god].visible>0;
     return {
       name:god+"格候选"+(hidden.role==="本气"?"（月令本气）":"（月令藏干）"),
-      monthCommander:hidden.stem,tenGod:god,
+      monthHiddenStem:hidden.stem,tenGod:god,
       status:visible?"条件未齐":"仅作候选",
       reasons:[
         "月令"+monthBranch+"藏"+hidden.stem+"（"+hidden.role+"），以日主"+dm+"换算为"+god+"。",
