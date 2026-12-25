@@ -127,8 +127,18 @@ export function interpretLiuYaoForUser(input: {
   const hasBreak = useful.conditionalSignals.some(x => /月破|日冲/.test(x));
   if (isVoid) pressure.push("用神处于" + useful.voidState + "状态，须辨动空、出空或填实条件");
   if (hasBreak) pressure.push("用神涉及月破或日冲候选，须结合旺衰及动静辨冲散、冲开或暗动");
-  const hasStrongSupport = useful.seasonalStrength === "旺" || useful.seasonalStrength === "相" || useful.supportSignals.some(x => /回头生|月令五行 同我|月令五行 我生/.test(x)) || roleSupports.length > 0;
-  const hasStrongPressure = useful.seasonalStrength === "囚" || useful.seasonalStrength === "死" || useful.pressureSignals.some(x => /回头克|月令五行克爻|日辰五行克爻/.test(x)) || rolePressures.length > 0 || isVoid || hasBreak;
+  // Seasonal strength is context, not a standalone verdict. Require a direct
+  // month/day generation or same-element signal, or a moving-line response.
+  // Void, break and clash remain conditional until their school-specific
+  // treatment is resolved; they must not be counted as automatic 凶.
+  const hasDirectSupport = useful.supportSignals.some(x =>
+    /月令五行 (我生|同我)|日辰五行 (我生|同我)|回头生/.test(x)
+  ) || roleSupports.some(x => /回头生|进神/.test(x));
+  const hasDirectPressure = useful.pressureSignals.some(x =>
+    /月令五行克爻|日辰五行克爻|回头克|化泄|化制/.test(x)
+  ) || rolePressures.some(x => /回头克|化泄|化制/.test(x));
+  const hasStrongSupport = hasDirectSupport;
+  const hasStrongPressure = hasDirectPressure;
   let verdict: LiuYaoJudgementTone = "暂不能定";
   if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
   else if (hasStrongSupport && !hasStrongPressure) verdict = "偏向有利";
@@ -140,8 +150,8 @@ export function interpretLiuYaoForUser(input: {
     : verdict === "偏向受阻"
       ? "从目前已确认的主用神证据看，事情发展偏向受阻；关键问题在于用神失令或受到明显压力。若有动爻、原神或出空条件，仍可能改变过程，不能只凭单一信号断定最终结果。"
       : verdict === "吉凶参半"
-        ? "这卦不是单纯的好或坏：主用神同时出现支持与压力，代表事情有机会但伴随阻力，结果取决于动变、世应和冲合条件如何落实。"
-        : "现有证据不足以负责任地判断吉凶。主用神虽已确认，但旺衰与生克信号尚未形成清楚方向；需要补齐历法或流派条件后再断。";
+        ? "这卦不是单纯的好或坏：主用神同时出现明确的生扶与制约线索，代表事情有机会但伴随阻力，结果取决于动变、世应和冲合条件如何落实。"
+        : "现有证据不足以负责任地判断吉凶。旺相休囚只是背景，不能单独决定成败；目前尚未形成足够明确的月日生克或动变证据，暂不强行下断语。";
 
   const why = [
     "本次占问类别为「" + input.category + "」，主用神为第" + useful.position + "爻「" + useful.kin + "」，地支" + useful.branch + "，五行" + useful.element + "。",
