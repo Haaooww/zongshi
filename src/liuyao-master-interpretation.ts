@@ -4,7 +4,7 @@ import { getLiuYaoQuestionProfile, type LiuYaoQuestionCategory } from "./liuyao-
 export type LiuYaoJudgementTone = "偏向有利" | "偏向受阻" | "吉凶参半" | "暂不能定";
 
 export interface LiuYaoMasterInterpretation {
-  version: "liuyao-master-interpretation-v2";
+  version: "liuyao-master-interpretation-v3";
   status: "READY" | "NEEDS_USEFUL_GOD" | "NEEDS_MORE_EVIDENCE";
   question: string;
   category: LiuYaoQuestionCategory;
@@ -35,7 +35,7 @@ export function interpretLiuYaoForUser(input: {
 }): LiuYaoMasterInterpretation {
   const { analysis } = input;
   const base = {
-    version: "liuyao-master-interpretation-v2" as const,
+    version: "liuyao-master-interpretation-v3" as const,
     question: input.question.trim() || "未填写具体问题",
     category: input.category,
     supportiveEvidence: [] as string[],
