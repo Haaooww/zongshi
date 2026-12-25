@@ -129,14 +129,14 @@ export function buildBaziMasterReading(report:BaziAnalysisReport): BaziMasterRea
   else evidenceAgainst.push("日主同类根气偏少或不显，根基需要重点核查。");
   if(hasVisibleSupport) evidenceFor.push("天干可见同类或印星支持。");
   else evidenceAgainst.push("天干表层缺少明显同类或印星透出。");
-  if(support.length>drain.length) evidenceFor.push("全盘可见及藏干的扶助线索较多，但数量不直接等于力量。");
-  if(drain.length>support.length) evidenceAgainst.push("全盘泄耗、财官线索较多，但藏干层次和月令权重仍需核实。");
+  if(support.some(x=>x.role==="地支本气")) evidenceFor.push("至少一处地支本气直接提供同类或印星支持，根气层次值得重视。");
+  if(drain.some(x=>x.role==="天干透出")) evidenceAgainst.push("食伤、财星或官杀有天干透出，需核实其是否得根并形成实际作用。");
   const positiveSignals=(monthSupport?1:0)+(hasStrongRoot?1:0)+(hasVisibleSupport?1:0);
   const negativeSignals=(!monthSupport?1:0)+(!hasStrongRoot?1:0)+(!hasVisibleSupport?1:0);
   let strength:BaziStrengthConclusion="证据交错，暂不定";
-  if(positiveSignals===3&&drain.length<=support.length+1) strength="偏旺倾向";
-  else if(negativeSignals===3&&drain.length>support.length) strength="偏弱倾向";
-  else if(Math.abs(positiveSignals-negativeSignals)<=1) strength="中和倾向";
+  if(positiveSignals===3) strength="偏旺倾向";
+  else if(negativeSignals===3) strength="偏弱倾向";
+  else strength="证据交错，暂不定";
   const strengthExplanation=strength==="偏旺倾向"?"月令、根气与透干的扶助证据相对完整，但仍需检验合化、冲刑、司令深浅和格局。":
     strength==="偏弱倾向"?"月令、根气与透干的支持均较有限，泄耗克制线索相对突出；仍须检查暗根、调候和特殊格局。":
     strength==="中和倾向"?"扶助与泄耗证据暂时接近，不能单凭五行数量决定旺衰。":
