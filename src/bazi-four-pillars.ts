@@ -76,7 +76,7 @@ function addCivilDay(date:string):string {
  */
 export function calculateBaziFourPillars(input:BaziInput):BaziChart {
   if (!input || typeof input !== "object") throw new Error("八字输入必须是有效对象");
-  const {year:effectivePillarYear}=parseDate(input.date);
+  parseDate(input.date);
   const {hour,minute}=parseTime(input.time);
   const boundary=input.dayBoundary??"midnight";
   if(boundary!=="midnight"&&boundary!=="zi-hour") throw new Error("日界规则只能是 midnight 或 zi-hour");
