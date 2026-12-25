@@ -25,11 +25,13 @@ test("counts yang-held世 from 子 at the first line", () => {
     const report = resolveLiuYaoGuaShen(chart(6, true, ["子", "丑", "寅", "卯", "辰", "巳"]));
     assert.equal(report.branch, "巳");
     assert.equal(report.status, "已自动推算");
+    assert.match(report.judgement, /宗师判断/);
 });
 
 test("counts yin-held世 from 午 at the first line", () => {
     const report = resolveLiuYaoGuaShen(chart(3, false, ["午", "未", "申", "酉", "戌", "亥"]));
     assert.equal(report.branch, "申");
+    assert.match(report.judgement, /辅助线索/);
 });
 
 test("does not equate an absent gua-shen branch with an automatic bad verdict", () => {
@@ -37,4 +39,12 @@ test("does not equate an absent gua-shen branch with an automatic bad verdict", 
     assert.equal(report.branch, "丑");
     assert.equal(report.position, undefined);
     assert.match(report.explanation.join(" "), /不可单凭/);
+});
+
+test("missing original yin-yang metadata never guesses gua shen", () => {
+  const base = chart(2, true, ["子", "丑", "寅", "卯", "辰", "巳"]);
+  base.lines[1].yang = undefined;
+  const report = resolveLiuYaoGuaShen(base);
+  assert.equal(report.status, "待排");
+  assert.match(report.judgement, /不会猜测/);
 });
