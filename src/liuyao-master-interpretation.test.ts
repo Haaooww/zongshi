@@ -24,7 +24,7 @@ test("master interpretation produces a readable, evidence-linked answer after ex
   });
   const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.ok(["偏向有利","偏向受阻","吉凶参半","暂不能定"].includes(reading.verdict));
-  assert.match(reading.plainAnswer,/主用神|证据/);
+  assert.match(reading.plainAnswer,/这次求职/);
   assert.ok(reading.why.some(line=>line.includes("主用神")));
   assert.ok(reading.practicalGuidance.length>0);
   assert.ok(reading.limitations.length>0);
@@ -58,7 +58,7 @@ test("seasonal 旺 alone does not force a favorable verdict", () => {
   analysis.roleEvidence!.entries = [];
   const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.equal(reading.verdict,"暂不能定");
-  assert.match(reading.plainAnswer,/不能单独决定成败/);
+  assert.match(reading.plainAnswer,/还看不清明确结果/);
   // Month 旺 and month generating the line are two descriptions of the same
   // month influence, not two independent confirmations.
   usefulLine.supportSignals = ["月令五行 我生"];
@@ -187,3 +187,17 @@ test("month/day pressure on the taboo line contributes to the main judgement", (
   assert.match(reading.opposingEvidence.join("、"),/忌神第.*月令我克/);
 });
 
+test("beginner report uses topic-specific everyday language while retaining auditable technical reasoning", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const reading = interpretLiuYaoForUser({
+    question:"这次面试有机会录取吗？",category:"求职",analysis
+  });
+  assert.match(reading.plainAnswer,/这次求职/);
+  assert.doesNotMatch(reading.plainAnswer,/用神|月令|日辰|旺相|旬空/);
+  assert.ok(reading.why.some(line=>line.includes("主用神")));
+  assert.ok(reading.supportiveEvidence.every(line=>!/(用神|月令|日辰|回头生|回头克)/.test(line)));
+});
