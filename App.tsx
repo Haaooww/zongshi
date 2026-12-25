@@ -43,7 +43,7 @@ import {calculateTrueSolarTime, type TrueSolarTimeReport} from "./src/bazi-true-
 import {interpretBaziDecades, type BaziDecadeReport} from "./src/bazi-decade-reading";
 import {analyzeBaziMonthlyFlow, type BaziMonthlyFlowReport} from "./src/bazi-monthly-flow";
 import {analyzeBaziDailyFlow, type BaziDailyFlowReport} from "./src/bazi-daily-flow";
-import {createBaziCaseSnapshot, type BaziCaseSnapshot} from "./src/bazi-case-snapshot";
+import {createBaziCaseSnapshot} from "./src/bazi-case-snapshot";
 import {appendBaziCaseOutcome, type BaziCaseRecord} from "./src/bazi-case-lifecycle";
 type CaseItem={id:string;question:string;method:string;prediction:string;createdAt:string;outcome?:string;outcomeAt?:string;outcomeHistory?:CaseOutcomeEntry[];snapshot?:CaseSnapshot;topic?:LiuYaoQuestionCategory;selectedKin?:SixKin;selectedUsefulGodCandidate?:UsefulGodCandidateSelection;interpretation?:LiuYaoMasterInterpretation};
 const GOLD="#D6B36A",BG="#10100F",PANEL="#1D1C19",MUTED="#A9A397",WHITE="#F5F0E6",STORE="zongshi_cases_v1";
