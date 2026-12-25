@@ -1,3 +1,4 @@
+import { calculateTrueSolarTime } from "./bazi-true-solar-time";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { calculateDayGanzhiAtLocalTime } from "./ganzhi-local-time";
 import { tenGod, HIDDEN_STEMS } from "./bazi-foundation";
@@ -8,6 +9,8 @@ import type { Branch } from "./five-elements";
 export interface BaziDailyFlowReport {
   date:string;
   time:string;
+  effectiveDate:string;
+  effectiveTime:string;
   dayPillar:string;
   dayStemTenGod:string;
   dayBranchTenGods:string[];
@@ -24,8 +27,13 @@ export function analyzeBaziDailyFlow(input:{
   date:string;
   time:string;
   dayBoundary?:"midnight"|"zi-hour";
+  useTrueSolarTime?:boolean;
+  longitudeDegrees?:number;
+  timezoneOffsetMinutes?:number;
 }):BaziDailyFlowReport {
-  const day=calculateDayGanzhiAtLocalTime(input.date,input.time,input.dayBoundary??"midnight").dayGanzhi;
+  const solar=input.useTrueSolarTime?calculateTrueSolarTime({date:input.date,time:input.time,longitudeDegrees:input.longitudeDegrees??0,timezoneOffsetMinutes:input.timezoneOffsetMinutes??0}):undefined;
+  const effectiveDate=solar?.solarDate??input.date, effectiveTime=solar?.solarTime??input.time;
+  const day=calculateDayGanzhiAtLocalTime(effectiveDate,effectiveTime,input.dayBoundary??"midnight").dayGanzhi;
   const stem=day.stem,branch=day.branch;
   const dayStemTenGod=tenGod(input.natal.chart.day.stem,stem);
   const dayBranchTenGods=HIDDEN_STEMS[branch].map(x=>x.stem+"（"+tenGod(input.natal.chart.day.stem,x.stem)+"）");
@@ -42,7 +50,7 @@ export function analyzeBaziDailyFlow(input:{
     return relation?[{pillar:labels[key],stem:natalStem,transformationCandidate:relation.traditionalTransformationElement}]:[];
   });
   return {
-    date:input.date,time:input.time,dayPillar:day.ganzhi,dayStemTenGod,dayBranchTenGods,dayBoundary:input.dayBoundary??"midnight",
+    date:input.date,time:input.time,effectiveDate,effectiveTime,dayPillar:day.ganzhi,dayStemTenGod,dayBranchTenGods,dayBoundary:input.dayBoundary??"midnight",
     natalContacts,stemCombinations,
     synthesis:[
       "日柱"+day.ganzhi+"；流日天干对命主为"+dayStemTenGod+"，地支藏干十神："+dayBranchTenGods.join("、")+"。",
@@ -50,7 +58,7 @@ export function analyzeBaziDailyFlow(input:{
       stemCombinations.length?"流日出现天干五合候选："+stemCombinations.map(x=>x.pillar+x.stem+"与"+stem+"合，传统化"+x.transformationCandidate).join("；")+"。":"流日未见天干五合候选。"
     ],
     warnings:[
-      "流日干支按公历日及所选日界规则计算；未使用出生地真太阳时修正。",
+      solar?"流日已按输入经度与时区进行真太阳时近似修正。":"流日按当地民用时间及所选日界规则计算。",
       "流日与原局关系是当天观察线索，不是事件保证或单独吉凶结论。"
     ],
     ruleVersion:"bazi-daily-flow-local-day-v1"
