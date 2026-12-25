@@ -1,55 +1,56 @@
+import type { LiuYaoChart } from "./liuyao";
 import { BRANCHES, type Branch } from "./five-elements";
 
-export interface LiuYaoGuaShenOverride {
-  position: number;
-  branch: Branch;
-  methodLabel: string;
-  source: "人工确认" | "流派规则";
-}
 export interface LiuYaoGuaShenReport {
-  version: "liuyao-gua-shen-explicit-profile-v1";
-  status: "已确认" | "待指定";
-  position?: number;
+  version: "liuyao-gua-shen-classical-v2";
+  status: "已自动推算" | "待排";
+  methodLabel: string;
   branch?: Branch;
-  methodLabel?: string;
-  source?: "人工确认" | "流派规则";
+  position?: number;
+  kin?: string;
   explanation: string[];
 }
 
 /**
- * Gua-shen rules vary by lineage and formula. This resolver intentionally
- * requires an explicit, named profile or confirmed manual override; it never
- * invents a branch/line from an undocumented default.
+ * 月卦身：阳世从子起、阴世从午起，由初爻顺数至世爻。
+ * This is deliberately kept distinct from 世身法; they are not interchangeable.
  */
-export function resolveLiuYaoGuaShen(override?: LiuYaoGuaShenOverride): LiuYaoGuaShenReport {
-  if (!override) {
+export function resolveLiuYaoGuaShen(chart?: LiuYaoChart): LiuYaoGuaShenReport {
+  const methodLabel = "月卦身法（《卜筮正宗》《卜筮全书》通行口诀）";
+  if (!chart) {
     return {
-      version: "liuyao-gua-shen-explicit-profile-v1",
-      status: "待指定",
-      explanation: [
-        "尚未选择卦身算法或输入人工确认结果。",
-        "不同六爻流派与传承的卦身起法存在差异；宗师不会在未选规则时擅自生成卦身。",
-        "请按所采用的古籍/门派规则确认卦身爻位、地支及规则名称后录入。"
-      ]
+      version: "liuyao-gua-shen-classical-v2",
+      status: "待排",
+      methodLabel,
+      explanation: ["完成六爻排盘后，系统会按世爻阴阳自动推算月卦身。"]
     };
   }
-  if (!Number.isInteger(override.position) || override.position < 1 || override.position > 6) {
-    throw new Error("卦身爻位必须为 1 至 6");
+  const shiLine = chart.lines.find(line => line.position === chart.shiPosition);
+  if (!shiLine) {
+    return {
+      version: "liuyao-gua-shen-classical-v2",
+      status: "待排",
+      methodLabel,
+      explanation: ["当前卦盘缺少世爻原始阴阳信息，无法可靠推算月卦身；请检查排盘数据。"]
+    };
   }
-  if (!(BRANCHES as readonly string[]).includes(override.branch)) {
-    throw new Error("卦身地支无效");
-  }
-  if (!override.methodLabel.trim()) throw new Error("必须填写卦身规则名称或依据");
+  const branches = BRANCHES as readonly Branch[];
+  const start = shiLine.yang ? branches.indexOf("子") : branches.indexOf("午");
+  const branch = branches[(start + chart.shiPosition - 1) % 12];
+  const matchingLine = chart.lines.find(line => line.branch === branch);
   return {
-    version: "liuyao-gua-shen-explicit-profile-v1",
-    status: "已确认",
-    position: override.position,
-    branch: override.branch,
-    methodLabel: override.methodLabel.trim(),
-    source: override.source,
+    version: "liuyao-gua-shen-classical-v2",
+    status: "已自动推算",
+    methodLabel,
+    branch,
+    ...(matchingLine ? { position: matchingLine.position, kin: matchingLine.kin } : {}),
     explanation: [
-      "卦身资料由" + override.source + "确认，规则依据：" + override.methodLabel.trim() + "。",
-      "此处保存明确输入，不代表系统已验证该流派公式；应以对应规则盘例复核。"
+      "世爻在第" + chart.shiPosition + "爻，属于" + (shiLine.yang ? "阳爻" : "阴爻") + "持世。",
+      (shiLine.yang ? "阳世从子起数" : "阴世从午起数") + "，由初爻顺数至世爻，月卦身为" + branch + "。",
+      matchingLine
+        ? "卦身地支出现在本卦第" + matchingLine.position + "爻，临" + matchingLine.kin + "；需再结合旺衰、六神、动变及所问事项判断，不可单凭卦身定吉凶。"
+        : "卦身地支未直接出现在本卦六爻，属于卦身不上卦；仍须结合日月旺衰、伏神与全卦证据，不可单凭不上卦断凶。",
+      "本次采用古籍通行的月卦身法。世身是另一套取法，不能把两者混作同一结果。"
     ]
   };
 }
