@@ -41,7 +41,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
   }
   const hiddenTenGods=HIDDEN_STEMS[branch].map(x=>x.stem+"（"+tenGod(chart.day.stem,x.stem)+"）");
   let activeLuckCycle:BaziAnnualFlowReport["activeLuckCycle"];
-  if(luckCycles&&birthDate&&/^\\d{4}-\\d{2}-\\d{2}$/.test(birthDate)) {
+  if(luckCycles&&birthDate&&/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
     const birthYear=Number(birthDate.slice(0,4));
     const approximateAge=effectiveYear-birthYear;
     const cycle=luckCycles.cycles.find(x=>approximateAge>=x.startAgeYears&&approximateAge<x.endAgeYears);
