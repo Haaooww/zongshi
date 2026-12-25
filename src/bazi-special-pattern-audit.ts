@@ -1,8 +1,7 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { twelveGrowthStage } from "./bazi-twelve-growth";
-import { STEMS, BRANCHES, type Stem, type Branch } from "./five-elements";
+import { type Stem, type Branch } from "./five-elements";
 import { stemPairRelation } from "./bazi-stem-relations";
-import { HIDDEN_STEMS, tenGod } from "./bazi-foundation";
 
 export interface BaziSpecialPatternCandidate {
   name: string;
