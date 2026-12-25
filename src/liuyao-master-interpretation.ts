@@ -174,15 +174,14 @@ export function interpretLiuYaoForUser(input: {
   const roleSupportMovement = roleSupports.filter(x => /回头生|进神/.test(x));
   // A taboo line that itself receives 生扶 (回头生/进神) strengthens the obstacle.
   const rolePressureMovement = rolePressures.filter(x => /回头生|进神/.test(x));
-  // A single seasonal label or a single weak contextual signal is not enough.
-  // Either two independent direct signals, a direct signal corroborated by
-  // seasonal strength, or an explicit transformation of the useful/original
-  // or taboo line is required before leaning one way.
+  // Seasonal strength and the month-element relation can describe the same
+  // influence, so they are not counted twice. Require both month and day
+  // support/pressure, or an explicit moving-line transformation.
   const hasStrongSupport = directSupportSignals.length >= 2
-    || (directSupportSignals.length >= 1 && (useful.seasonalStrength === "旺" || useful.seasonalStrength === "相"))
+    || directSupportSignals.some(x => /回头生/.test(x))
     || roleSupportMovement.length > 0;
   const hasStrongPressure = directPressureSignals.length >= 2
-    || (directPressureSignals.length >= 1 && (useful.seasonalStrength === "囚" || useful.seasonalStrength === "死"))
+    || directPressureSignals.some(x => /回头克|化泄|化制/.test(x))
     || rolePressureMovement.length > 0;
   let verdict: LiuYaoJudgementTone = "暂不能定";
   // Unresolved void/break conditions block a one-sided conclusion. They may
