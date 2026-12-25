@@ -165,6 +165,43 @@ test("month/day support on the original line contributes to the main judgement",
   assert.match(reading.supportiveEvidence.join("、"),/帮助这件事的力量.*当月环境得到帮助/);
 });
 
+test("independent day support corroborated by month-season strength resolves a favorable trend", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "旺";
+  usefulLine.supportSignals = ["日辰五行 同我"];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  analysis.roleEvidence!.entries = [];
+  const reading = interpretLiuYaoForUser({question:"这次求职有机会吗？",category:"求职",analysis});
+  assert.equal(reading.verdict,"偏向有利");
+  assert.match(reading.plainAnswer,/目前偏向有利/);
+});
+
+test("mixed month/day evidence remains visible even when void is unresolved", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.supportSignals = ["月令五行 我生"];
+  usefulLine.pressureSignals = ["日辰五行克爻"];
+  usefulLine.voidState = "静空";
+  usefulLine.conditionalSignals = ["静空：旬空条件待辨"];
+  analysis.roleEvidence!.entries = [];
+  const reading = interpretLiuYaoForUser({question:"这次求职有机会吗？",category:"求职",analysis});
+  assert.equal(reading.verdict,"吉凶参半");
+  assert.match(reading.plainAnswer,/利弊并存/);
+});
+
 test("month/day pressure on the taboo line contributes to the main judgement", () => {
   const analysis = analyzeLiuYao({
     chart: buildLiuYaoChart("111111"),
