@@ -239,17 +239,31 @@ export function interpretLiuYaoForUser(input: {
     || taboos.some(entry => entry.monthDayEvidence.includes("月令我克"));
   const dayPressure = useful.pressureSignals.some(x => /日辰五行克爻/.test(x))
     || taboos.some(entry => entry.monthDayEvidence.includes("日辰我克"));
+  // Do not demand BOTH month and day to point in the same direction in every
+  // case: that made ordinary charts fall through to 暂不能定 too often.
+  // A day-level relation corroborated by the month-season strength (or the
+  // inverse for pressure) is two distinct layers of evidence. Month relation
+  // and seasonal strength alone are the same source and are never double-counted.
+  const usefulHasIndependentSupport = daySupport
+    && (useful.seasonalStrength === "旺" || useful.seasonalStrength === "相");
+  const usefulHasIndependentPressure = dayPressure
+    && (useful.seasonalStrength === "囚" || useful.seasonalStrength === "死");
   const hasStrongSupport = (monthSupport && daySupport)
+    || usefulHasIndependentSupport
     || directSupportSignals.some(x => /回头生/.test(x))
     || roleSupportMovement.length > 0;
   const hasStrongPressure = (monthPressure && dayPressure)
+    || usefulHasIndependentPressure
     || directPressureSignals.some(x => /回头克|化泄|化制/.test(x))
     || rolePressureMovement.length > 0;
+  const hasAnySupport = monthSupport || daySupport || useful.supportSignals.some(x => /回头生/.test(x));
+  const hasAnyPressure = monthPressure || dayPressure || useful.pressureSignals.some(x => /回头克|化泄|化制/.test(x));
   let verdict: LiuYaoJudgementTone = "暂不能定";
-  // Unresolved void/break conditions block a one-sided conclusion. They may
-  // later prove to be 冲开、暗动、出空 or 真空/破败 depending on context.
+  // Void and break remain genuine blockers for a one-sided conclusion.
+  // If both sides have evidence, report the mixed picture instead of hiding it
+  // behind a generic undetermined label.
   if (isVoid || hasBreak) {
-    if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
+    if ((hasStrongSupport && hasStrongPressure) || (hasAnySupport && hasAnyPressure)) verdict = "吉凶参半";
   } else if (hasStrongSupport && hasStrongPressure) verdict = "吉凶参半";
   else if (hasStrongSupport && !hasStrongPressure) verdict = "偏向有利";
   else if (hasStrongPressure && !hasStrongSupport) verdict = "偏向受阻";
