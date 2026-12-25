@@ -103,6 +103,7 @@ export function buildLiuYaoReadingReport(input: {
     timingSection,
     conclusionDraft: [
       "卦象：" + input.chart.hexagram.name + "，" + input.chart.palace + "宫，" + analysis.hexagramStructure.palaceStage + "。",
+      input.guaShen.judgement,
       "先以事项类别和人工确认的用神为中心，比较用神旺衰、月日作用、动变、原神/忌神/仇神及世应关系。",
       "支持证据与反向证据必须并列；若用神多现、伏神待出或合冲条件未裁定，结论应保留条件句。",
       "应期只报告候选信号；若需日期窗口，必须另接可信历法数据并人工复核。"
