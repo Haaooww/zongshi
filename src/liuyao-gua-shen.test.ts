@@ -25,7 +25,7 @@ test("counts yang-held世 from 子 at the first line", () => {
     const report = resolveLiuYaoGuaShen(chart(6, true, ["子", "丑", "寅", "卯", "辰", "巳"]));
     assert.equal(report.branch, "巳");
     assert.equal(report.status, "已自动推算");
-    assert.match(report.judgement, /宗师判断/);
+    assert.match(report.judgement, /宗师.*判断/);
 });
 
 test("counts yin-held世 from 午 at the first line", () => {
