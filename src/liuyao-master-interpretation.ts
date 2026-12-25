@@ -210,13 +210,28 @@ export function interpretLiuYaoForUser(input: {
   else if (hasStrongSupport && !hasStrongPressure) verdict = "偏向有利";
   else if (hasStrongPressure && !hasStrongSupport) verdict = "偏向受阻";
 
+  const topicLabel: Record<LiuYaoQuestionCategory, string> = {
+    "求财":"这笔钱或这次收入","求职":"这次求职","事业职位":"这次工作发展",
+    "考试学业":"这次考试或学习目标","婚姻感情":"你们这段关系","合作合伙":"这次合作",
+    "买卖交易":"这笔交易","房屋田宅":"这次房屋事项","出行":"这趟行程",
+    "疾病健康":"目前的健康安排","官非诉讼":"这次纠纷","寻人行人":"寻找或联系对方",
+    "子女孕育":"这件家庭计划","失物":"寻找失物","其他":"你问的这件事"
+  };
+  const subject = topicLabel[input.category] ?? "你问的这件事";
+  const supportCount = support.length;
+  const pressureCount = pressure.length;
   const plainAnswer = verdict === "偏向有利"
-    ? "从目前已确认的主用神证据看，事情发展偏向有利；关键依据是用神有支持条件，暂未发现同等明确的核心反向条件。仍要看世应互动和未裁定的冲合条件。"
+    ? subject + "目前呈现较有利的迹象。关键不是说一定成功，而是代表事情有可推进的条件；现阶段应把握已有机会，同时确认实际安排是否落实。"
     : verdict === "偏向受阻"
-      ? "从目前已确认的主用神证据看，事情发展偏向受阻；关键问题在于用神失令或受到明显压力。若有动爻、原神或出空条件，仍可能改变过程，不能只凭单一信号断定最终结果。"
+      ? subject + "目前阻力比较明显，推进过程可能不如预期顺利。与其急着求结果，不如先找出卡住的环节，补足条件，再决定下一步。"
       : verdict === "吉凶参半"
-        ? "这卦不是单纯的好或坏：主用神同时出现明确的生扶与制约线索，代表事情有机会但伴随阻力，结果取决于动变、世应和冲合条件如何落实。"
-        : "现有证据不足以负责任地判断吉凶。旺相休囚只是背景，不能单独决定成败；目前尚未形成足够明确的月日生克或动变证据，暂不强行下断语。";
+        ? subject + "目前有机会，也有阻碍，不适合简单说成好或坏。事情能否落实，取决于有利条件能不能持续，以及眼前的阻力能否处理。建议边推进边核实，不要一次押上全部。"
+        : subject + "目前还看不清明确结果。现有卦象线索不足，贸然说成吉或凶都不可靠；先补充现实信息、观察关键变化，再作判断。";
+
+  const plainEvidence = (items: string[], empty: string) => items.length
+    ? items.slice(0, 2).map(item => item.replace(/用神/g, "这件事的关键").replace(/原神/g, "帮助这件事的力量").replace(/忌神/g, "造成阻碍的因素").replace(/仇神/g, "间接阻力").replace(/月令/g, "当月环境").replace(/日辰/g, "当天状况").replace(/我生/g, "得到帮助").replace(/同我/g, "得到支持").replace(/我克/g, "受到压制").replace(/回头生/g, "变化后反而得到帮助").replace(/回头克/g, "变化后反而受到压制").replace(/化泄/g, "变化后力量减弱").replace(/化制/g, "变化后受到牵制").replace(/旬空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击").replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱"))
+    : [empty];
+
 
   const why = [
     "本次占问类别为「" + input.category + "」，主用神为第" + useful.position + "爻「" + useful.kin + "」，地支" + useful.branch + "，五行" + useful.element + "。",
@@ -257,7 +272,7 @@ export function interpretLiuYaoForUser(input: {
   return {
     ...base, status: verdict === "暂不能定" ? "NEEDS_MORE_EVIDENCE" : "READY",
     headline: verdict === "偏向有利" ? "主用神得助，趋势偏顺" : verdict === "偏向受阻" ? "主用神受压，过程偏阻" : verdict === "吉凶参半" ? "有利有阻，关键看后续条件" : "证据未齐，暂缓定论",
-    verdict, plainAnswer, why, supportiveEvidence: support, opposingEvidence: pressure,
+    verdict, plainAnswer, why, supportiveEvidence: plainEvidence(support, "目前没有明显的有利迹象。"), opposingEvidence: plainEvidence(pressure, "目前没有明显的阻碍迹象。"),
     movingLineMeaning: movingLineMeaning.length ? movingLineMeaning : ["本卦没有动爻，重点观察静卦用神、世应及月日作用。"],
     practicalGuidance, timingGuidance, limitations
   };
