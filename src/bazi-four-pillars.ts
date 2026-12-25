@@ -31,7 +31,7 @@ export interface BaziChart {
   dayGanzhi: DayGanzhi;
   effectiveDayDate: string;
   monthJie: JieBoundary;
-  convention: { dayBoundary: "midnight" | "zi-hour"; solarTerms: "caller-supplied-verified-local-instants" };
+  convention: { dayBoundary: "midnight" | "zi-hour"; solarTerms: "local-civil-jie-instants" };
   ruleVersion: "bazi-four-pillars-explicit-jie-v1";
 }
 
@@ -120,7 +120,7 @@ export function calculateBaziFourPillars(input:BaziInput):BaziChart {
   return {
     year:yearPillar, month:monthPillar, day:pillar(dayCycle%10,dayCycle%12),
     hour:pillar(hourStem,hourBranchIndex), dayGanzhi, effectiveDayDate, monthJie,
-    convention:{dayBoundary:boundary,solarTerms:"caller-supplied-verified-local-instants"},
+    convention:{dayBoundary:boundary,solarTerms:"local-civil-jie-instants"},
     ruleVersion:"bazi-four-pillars-explicit-jie-v1"
   };
 }
