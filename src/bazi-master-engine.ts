@@ -43,6 +43,7 @@ export interface BaziMasterReading {
   profile: "traditional-synthesis-evidence-first-v1";
   headline: string;
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
+  sexContext: "男" | "女" | "未指定";
   strength: { conclusion: BaziStrengthConclusion; evidenceFor: string[]; evidenceAgainst: string[]; explanation: string };
   tenGodDossier: Record<TenGod, { visible: number; hidden: number; plainMeaning: string; evidence: BaziEvidenceItem[] }>;
   patternCandidates: BaziPatternCandidate[];
@@ -85,7 +86,7 @@ function unique<T>(items:T[]):T[] { return [...new Set(items)]; }
  * It deliberately reports competing pattern/useful-element hypotheses rather than
  * turning a few element counts into a deterministic destiny verdict.
  */
-export function buildBaziMasterReading(report:BaziAnalysisReport): BaziMasterReading {
+export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:"男"|"女"}={}): BaziMasterReading {
   const chart=report.chart;
   const dm=chart.day.stem as Stem;
   const dmElement=STEM_ELEMENT[dm];
@@ -181,10 +182,12 @@ export function buildBaziMasterReading(report:BaziAnalysisReport): BaziMasterRea
     usefulElements.unresolved.push("需结合精确节气、调候古法与全局组合核对，不因缺某元素就直接判喜忌。");
   }
 
+  const spouseGods:TenGod[]=options.sex==="男"?["正财","偏财"]:options.sex==="女"?["正官","七杀"]:["正财","偏财","正官","七杀"];
+  const spouseLabel=options.sex==="男"?"传统男命常以财星观察伴侣象义":options.sex==="女"?"传统女命常以官杀观察伴侣象义":"未指定性别，暂并列财星与官杀两种传统观察口径";
   const domains: BaziDomainReading[]=[
     {domain:"事业",headline:"事业看能力输出、责任结构与机会来源",potential:unique([...outputGods,...authorityGods].filter(g=>dossier[g].visible+dossier[g].hidden>0).map(g=>GOD_MEANING[g])),pressure:unique([...authorityGods,...wealthGods].filter(g=>dossier[g].visible+dossier[g].hidden>0).map(g=>GOD_MEANING[g])),practicalGuidance:["把能力转化为可验证的成果，观察职位、制度与市场机会是否匹配。","重要转职或创业决定应结合现实现金流、合同与行业周期。"],evidence:allEvidence.filter(x=>[...outputGods,...authorityGods].includes(x.tenGod)).map(x=>x.note),boundary:"十神象义不是职业定论；不能据此断言必定升职、失业或创业成功。"},
     {domain:"财务",headline:"财务看资源获取、稳定积累与风险管理",potential:wealthGods.filter(g=>dossier[g].visible+dossier[g].hidden>0).map(g=>GOD_MEANING[g]),pressure:["财星是否有根、是否受制、是否与日主承载能力匹配，仍需进一步审计。"],practicalGuidance:["区分收入能力、现金流和资产积累，不把偏财象义等同投机获利。","重大财务决策以预算、负债、合同和风险承受能力为准。"],evidence:allEvidence.filter(x=>wealthGods.includes(x.tenGod)).map(x=>x.note),boundary:"八字不能保证财富金额、投资回报或某笔交易结果。"},
-    {domain:"感情婚姻",headline:"关系看互动模式、承诺结构与沟通压力",potential:["观察命局中关系象义是否有支持与协调线索。"],pressure:["配偶星、日支及刑冲合害需结合性别口径、宫位和大运流年分别分析。"],practicalGuidance:["以沟通、尊重、边界与实际行动判断关系，不以单一十神给伴侣贴标签。"],evidence:allEvidence.filter(x=>["正官","七杀","正财","偏财"].includes(x.tenGod)).map(x=>x.note),boundary:"本层不判断必婚、离婚、出轨或伴侣身份；性别与配偶星取法存在流派差异。"},
+    {domain:"感情婚姻",headline:"关系看互动模式、承诺结构与沟通压力",potential:["观察命局中关系象义是否有支持与协调线索。"],pressure:["配偶星、日支及刑冲合害需结合性别口径、宫位和大运流年分别分析。"],practicalGuidance:["以沟通、尊重、边界与实际行动判断关系，不以单一十神给伴侣贴标签。"],evidence:allEvidence.filter(x=>spouseGods.includes(x.tenGod)).map(x=>x.note),boundary:"本层不判断必婚、离婚、出轨或伴侣身份；性别与配偶星取法存在流派差异。"},
     {domain:"学习能力",headline:"学习看吸收、研究、表达与持续练习",potential:unique(["知识吸收与系统训练","独立研究与技能迁移"].filter((_,i)=>i===0?dossier["正印"].visible+dossier["正印"].hidden+dossier["偏印"].visible+dossier["偏印"].hidden>0:dossier["偏印"].visible+dossier["偏印"].hidden>0)),pressure:["印星多不等于成绩必然好，仍要看食伤输出、专注习惯与训练环境。"],practicalGuidance:["把学习拆成输入、练习、反馈和输出四步，按成果检验方法。"],evidence:allEvidence.filter(x=>["正印","偏印","食神","伤官"].includes(x.tenGod)).map(x=>x.note),boundary:"不预测考试分数或智力，不替代教育评估。"},
     {domain:"家庭人际",headline:"人际看同辈互动、支持网络与资源边界",potential:["同类与印星可作为支持网络、协作及学习资源的传统观察角度。"],pressure:["比劫与财星关系需结合强弱、位置及实际互动，不作好坏人格标签。"],practicalGuidance:["明确合作分工、资金边界与责任归属，减少人情与账目混淆。"],evidence:allEvidence.filter(x=>["比肩","劫财","正印","偏印"].includes(x.tenGod)).map(x=>x.note),boundary:"不以八字给家人或朋友作固定性格判决。"},
     {domain:"身心状态",headline:"只作生活节律与压力管理的传统象义提醒",potential:["可把命局象义转化为作息、运动、休息与压力管理的自我观察。"],pressure:["五行不平衡不是医学诊断，也不能推断具体疾病。"],practicalGuidance:["有症状应寻求合格医疗专业人员；规律作息与体检以医学建议为准。"],evidence:["本模块没有建立疾病诊断规则。"],boundary:"绝不根据五行或十神诊断疾病、怀孕、生死或寿命。"}
@@ -203,7 +206,8 @@ export function buildBaziMasterReading(report:BaziAnalysisReport): BaziMasterRea
   return {
     engineId:"zongshi-bazi-master",version:"0.2.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
-    dayMaster:{stem:dm,element:dmElement,plainDescription:"日主是"+dm+"木火土金水五行中的"+dmElement+"，代表传统命理分析的出发点，不等同完整人格描述。"},
+    dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
+    sexContext:options.sex??"未指定",
     strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},
     tenGodDossier:dossier,patternCandidates,specialPatterns,crossSchoolAudit,usefulElements,
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]},
