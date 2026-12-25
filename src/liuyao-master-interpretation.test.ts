@@ -11,9 +11,12 @@ test("master interpretation explains why it refuses to judge an ambiguous useful
     monthBranch: "寅", dayBranch: "子", selectedKin: "父母"
   });
   const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
-  assert.equal(reading.status,"NEEDS_USEFUL_GOD");
+  assert.equal(reading.status,"NEEDS_MORE_EVIDENCE");
   assert.equal(reading.verdict,"暂不能定");
-  assert.match(reading.plainAnswer,/多个同类用神/);
+  assert.match(reading.headline,/多个相关对象/);
+  assert.match(reading.plainAnswer,/多个可能代表/);
+  assert.ok(reading.why.some(line=>line.includes("世爻")));
+  assert.ok(reading.practicalGuidance.length >= 2);
 });
 
 test("master interpretation produces a readable, evidence-linked answer after explicit useful-god selection", () => {
