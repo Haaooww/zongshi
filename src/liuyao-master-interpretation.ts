@@ -70,7 +70,7 @@ export function interpretLiuYaoForUser(input: {
       verdict: "暂不能定",
       plainAnswer: reason + "六爻断事必须先明确这件事由哪一爻代表；未确认之前，直接说吉或凶会误导使用者。",
       why: [reason, "请检查占问是否具体，并结合事项类别、世应、动静和伏神，选定唯一主用神。"],
-      practicalGuidance: ["确认唯一主用神后，再综合月建日辰、旺衰、动变、原神忌神及世应关系。"],
+      practicalGuidance: ["先确认这次占问具体指什么，再核对关键人物、现实条件和事情进展；资料未齐前不急着下结论。"],
       timingGuidance: ["用神未确定，不给出应期。"],
       limitations: ["系统不会为了生成答案而擅自选择第一条候选用神。"]
     };
@@ -252,7 +252,7 @@ export function interpretLiuYaoForUser(input: {
   );
   const practicalGuidance = [
     "先把卦意当作趋势与条件分析，不要把它当成必然发生的结果。",
-    "判断重点：主用神是否持续得生扶、忌神是否发动、世应关系是否支持事情落实。",
+    "接下来重点观察：事情有没有实质进展、相关人员是否给出明确回应、承诺和安排是否真正落实。",
     ...profile.cautions.map(x => "事项提醒：" + x),
     ...(input.category === "求财" ? ["落实到现实：核对现金流、付款能力、合同条款与回款节点，不因卦象扩大投资或借贷。"] : []),
     ...(input.category === "求职" || input.category === "事业职位" ? ["落实到现实：继续跟进招聘方/主管，核对职位职责、薪酬、书面 offer 与决策时间。"] : []),
