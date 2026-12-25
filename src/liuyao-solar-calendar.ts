@@ -1,7 +1,7 @@
 import { calculateDayGanzhi, type DayGanzhi } from "./ganzhi";
 import type { Branch } from "./five-elements";
 
-export const LIUYAO_CALENDAR_RULE_VERSION = "liuyao-solar-longitude-malaysia-noon-v1";
+export const LIUYAO_CALENDAR_RULE_VERSION = "liuyao-solar-longitude-malaysia-noon-v2";
 const MONTH_BRANCHES: readonly Branch[] = ["寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑"];
 
 function julianDayFromUnixMs(ms: number): number {
