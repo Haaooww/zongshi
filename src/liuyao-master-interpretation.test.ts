@@ -59,6 +59,11 @@ test("seasonal 旺 alone does not force a favorable verdict", () => {
   const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
   assert.equal(reading.verdict,"暂不能定");
   assert.match(reading.plainAnswer,/不能单独决定成败/);
+  // Month 旺 and month generating the line are two descriptions of the same
+  // month influence, not two independent confirmations.
+  usefulLine.supportSignals = ["月令五行 我生"];
+  const monthOnlyReading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.equal(monthOnlyReading.verdict,"暂不能定");
 });
 
 test("void is retained as a condition, not treated as automatic failure", () => {
