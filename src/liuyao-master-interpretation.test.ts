@@ -83,7 +83,7 @@ test("void is retained as a condition, not treated as automatic failure", () => 
 test("master interpretation can resolve a manually selected hidden-line useful god", () => {
   const bits: Record<string,string> = {"乾":"111","兑":"110","离":"101","震":"100","巽":"011","坎":"010","艮":"001","坤":"000"};
   const chart = allHexagrams()
-    .map(hex => buildLiuYaoChart(bits[hex.lower] + bits[hex.upper]))
+    .map(hex => buildLiuYaoChart(bits[hex.lower] + bits[hex.upper], bits[hex.lower] + bits[hex.upper], "甲", 0))
     .find(item => item.hiddenLines.length > 0);
   assert.ok(chart);
   const hidden = chart.hiddenLines[0];
