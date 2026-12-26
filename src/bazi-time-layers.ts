@@ -27,7 +27,7 @@ export interface BaziTimeLayersReport {
 }
 /** One-action orchestration for annual/monthly/daily layers and their shared timeline. */
 export function analyzeBaziTimeLayers(input:BaziTimeLayersInput):BaziTimeLayersReport {
- if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(input.targetDate)||!/^\\d{2}:\\d{2}$/.test(input.targetTime)) throw new Error("目标日期或时间格式无效");
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(input.targetDate)||!/^\d{2}:\d{2}$/.test(input.targetTime)) throw new Error("目标日期或时间格式无效");
  if(!Number.isInteger(input.timezoneOffsetMinutes)||Math.abs(input.timezoneOffsetMinutes)>840) throw new Error("目标时区偏移无效");
  if(input.useTrueSolarTime&&(!Number.isFinite(input.longitudeDegrees)||input.longitudeDegrees! < -180||input.longitudeDegrees! > 180)) throw new Error("启用真太阳时必须提供有效经度");
  const targetAtLocal=input.targetDate+"T"+input.targetTime;
