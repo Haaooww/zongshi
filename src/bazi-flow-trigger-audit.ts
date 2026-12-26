@@ -69,6 +69,20 @@ export function auditBaziFlowTriggers(report:BaziAnalysisReport, decade?:BaziFlo
   };
   if(decade) auditFlowGroup(decade);
   if(annual) auditFlowGroup(annual);
+  if(decade&&annual) {
+    const combinedBranches=[...natal.map(x=>x.branch),decade.branch,annual.branch];
+    for(const complete of branchGroupRelations(combinedBranches).filter(x=>x.group.includes(decade.branch)&&x.group.includes(annual.branch))) {
+      groupTriggers.push({flow:"大运+流年",relation:complete.relation,branches:[...complete.group],status:"成员齐备",note:"大运与流年共同参与补齐命局组合；仍需审查月令、透干、根气及冲破，不可直接断成局。"});
+    }
+    for(const group of groupDefinitions) {
+      const found=group.branches.filter(x=>combinedBranches.includes(x));
+      const missing=group.branches.filter(x=>!combinedBranches.includes(x));
+      if(found.includes(decade.branch)&&found.includes(annual.branch)&&found.length===2&&missing.length===1) {
+        groupTriggers.push({flow:"大运+流年",relation:group.relation,branches:found,status:"组合不完整",note:"大运与流年共同构成两支组合候选，仍缺"+missing[0]+"。"});
+      }
+    }
+  }
+
   const interpretation=[
     decade?"大运接触："+decadeTriggers!.join("；"):"尚未提供当前大运干支。",
     annual?"流年接触："+annualTriggers!.join("；"):"尚未提供流年干支。",
