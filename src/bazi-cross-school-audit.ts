@@ -75,14 +75,15 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
   const candidateTracks=tracks.filter(x=>x.elementCandidates.length>0);
   const counts=new Map<Element,number>();
   for(const track of candidateTracks) for(const element of track.elementCandidates) counts.set(element,(counts.get(element)||0)+1);
-  const commonCandidates=[...counts.entries()].filter(([,count])=>count>=2).map(([element])=>element);
   const allCandidates=[...counts.keys()];
-  const conflictingCandidates=candidateTracks.length>1&&commonCandidates.length===0?allCandidates:allCandidates.filter(x=>!commonCandidates.includes(x));
-  const overall=commonCandidates.length?"多法方向相近":candidateTracks.length>1?"各法侧重点不同":"暂不能统一";
+  const opposedCandidates=allCandidates.filter(element=>reading.usefulElements.cautionCandidates.includes(element));
+  const commonCandidates=[...counts.entries()].filter(([element,count])=>count>=2&&!opposedCandidates.includes(element)).map(([element])=>element);
+  const conflictingCandidates=[...new Set([...opposedCandidates,...allCandidates.filter(x=>!commonCandidates.includes(x))])];
+  const overall=commonCandidates.length&&conflictingCandidates.length===0?"多法方向相近":candidateTracks.length>1?"各法侧重点不同":"暂不能统一";
   return {
     tracks,commonCandidates,conflictingCandidates,overall,
     synthesis:[
-      commonCandidates.length?"扶抑与调候等已实现路线出现共同候选："+commonCandidates.join("、")+"；仍须检查格局能否采用。":"目前不同路线未形成足够共同候选，不强行统一喜用。",
+      commonCandidates.length&&conflictingCandidates.length===0?"已实现路线出现共同候选："+commonCandidates.join("、")+"；仍须检查格局能否采用。":commonCandidates.length?"部分路线有交集，但另有冲突候选："+conflictingCandidates.join("、")+"；暂不统一喜用。":"目前不同路线未形成足够共同候选，不强行统一喜用。",
       "格局、通关、病药三法仍保留待完善状态，不会以空缺模块伪装成已完成。",
       "最终喜用应在各流派规则、月令司令、根气、透干、寒暖燥湿和岁运中反复验证。"
     ],
