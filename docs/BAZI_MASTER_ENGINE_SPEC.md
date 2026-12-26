@@ -13,7 +13,7 @@
 | 四柱基础 | `bazi-four-pillars.ts` | 立春定年、节定月、日柱、时柱、日界口径 |
 | 离线节气候选 | `bazi-solar-terms.ts` | 太阳视黄经近似求节气，自动找出生前后节 |
 | 真太阳时 | `bazi-true-solar-time.ts` | 经度修正 + 均时差近似，支持民用/真太阳时两套口径 |
-| 起运计算 | `bazi-start-age.ts` | 顺逆行与三日折一岁，输出交节距离和推算过程 |
+| 起运计算 | `bazi-start-age.ts` | 顺逆行与三日折一岁，输出交节距离、起运年龄和当地民用交运时刻近似值 |
 | 藏干十神 | `bazi-foundation.ts` | 藏干层次、十神关系 |
 | 十二长生 | `bazi-twelve-growth.ts` | 日主在四支的十二长生状态 |
 | 干支关系 | `bazi-stem-relations.ts` / `five-elements.ts` | 天干五合、地支刑冲合害破、三合三会 |
@@ -22,12 +22,12 @@
 | 格局证据裁定 | `bazi-pattern-adjudication.ts` | 月令藏干逐项透干/根气、正格候选条件、从格/专旺/化气初筛、争合与化神环境审计 |
 | 多流派比较 | `bazi-cross-school-audit.ts` | 扶抑、调候、格局、通关、病药分轨对照；区分候选差异与真正五行制约冲突 |\n| 病药初筛 | `bazi-illness-medicine-audit.ts` | 先列失衡候选，再给扶助/泄耗/制约/调候/通关候选及成立条件、风险；不以缺项定药神 |
 | 调候证据 | `bazi-climate-audit.ts` | 按季节、火水透干、本气根与反向线索做寒暖燥湿初筛，不直接定用神 |
-| 案例快照 | `bazi-case-snapshot.ts` / `bazi-case-lifecycle.ts` | 锁定原始命盘与规则版本，追加实际结果复盘 |
+| 案例快照 | `bazi-case-snapshot.ts` / `bazi-case-lifecycle.ts` | 锁定原始命盘、节气来源、时区、起运时间和可选司令来源，追加实际结果复盘 |
 | 旺衰证据 | `bazi-strength-audit.ts` / `bazi-strength-adjudication.ts` | 独立根气、透干、月令与有根泄耗力量条件裁定；边界盘保留交错 |
 | 月令司令 | `bazi-month-commander.ts` | 明确指定司令藏干并记录来源；支持以交节后时长匹配外部提供的门派分日司令表，覆盖不足时拒绝推断 |
 | 综合报告 | `bazi-master-engine.ts` | 十神分布、格局候选、喜用方向、生活领域白话解释；汇入纳音、神煞和专题证据 |
 | 关系与旬空 | `bazi-relationship-audit.ts` | 四柱关系网、完整/不完整三合三会三刑、重复地支、半合半会、日支与旬空 |
-| 大运 | `bazi-luck-cycles.ts` / `bazi-decade-reading.ts` | 大运干支序列与各步十神主题 |
+| 大运 | `bazi-luck-cycles.ts` / `bazi-decade-reading.ts` | 大运干支序列、每步起止交运时间与十神主题 |
 | 流年 | `bazi-annual-flow.ts` | 按目标日期与当年立春自动定流年，流年十神、干支关系及交运时刻定位大运 |
 | 岁运触发 | `bazi-flow-trigger-audit.ts` | 原局—大运—流年/月/日伏吟、岁运并临、天克地冲候选，以及流入干支补齐三合三会三刑的动态结构审计 |
 | 流月 | `bazi-monthly-flow.ts` | 依节气换月，分析流月与原局关系 |
