@@ -213,7 +213,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   ];
 
   return {
-    engineId:"zongshi-bazi-master",version:"0.6.0",profile:"traditional-synthesis-evidence-first-v1",
+    engineId:"zongshi-bazi-master",version:"0.7.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
     beginnerSummary:{
       overall:strength==="偏旺倾向"?"命盘扶助力量较明显，接下来重点看能力如何转化为成果，以及约束力量是否平衡。":strength==="偏弱倾向"?"命盘承载力量偏需要支持，接下来重点看资源、节奏与压力是否匹配。":"目前命盘支持与压力证据交错，不宜简单归类；先看具体生活领域和阶段变化。",
@@ -223,7 +223,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     },
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
-    strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,
+    strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,...(monthCommander?{monthCommander}:{}),
     tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,illnessMedicine,usefulElements,
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit},
     domains,integratedNarrative,
