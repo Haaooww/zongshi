@@ -167,6 +167,11 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     {domain:"家庭人际",headline:"人际看同辈互动、支持网络与资源边界",potential:["同类与印星可作为支持网络、协作及学习资源的传统观察角度。"],pressure:["比劫与财星关系需结合强弱、位置及实际互动，不作好坏人格标签。"],practicalGuidance:["明确合作分工、资金边界与责任归属，减少人情与账目混淆。"],evidence:allEvidence.filter(x=>["比肩","劫财","正印","偏印"].includes(x.tenGod)).map(x=>x.note),boundary:"不以八字给家人或朋友作固定性格判决。"},
     {domain:"身心状态",headline:"只作生活节律与压力管理的传统象义提醒",potential:["可把命局象义转化为作息、运动、休息与压力管理的自我观察。"],pressure:["五行不平衡不是医学诊断，也不能推断具体疾病。"],practicalGuidance:["有症状应寻求合格医疗专业人员；规律作息与体检以医学建议为准。"],evidence:["本模块没有建立疾病诊断规则。"],boundary:"绝不根据五行或十神诊断疾病、怀孕、生死或寿命。"}
   ];
+  domains.find(x=>x.domain==="事业")!.evidence.push("月柱为"+chart.month.ganzhi+"，月干十神"+tenGod(dm,chart.month.stem)+"；月支藏干："+HIDDEN_STEMS[monthBranch].map(h=>h.stem+"（"+tenGod(dm,h.stem)+"）").join("、")+"。");
+  domains.find(x=>x.domain==="财务")!.evidence.push("日主同类根气见于："+strengthAdjudication.dayMasterRootPillars.join("、")+"；须判断命主能否承载财星，而非只数财星多少。");
+  domains.find(x=>x.domain==="感情婚姻")!.evidence.push("日支"+chart.day.branch+"为关系宫位观察点，藏干："+HIDDEN_STEMS[chart.day.branch].map(h=>h.stem+"（"+tenGod(dm,h.stem)+"）").join("、")+"。");
+  domains.find(x=>x.domain==="学习能力")!.evidence.push("印星侧重吸收与积累，食伤侧重练习、表达和成果输出；需观察两者能否衔接。");
+  domains.find(x=>x.domain==="家庭人际")!.evidence.push("年柱"+chart.year.ganzhi+"可作为早期家庭与外部环境的传统观察点；时柱"+chart.hour.ganzhi+"可作后期规划与子女议题的观察点，均非事实判定。");
   const specialPatterns=auditBaziSpecialPatterns(report);
   const patternAdjudication=adjudicateBaziPatterns(report);
   const elementCirculation=auditBaziElementCirculation(report);
