@@ -121,7 +121,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const strength:BaziStrengthConclusion=strengthAdjudication.verdict;
   const evidenceFor=strengthAdjudication.reasoning.filter(x=>x.includes("季节本身提供")||x.includes("同五行根气")||x.includes("透出扶助"));
   const evidenceAgainst=[
-    !strengthAdjudication.monthSupport?"月令未直接生扶日主。":null,
+    strengthAdjudication.monthCommandUnresolved?"四季交界土月分日司令未定，月令力量暂不裁定。":!strengthAdjudication.monthSupport?"月令未直接生扶日主。":null,
     strengthAdjudication.rootedDrainStems.length?"有根的泄耗克制天干："+strengthAdjudication.rootedDrainStems.join("、")+"。":null,
     !strengthAdjudication.dayMasterRootPillars.length?"四支未见日主同五行根气。":null
   ].filter((x):x is string=>Boolean(x));
