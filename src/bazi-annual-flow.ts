@@ -56,7 +56,20 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
       activeLuckCycle={index:cycle.index,pillar:luckStem+luckBranch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,...(cycle.startAtLocal?{startAt:cycle.startAtLocal}:{}),...(cycle.endAtLocal?{endAt:cycle.endAtLocal}:{}),tenGod:tenGod(chart.day.stem,luckStem),yearLuckRelation:yearLuckRelation.length?yearLuckRelation:["当前未触发已编码的大运流年直接关系"]};
     }
   }
-  if(luckCycles&&!activeLuckCycle&&birthDate&&/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+  if(luckCycles&&!activeLuckCycle&&targetAt&&Number.isFinite(Date.parse(targetAt))&&/(Z|[+-]\\d{2}:\\d{2})$/.test(targetAt)&&luckCycles.cycles.some(x=>x.startAt&&x.endAt)) {
+    const targetMs=Date.parse(targetAt);
+    const cycle=luckCycles.cycles.find(x=>x.startAt&&x.endAt&&targetMs>=Date.parse(x.startAt)&&targetMs<Date.parse(x.endAt));
+    if(cycle) {
+      const luckBranch=cycle.branch as Branch, luckStem=cycle.stem as Stem;
+      const links=branchPairRelations(luckBranch,branch), stemLink=stemPairRelation(luckStem,stem);
+      const yearLuckRelation:string[]=[];
+      if(links.length) yearLuckRelation.push("流年地支与大运地支："+links.join("、"));
+      if(stemLink) yearLuckRelation.push("流年天干与大运天干形成五合候选（传统化"+stemLink.traditionalTransformationElement+"，未判合化）");
+      if(luckBranch===branch&&luckStem===stem) yearLuckRelation.push("岁运并临候选：流年干支与大运干支相同");
+      activeLuckCycle={index:cycle.index,pillar:luckStem+luckBranch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,...(cycle.startAt?{startAt:cycle.startAt}:{}),...(cycle.endAt?{endAt:cycle.endAt}:{}),tenGod:tenGod(chart.day.stem,luckStem),yearLuckRelation:yearLuckRelation.length?yearLuckRelation:["当前未触发已编码的大运流年直接关系"]};
+    }
+  }
+  if(luckCycles&&!activeLuckCycle&&!(targetAtLocal&&luckCycles.cycles.some(x=>x.startAtLocal&&x.endAtLocal))&&!(targetAt&&luckCycles.cycles.some(x=>x.startAt&&x.endAt))&&birthDate&&/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
     const birthYear=Number(birthDate.slice(0,4));
     const approximateAge=effectiveYear-birthYear;
     const cycle=luckCycles.cycles.find(x=>approximateAge>=x.startAgeYears&&approximateAge<x.endAgeYears);
