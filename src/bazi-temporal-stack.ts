@@ -52,7 +52,7 @@ export function buildBaziTemporalStack(input:{natal:BaziAnalysisReport;flows:Baz
   for(const contact of pairwiseContacts) for(const relation of contact.relations){
     const key=relation.replace(/（.*?）/g,"").replace(/候选/g,"");
     const existing=themeLayers.get(key)||[];
-    existing.push(contact.left.split("")[0],contact.right.split("")[0]);
+    existing.push(contact.left,contact.right);
     themeLayers.set(key,[...new Set(existing)]);
   }
   const repeatedThemes=[...themeLayers.entries()].filter(([,names])=>names.length>=2).map(([theme,names])=>({theme,layers:names,note:"同类关系在多个时间层重复出现，说明该主题值得重点观察；重复不代表吉凶或事件必然发生。"}));
