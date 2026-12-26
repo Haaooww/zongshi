@@ -39,14 +39,14 @@ export function adjudicateBaziPatterns(report:BaziAnalysisReport, commander?:Pic
     return {
       stem:h.stem,role:h.role,tenGod:god,visible:transparent,rooted,
       status:transparent&&rooted?"月令藏干透出且有根，条件较集中":transparent?"司令候选透出，但其他支根气需复核":rooted?"其他地支有根但未透干，不能仅凭此定格":"仅见月令藏干，尚未见其他支通根",
-      reason:[`月支${monthBranch}藏${h.stem}（${h.role}），对应日主十神为${god}。`,transparent?"四柱天干见同一藏干透出。":"四柱天干未见该藏干透出。",rooted?"其他三支藏干中可见同一干的通根线索。":"其他三支尚未发现同一干通根线索。"]
+      reason:[`月支${monthBranch}藏${h.stem}（${h.role}），对应日主十神为${god}。`,commander?.commanderStem===h.stem?"所选流派已核定此干为出生时段司令。":transparent?"四柱天干见同一藏干透出。":"四柱天干未见该藏干透出。",rooted?"其他三支藏干中可见同一干的通根线索。":"其他三支尚未发现同一干通根线索。"]
     };
   });
   const regularPatternCandidates:BaziPatternAuditItem[]=monthCommandCandidates.map(x=>({
     name:x.tenGod+"格候选（"+x.role+"）",
     status:(x.visible&&x.rooted?"证据较集中，仍待定格":x.visible||x.rooted?"出现部分条件":"条件不足") as BaziPatternAuditItem["status"],
     evidence:x.reason,
-    missing:["精确交节后日数与所选流派的分日司令表","司令是否真正当权，以及月令是否受冲、合、会局改变","天干透出是否得根、是否受制、是否被合绊","是否另有更优先的特殊格局或变格条件"],
+    missing:[...(commander?[]:["精确交节后日数与所选流派的分日司令表"]),"月令是否受冲、合、会局改变","天干透出是否得根、是否受制、是否被合绊","是否另有更优先的特殊格局或变格条件"],
     plainMeaning:"这是以月令藏干为中心的格局方向候选，不代表已经成格。"
   }));
   const transformations:BaziPatternAdjudication["transformationAudits"]=[];
