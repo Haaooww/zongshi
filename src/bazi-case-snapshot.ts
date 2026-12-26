@@ -38,7 +38,7 @@ export function createBaziCaseSnapshot(input:{
     solarTerms:input.solarTerms,
     ...(input.trueSolarTime?{trueSolarTime:{solarDate:input.trueSolarTime.solarDate,solarTime:input.trueSolarTime.solarTime,totalCorrectionMinutes:input.trueSolarTime.totalCorrectionMinutes,ruleVersion:input.trueSolarTime.ruleVersion}}:{}),
     chart:{year:input.analysis.chart.year.ganzhi,month:input.analysis.chart.month.ganzhi,day:input.analysis.chart.day.ganzhi,hour:input.analysis.chart.hour.ganzhi,dayMaster:input.analysis.dayMaster,effectiveDayDate:input.analysis.chart.effectiveDayDate},
-    rules:{fourPillars:input.analysis.chart.ruleVersion,analysis:input.analysis.ruleVersion,master:input.master.version,startAge:"bazi-start-age-three-days-one-year-v1",annual:"bazi-annual-flow-interaction-v1",monthly:"bazi-monthly-flow-solar-jie-v1",daily:"bazi-daily-flow-local-day-v1"},
+    rules:{fourPillars:input.analysis.chart.ruleVersion,analysis:input.analysis.ruleVersion,master:input.master.version,startAge:"bazi-start-age-three-days-one-year-v2",annual:"bazi-annual-flow-interaction-v1",monthly:"bazi-monthly-flow-solar-jie-v1",daily:"bazi-daily-flow-local-day-v1"},
     startAgeYears:input.startAgeYears,...(input.startAtLocal?{startAtLocal:input.startAtLocal}:{}),...(monthCommander?{monthCommander}:{}),
     masterSummary:{headline:input.master.headline,strength:input.master.strength.conclusion,usefulDirection:input.master.usefulElements.primaryDirection,favourableCandidates:[...input.master.usefulElements.favourableCandidates],limitations:[...input.master.limitations]},
     canonicalInputJson
