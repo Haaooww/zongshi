@@ -192,6 +192,8 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const specialPatterns=auditBaziSpecialPatterns(report);
   const patternAdjudication=adjudicateBaziPatterns(report);
   const elementCirculation=auditBaziElementCirculation(report);
+  const provisionalReading={patternAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
+  const crossSchoolAudit=compareBaziSchools(provisionalReading);
   const integratedNarrative=[
     "命局以日主"+dm+"（"+dmElement+"）为分析中心；四柱、藏干、十神和月令证据已分别列出。",
     "当前旺衰判断："+strength+"。"+strengthExplanation,
@@ -201,8 +203,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     "五行流通审计："+elementCirculation.circulation+"；通关候选"+elementCirculation.controlConflicts.filter(x=>x.mediatorPresent).map(x=>x.mediator).join("、")+"。缺项不等于需要机械补五行。",
     "格局候选包括"+patternCandidates.map(x=>x.name).join("、")+"；月令透干与根气审查："+patternAdjudication.overall[1]+"；特殊格局筛查："+auditBaziSpecialPatterns(report).candidates.map(x=>x.name+"（"+x.status+"）").join("、")+"；尚未满足全部成格审查，暂不定格。"
   ];
-  const provisionalReading={patternAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
-  const crossSchoolAudit=compareBaziSchools(provisionalReading);
+
   return {
     engineId:"zongshi-bazi-master",version:"0.3.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
