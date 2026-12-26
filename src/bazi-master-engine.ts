@@ -153,9 +153,10 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   } else {
     usefulElements={primaryDirection:"多路并存，暂不定",favourableCandidates:unique([dmElement,ELEMENT_GENERATES[dmElement],ELEMENT_CONTROLS[dmElement]]),cautionCandidates:[],rationale:["身强弱证据交错，不能先定扶抑用神。","先分别检验扶抑、调候、格局三条路线，再比较是否一致。"],unresolved:["当前资料不足以给出唯一喜用神；列出候选而不让用户猜选。"]};
   }
-  if(climateSignals.some(x=>x.includes("寒局")||x.includes("热局")||x.includes("秋燥"))) {
+  if(climateSignals.some(x=>x.includes("寒象")||x.includes("热象")||x.includes("燥象")||x.includes("寒湿")||x.includes("热燥"))) {
     usefulElements.primaryDirection="调候优先复核";
     usefulElements.rationale.push("季节寒暖燥湿出现明显提示，调候可能影响扶抑取用顺序。");
+    usefulElements.rationale.push("当前五行候选仍是扶抑初筛，不等于已经裁定的调候用神。");
     usefulElements.unresolved.push("需结合精确节气、调候古法与全局组合核对，不因缺某元素就直接判喜忌。");
   }
 
