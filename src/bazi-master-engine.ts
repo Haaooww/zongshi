@@ -43,7 +43,7 @@ export interface BaziDomainReading {
 }
 export interface BaziMasterReading {
   engineId: "zongshi-bazi-master";
-  version: "0.4.0";
+  version: "0.5.0";
   profile: "traditional-synthesis-evidence-first-v1";
   headline: string;
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
@@ -200,7 +200,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   ];
 
   return {
-    engineId:"zongshi-bazi-master",version:"0.4.0",profile:"traditional-synthesis-evidence-first-v1",
+    engineId:"zongshi-bazi-master",version:"0.5.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
