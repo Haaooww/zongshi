@@ -39,7 +39,7 @@ import {resolveDaLiuRenDayAuxiliaries, type DaLiuRenDayAuxiliaryReport} from "./
 import {analyzeBazi, type BaziAnalysisReport} from "./src/bazi-analysis";
 import {buildBaziMasterReading, type BaziMasterReading} from "./src/bazi-master-engine";
 import {calculateBaziStartAge, type BaziStartAgeReport} from "./src/bazi-start-age";
-import {analyzeBaziAnnualFlow, analyzeBaziAnnualFlowAtLocalTime, type BaziAnnualFlowReport} from "./src/bazi-annual-flow";
+import {analyzeBaziAnnualFlowAtLocalTime, type BaziAnnualFlowReport} from "./src/bazi-annual-flow";
 import {auditBaziRelationships, type BaziRelationshipAudit} from "./src/bazi-relationship-audit";
 import {calculateAdjacentJieForBirth, type AdjacentJieReport} from "./src/bazi-solar-terms";
 import {calculateTrueSolarTime, type TrueSolarTimeReport} from "./src/bazi-true-solar-time";
