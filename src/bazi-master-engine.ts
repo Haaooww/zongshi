@@ -1,3 +1,5 @@
+import { analyzeBaziNaYin, type BaziNaYinReport } from "./bazi-nayin";
+import { auditBaziShenSha, type BaziShenShaAudit } from "./bazi-shensha-audit";
 import { auditBaziLifeDomains, type BaziDomainAudit } from "./bazi-life-domain-audit";
 import { analyzeBaziMonthCommander, type BaziMonthCommanderReport } from "./bazi-month-commander";
 import { auditBaziElementCirculation, type BaziElementCirculationAudit } from "./bazi-element-circulation";
@@ -63,6 +65,8 @@ export interface BaziMasterReading {
   crossSchoolAudit: BaziCrossSchoolAudit;
   illnessMedicine: BaziIllnessMedicineAudit;
   domainAudit: BaziDomainAudit;
+  naYin: BaziNaYinReport;
+  shenSha: BaziShenShaAudit;
   usefulElements: BaziUsefulElementDossier;
   climate: { season: string; signals: string[]; notes: string[]; audit:BaziClimateAudit };
   domains: BaziDomainReading[];
@@ -136,6 +140,8 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const strengthExplanation=strengthAdjudication.reasoning.join(" ");
   const monthBranch=chart.month.branch as Branch;
   const domainAudit=auditBaziLifeDomains(report,options.sex);
+  const naYin=analyzeBaziNaYin(report);
+  const shenSha=auditBaziShenSha(report);
   const patternCandidates:BaziPatternCandidate[]=HIDDEN_STEMS[monthBranch].map(hidden=>{
     const god=tenGod(dm,hidden.stem);
     const visible=chart.year.stem===hidden.stem||chart.month.stem===hidden.stem||chart.day.stem===hidden.stem||chart.hour.stem===hidden.stem;
@@ -227,7 +233,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
     strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,...(monthCommander?{monthCommander}:{}),
-    tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,illnessMedicine,domainAudit,usefulElements,
+    tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,illnessMedicine,domainAudit,naYin,shenSha,usefulElements,
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit},
     domains,integratedNarrative,
     warnings:[
@@ -237,6 +243,8 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
       "节气采用离线低精度太阳视黄经近似；时区、出生地点经度及真太阳时输入不准确时，年柱、月柱、日柱或时柱可能发生变化。"
 ,
       ...domainAudit.warnings,
+      ...naYin.warnings,
+      ...shenSha.warnings,
       ...strengthAdjudication.warnings,
       ...climateAudit.warnings
     ],
