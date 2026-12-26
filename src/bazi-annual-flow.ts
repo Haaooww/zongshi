@@ -21,7 +21,7 @@ export interface BaziAnnualFlowReport {
   triggerAudit: BaziFlowTriggerAudit;
   synthesis: string[];
   warnings: string[];
-  ruleVersion: "bazi-annual-flow-interaction-v1";
+  ruleVersion: "bazi-annual-flow-interaction-v2";
 }
 export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, luckCycles?:BaZiLuckCycleReport, birthDate?:string, afterLichun=true, targetAt?:string, targetAtLocal?:string):BaziAnnualFlowReport {
   if(!Number.isInteger(year)||year<1||year>9999) throw new Error("流年年份无效");
@@ -104,7 +104,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
       "已加入大运、流年与原局的直接干支触发审计；更完整的反吟、刑害破、应事时间及多层力量裁定仍需后续完善。",
       "五合、刑冲合害只列关系候选，不据此断定事件吉凶或必然发生。"
     ],
-    ruleVersion:"bazi-annual-flow-interaction-v1"
+    ruleVersion:"bazi-annual-flow-interaction-v2"
   };
 }
 
