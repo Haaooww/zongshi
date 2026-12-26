@@ -113,3 +113,23 @@ export function resolveBaziMonthCommanderByElapsedTime(
   warnings:[...base.warnings,"该结果仅代表所选司令表口径；不同门派分段可能不同。交节与出生时刻必须使用同一时区及时间校正口径。"]
  };
 }
+
+/** Local-wall-clock adapter for callers that already know the matching Jie instant. */
+export function resolveBaziMonthCommanderForBirth(
+ report:BaziAnalysisReport,
+ birthAtLocal:string,
+ jieAtLocal:string,
+ profile:BaziMonthCommanderProfile
+):BaziTimedMonthCommanderReport {
+ const parse=(value:string):number=>{
+  const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
+  if(!m) throw new Error("出生与交节时间必须为 YYYY-MM-DDTHH:mm");
+  const [y,mo,d,h,mi]=m.slice(1).map(Number);
+  const leap=y%4===0&&(y%100!==0||y%400===0),days=[31,leap?29:28,31,30,31,30,31,31,30,31,30,31];
+  if(mo<1||mo>12||d<1||d>days[mo-1]||h>23||mi>59) throw new Error("出生或交节时间无效");
+  return Date.UTC(y,mo-1,d,h,mi);
+ };
+ const birthMs=parse(birthAtLocal),jieMs=parse(jieAtLocal);
+ if(birthMs<jieMs) throw new Error("所选交节时刻必须不晚于出生时刻");
+ return resolveBaziMonthCommanderByElapsedTime(report,birthMs-jieMs,profile);
+}
