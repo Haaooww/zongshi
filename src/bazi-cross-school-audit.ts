@@ -13,6 +13,7 @@ export interface BaziCrossSchoolAudit {
   tracks: BaziSchoolTrack[];
   commonCandidates: Element[];
   conflictingCandidates: Element[];
+  disagreementDetails: string[];
   overall: "多法方向相近" | "各法侧重点不同" | "暂不能统一";
   synthesis: string[];
   warnings: string[];
@@ -94,7 +95,7 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
   const hasRealDisagreement=conflictingCandidates.length>0||crossTrackDisagreements.length>0;
   const overall=commonCandidates.length&&!hasRealDisagreement?"多法方向相近":hasRealDisagreement?"各法侧重点不同":"暂不能统一";
   return {
-    tracks,commonCandidates,conflictingCandidates,overall,
+    tracks,commonCandidates,conflictingCandidates,disagreementDetails:crossTrackDisagreements,overall,
     synthesis:[
       commonCandidates.length&&!hasRealDisagreement?"已实现路线出现共同候选："+commonCandidates.join("、")+"；仍须检查格局能否采用。":hasRealDisagreement?"发现需要复核的方向冲突："+[...conflictingCandidates,...crossTrackDisagreements].join("；")+"；暂不统一喜用。": "目前不同路线未形成足够共同候选，但这不等于路线互相矛盾；暂不强行统一喜用。",
       "格局、通关、病药三法仍保留待完善状态，不会以空缺模块伪装成已完成。",
