@@ -1,13 +1,13 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import type { Stem, Branch } from "./five-elements";
-import { branchPairRelations, controls, STEM_ELEMENT } from "./five-elements";
+import { branchPairRelations, branchGroupRelations, controls, STEM_ELEMENT } from "./five-elements";
 import { stemPairRelation } from "./bazi-stem-relations";
 
 export interface BaziFlowPillar { stem:Stem; branch:Branch; name:string; }
 export interface BaziFlowTriggerAudit {
   decade?:{pillar:string;triggers:string[]};
   annual?:{pillar:string;triggers:string[]};
-  combinedTriggers:string[];
+  combinedTriggers:string[];\n  groupTriggers:Array<{flow:string;relation:string;branches:string[];status:"成员齐备"|"组合不完整";note:string}>;
   interpretation:string[];
   warnings:string[];
   ruleVersion:"bazi-flow-trigger-audit-v1";
@@ -47,7 +47,7 @@ export function auditBaziFlowTriggers(report:BaziAnalysisReport, decade?:BaziFlo
     if(stem) combined.push("大运天干与流年天干五合候选（传统化"+stem.traditionalTransformationElement+"，未判合化）");
     if(decade.stem===annual.stem&&decade.branch===annual.branch) combined.push("岁运并临只代表干支重复接触，不自动等于吉或凶。");
   }
-  const all=[...(decadeTriggers||[]),...(annualTriggers||[]),...combined];
+  const all=[...(decadeTriggers||[]),...(annualTriggers||[]),...combined];\n  for(const group of groupTriggers) all.push(group.flow+group.relation+group.branches.join("、")+"（"+group.status+"）");
   const interpretation=[
     decade?"大运接触："+decadeTriggers!.join("；"):"尚未提供当前大运干支。",
     annual?"流年接触："+annualTriggers!.join("；"):"尚未提供流年干支。",
