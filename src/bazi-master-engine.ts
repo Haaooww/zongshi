@@ -41,7 +41,7 @@ export interface BaziDomainReading {
 }
 export interface BaziMasterReading {
   engineId: "zongshi-bazi-master";
-  version: "0.2.0";
+  version: "0.3.0";
   profile: "traditional-synthesis-evidence-first-v1";
   headline: string;
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
@@ -189,6 +189,9 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     {domain:"家庭人际",headline:"人际看同辈互动、支持网络与资源边界",potential:["同类与印星可作为支持网络、协作及学习资源的传统观察角度。"],pressure:["比劫与财星关系需结合强弱、位置及实际互动，不作好坏人格标签。"],practicalGuidance:["明确合作分工、资金边界与责任归属，减少人情与账目混淆。"],evidence:allEvidence.filter(x=>["比肩","劫财","正印","偏印"].includes(x.tenGod)).map(x=>x.note),boundary:"不以八字给家人或朋友作固定性格判决。"},
     {domain:"身心状态",headline:"只作生活节律与压力管理的传统象义提醒",potential:["可把命局象义转化为作息、运动、休息与压力管理的自我观察。"],pressure:["五行不平衡不是医学诊断，也不能推断具体疾病。"],practicalGuidance:["有症状应寻求合格医疗专业人员；规律作息与体检以医学建议为准。"],evidence:["本模块没有建立疾病诊断规则。"],boundary:"绝不根据五行或十神诊断疾病、怀孕、生死或寿命。"}
   ];
+  const specialPatterns=auditBaziSpecialPatterns(report);
+  const patternAdjudication=adjudicateBaziPatterns(report);
+  const elementCirculation=auditBaziElementCirculation(report);
   const integratedNarrative=[
     "命局以日主"+dm+"（"+dmElement+"）为分析中心；四柱、藏干、十神和月令证据已分别列出。",
     "当前旺衰判断："+strength+"。"+strengthExplanation,
@@ -198,13 +201,10 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     "五行流通审计："+elementCirculation.circulation+"；通关候选"+elementCirculation.controlConflicts.filter(x=>x.mediatorPresent).map(x=>x.mediator).join("、")+"。缺项不等于需要机械补五行。",
     "格局候选包括"+patternCandidates.map(x=>x.name).join("、")+"；月令透干与根气审查："+patternAdjudication.overall[1]+"；特殊格局筛查："+auditBaziSpecialPatterns(report).candidates.map(x=>x.name+"（"+x.status+"）").join("、")+"；尚未满足全部成格审查，暂不定格。"
   ];
-  const specialPatterns=auditBaziSpecialPatterns(report);
-  const patternAdjudication=adjudicateBaziPatterns(report);
-  const elementCirculation=auditBaziElementCirculation(report);
   const provisionalReading={elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
   return {
-    engineId:"zongshi-bazi-master",version:"0.2.0",profile:"traditional-synthesis-evidence-first-v1",
+    engineId:"zongshi-bazi-master",version:"0.3.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
@@ -219,9 +219,9 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     ],
     limitations:[
       "已加入节气与真太阳时离线近似计算，但尚未接入权威天文历表、历史时区数据库、夏令时与高纬度特殊日照数据。",
-      "已加入正格候选、特殊格局初筛、调候提示、通关线索及五法对照；完整格局成立条件、病药法和多流派优先级仍未完成。",
+      "已加入月令格局透干/根气账本、从格/专旺/化气初筛及合化条件审查；完整门派格局成立规则、调候古法、病药法和多流派优先级仍未完成。",
       "大运起运年龄仍依赖精确节气距离及所选流派换算，不能由默认年龄替代。",
-      "流年、流月、流日已加入十神与部分干支接触关系；完整岁运并临、伏吟反吟、刑冲会合强弱、喜忌应事与应期仍需专门引擎。"
+      "流年、流月、流日已加入原局干支触发审计；岁运并临、伏吟及刑冲会合只作关系提示，完整反吟规则、力量裁定、喜忌应事与精确应期仍需专门引擎。"
     ]
   };
 }
