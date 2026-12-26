@@ -9,7 +9,7 @@ export interface BaziBirthHourCandidate {
   id: string;
   branch: Branch;
   representativeTime: string;
-  ziBoundarySide?: "前一日子时" | "后一日子时";
+  ziBoundarySide?: "子时前半段（23:00–23:59）" | "子时后半段（00:00–00:59）";
   analysis: BaziAnalysisReport;
   master: BaziMasterReading;
 }
@@ -31,8 +31,8 @@ export function analyzeBaziUnknownBirthTime(
   baseInput: Omit<BaziInput, "time"> & { time?: string },
   options: { sex?: "男" | "女"; dayBoundary?: "midnight" | "zi-hour" } = {}
 ): BaziUnknownBirthTimeReport {
-  const representatives: Array<{ branch: Branch; time: string; side?: "前一日子时" | "后一日子时" }> = [
-    { branch: "子", time: "00:30", side: "后一日子时" },
+  const representatives: Array<{ branch: Branch; time: string; side?: "子时前半段（23:00–23:59）" | "子时后半段（00:00–00:59）" }> = [
+    { branch: "子", time: "00:30", side: "子时后半段（00:00–00:59）" },
     { branch: "丑", time: "02:00" },
     { branch: "寅", time: "04:00" },
     { branch: "卯", time: "06:00" },
@@ -44,7 +44,7 @@ export function analyzeBaziUnknownBirthTime(
     { branch: "酉", time: "18:00" },
     { branch: "戌", time: "20:00" },
     { branch: "亥", time: "22:00" },
-    { branch: "子", time: "23:30", side: "前一日子时" }
+    { branch: "子", time: "23:30", side: "子时前半段（23:00–23:59）" }
   ];
   const candidates = representatives.map((item): BaziBirthHourCandidate => {
     const input: BaziInput = {
