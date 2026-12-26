@@ -99,7 +99,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
       activeLuckCycle?"当前大运："+activeLuckCycle.pillar+"；大运流年关系："+activeLuckCycle.yearLuckRelation.join("；")+"。":decadeContext
     ],
     warnings:[
-      "默认按立春后的流年干支；若目标日期在立春之前，请将 afterLichun 设为 false。",
+      "直接调用基础函数时，afterLichun 由调用方指定；使用日期入口时会自动比较目标时刻与当年立春。",
       "若提供 targetAtLocal 且大运表含 startAtLocal/endAtLocal，则按同一出生地点民用时间定位；也可提供带时区的 targetAt 与 startAt/endAt。旧数据未含交运时刻时仍使用出生年份估算，仅供粗略参考。",
       "已加入大运、流年与原局的直接干支触发审计；更完整的反吟、刑害破、应事时间及多层力量裁定仍需后续完善。",
       "五合、刑冲合害只列关系候选，不据此断定事件吉凶或必然发生。"
