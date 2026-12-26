@@ -14,7 +14,7 @@ export interface BaziPatternAdjudication {
   monthCommandCandidates: Array<{stem:Stem;role:string;tenGod:string;visible:boolean;rooted:boolean;status:string;reason:string[]}>;
   regularPatternCandidates: BaziPatternAuditItem[];
   specialPatternCandidates: BaziPatternAuditItem[];
-  transformationAudits: Array<{pair:string;element:Element;status:string;evidence:string[];missing:string[]}>;
+  transformationAudits: Array<{pair:string;element:Element;positions:string[];competition:boolean;status:string;evidence:string[];missing:string[]}>;
   overall: string[];
   warnings: string[];
   ruleVersion: "bazi-pattern-adjudication-v1";
@@ -59,7 +59,7 @@ export function adjudicateBaziPatterns(report:BaziAnalysisReport):BaziPatternAdj
     const element=rel.traditionalTransformationElement;
     const supportingVisible=visible.some(s=>STEM_ELEMENT[s]===element);
     const supportingHidden=pillars.some(p=>HIDDEN_STEMS[p.branch as Branch].some(h=>h.element===element));
-    const repeatedPartner=visible.filter(s=>s===rel.left||s===rel.right).length>2;
+    const competition=visible.filter(s=>s===rel.left).length>1||visible.filter(s=>s===rel.right).length>1;\n    const positions=[labels[i],labels[j]];
     const evidence=[`天干${rel.left}与${rel.right}出现五合，传统化${element}。`,supportingVisible?"四柱天干另见化神五行。":"四柱天干未见化神五行透出。",supportingHidden?"地支藏干可见化神五行。":"地支藏干未见化神五行。"];
     const missing=["化神是否得月令或有足够根气","合化双方是否紧贴、是否争合妒合或有强力破合","原五行根气是否仍在、是否有印比扶助日主","采用的流派对合化条件与优先级"];
     if(repeatedPartner) missing.push("合干出现重复，须审查争合与妒合，不可只取其中一组");
