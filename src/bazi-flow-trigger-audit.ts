@@ -85,9 +85,9 @@ export function auditBaziFlowTriggers(report:BaziAnalysisReport, decade?:BaziFlo
 
   const interpretation=[
     decade?"大运接触："+decadeTriggers!.join("；"):"尚未提供当前大运干支。",
-    annual?"流年接触："+annualTriggers!.join("；"):"尚未提供流年干支。",
-    combined.length?"大运与流年之间另有："+combined.join("；"):"大运与流年之间未触发当前已编码的直接重复或组合关系。",
-    groupTriggers.length?"岁运参与的组合结构："+groupTriggers.map(x=>x.flow+x.relation+"（"+x.branches.join("、")+"，"+x.status+"）").join("；")+"。":"岁运未触发已编码的完整或两支组合候选。",
+    annual?annual.name+"接触："+annualTriggers!.join("；"):"尚未提供流年干支。",
+    combined.length?"大运与流入干支之间另有："+combined.join("；"):"大运与流年之间未触发当前已编码的直接重复或组合关系。",
+    groupTriggers.length?"流入干支参与的组合结构："+groupTriggers.map(x=>x.flow+x.relation+"（"+x.branches.join("、")+"，"+x.status+"）").join("；")+"。":"岁运未触发已编码的完整或两支组合候选。",
     "同一关系落在不同柱位，传统取象重点不同；必须结合所问领域、原局强弱、喜忌与实际环境，不能见冲就断灾、见合就断喜。"
   ];
   return {
