@@ -315,3 +315,5 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - This is an integration contract, not a solar-term ephemeris. The app still needs a trusted, timezone-explicit Zhongqi dataset before the date form can automatically populate 月将. No approximate term times are silently substituted.
 - Bazi 病药 output now states more clearly that a missing 通关中介 is only a theoretical route to investigate, not an already-present medicine or a recommendation to mechanically add that element.
 - These changes remain IMPLEMENTING / TESTING PENDING. No test, typecheck, build or APK was run in this batch.
+
+- Da Liu Ren now includes a conservative 遥克 screen after the no-direct-克贼 condition: it distinguishes 蒿矢 / 弹射 candidates, applies same-polarity 比用 only within a homogeneous candidate set, and refuses mixed or unresolved ties. The app displays the trace and only offers a unique result as a reviewable initial-transmission candidate. Still IMPLEMENTING / TESTING PENDING.
