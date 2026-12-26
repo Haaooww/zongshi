@@ -55,3 +55,61 @@ export function analyzeBaziMonthCommander(input:BaziMonthCommanderInput):BaziMon
   ]
  };
 }
+
+import type { BaziAnalysisReport } from "./bazi-analysis";
+
+export interface BaziMonthCommanderSegment {
+  fromHour:number;
+  toHour:number;
+  stem:Stem;
+  role:HiddenStemRole;
+}
+export interface BaziMonthCommanderProfile {
+  id:string;
+  name:string;
+  source:string;
+  byMonthBranch:Partial<Record<Branch,readonly BaziMonthCommanderSegment[]>>;
+}
+export interface BaziTimedMonthCommanderReport extends BaziMonthCommanderReport {
+  elapsedHours:number;
+  profileId:string;
+  profileName:string;
+  interval:{fromHour:number;toHour:number};
+  ruleVersion:"bazi-month-commander-profile-v1";
+}
+/**
+ * Resolves 分日司令 only from an explicitly supplied school-specific table.
+ * No universal day-count table is embedded or silently assumed.
+ */
+export function resolveBaziMonthCommanderByElapsedTime(
+ report:BaziAnalysisReport,
+ elapsedMillisecondsAfterJie:number,
+ profile:BaziMonthCommanderProfile
+):BaziTimedMonthCommanderReport {
+ if(!Number.isFinite(elapsedMillisecondsAfterJie)||elapsedMillisecondsAfterJie<0) throw new Error("交节后经过时长必须为非负毫秒数");
+ if(!profile.id.trim()||!profile.name.trim()||!profile.source.trim()) throw new Error("司令规则必须注明编号、流派名称与来源");
+ const monthBranch=report.chart.month.branch as Branch;
+ const segments=profile.byMonthBranch[monthBranch];
+ if(!segments?.length) throw new Error("当前流派未提供"+monthBranch+"月的分日司令表，不能自动猜测");
+ const ordered=[...segments].sort((a,b)=>a.fromHour-b.fromHour);
+ if(ordered[0].fromHour!==0) throw new Error("分日司令表必须从交节后 0 小时开始覆盖");
+ for(let i=0;i<ordered.length;i++){
+  const item=ordered[i];
+  if(!Number.isFinite(item.fromHour)||!(Number.isFinite(item.toHour)||item.toHour===Infinity)||item.fromHour<0||item.toHour<=item.fromHour) throw new Error("分日司令区间无效");
+  const hidden=HIDDEN_STEMS[monthBranch].find(x=>x.stem===item.stem&&x.role===item.role);
+  if(!hidden) throw new Error("司令干"+item.stem+"（"+item.role+"）不属于月支"+monthBranch+"的藏干");
+  if(i>0&&ordered[i-1].toHour!==item.fromHour) throw new Error("分日司令区间必须连续，不得重叠或留空");
+ }
+ const elapsedHours=elapsedMillisecondsAfterJie/3600000;
+ const selectedIndex=ordered.findIndex(x=>elapsedHours>=x.fromHour&&elapsedHours<x.toHour);
+ if(selectedIndex<0) throw new Error("当前交节后时长超出分日司令表覆盖范围");
+ const selected=ordered[selectedIndex];
+ const base=analyzeBaziMonthCommander({chart:report.chart,commanderStem:selected.stem,sourceLabel:profile.source});
+ return {
+  ...base,elapsedHours,profileId:profile.id,profileName:profile.name,
+  interval:{fromHour:selected.fromHour,toHour:selected.toHour},
+  ruleVersion:"bazi-month-commander-profile-v1",
+  trace:[...base.trace,"出生时刻距交节 "+elapsedHours.toFixed(4)+" 小时，命中"+profile.name+"的 "+selected.fromHour+" 至 "+(selected.toHour===Infinity?"无上限":selected.toHour)+" 小时区间。"],
+  warnings:[...base.warnings,"该结果仅代表所选司令表口径；不同门派分段可能不同。交节与出生时刻必须使用同一时区及时间校正口径。"]
+ };
+}
