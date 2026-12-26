@@ -47,6 +47,7 @@ export interface BaziMasterReading {
   version: "0.5.0";
   profile: "traditional-synthesis-evidence-first-v1";
   headline: string;
+  beginnerSummary: { overall:string; opportunities:string[]; cautions:string[]; nextSteps:string[] };
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
   sexContext: "男" | "女" | "未指定";
   strength: { conclusion: BaziStrengthConclusion; evidenceFor: string[]; evidenceAgainst: string[]; explanation: string };
@@ -211,6 +212,12 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   return {
     engineId:"zongshi-bazi-master",version:"0.6.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
+    beginnerSummary:{
+      overall:strength==="偏旺倾向"?"命盘扶助力量较明显，接下来重点看能力如何转化为成果，以及约束力量是否平衡。":strength==="偏弱倾向"?"命盘承载力量偏需要支持，接下来重点看资源、节奏与压力是否匹配。":"目前命盘支持与压力证据交错，不宜简单归类；先看具体生活领域和阶段变化。",
+      opportunities:unique(domains.flatMap(x=>x.potential)).slice(0,4),
+      cautions:unique([...domains.flatMap(x=>x.pressure),...usefulElements.unresolved]).slice(0,4),
+      nextSteps:unique(domains.flatMap(x=>x.practicalGuidance)).slice(0,4)
+    },
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
     strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,
