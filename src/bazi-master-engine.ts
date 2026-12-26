@@ -4,6 +4,7 @@ import { auditBaziSpecialPatterns, type BaziSpecialPatternAudit } from "./bazi-s
 import { adjudicateBaziPatterns, type BaziPatternAdjudication } from "./bazi-pattern-adjudication";
 import { adjudicateBaziStrength, type BaziStrengthAdjudication } from "./bazi-strength-adjudication";
 import { auditBaziClimate, type BaziClimateAudit } from "./bazi-climate-audit";
+import { auditBaziIllnessMedicine, type BaziIllnessMedicineAudit } from "./bazi-illness-medicine-audit";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod, type TenGod } from "./bazi-foundation";
 import { STEM_ELEMENT, type Stem, type Branch, type Element } from "./five-elements";
@@ -56,6 +57,7 @@ export interface BaziMasterReading {
   patternAdjudication: BaziPatternAdjudication;
   elementCirculation: BaziElementCirculationAudit;
   crossSchoolAudit: BaziCrossSchoolAudit;
+  illnessMedicine: BaziIllnessMedicineAudit;
   usefulElements: BaziUsefulElementDossier;
   climate: { season: string; signals: string[]; notes: string[]; audit:BaziClimateAudit };
   domains: BaziDomainReading[];
@@ -187,7 +189,8 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     usefulElements.unresolved.push("先完成特殊格局、月令司令与合化审查，再决定是否适用普通扶抑取用。");
   }
   const elementCirculation=auditBaziElementCirculation(report);
-  const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit}} as BaziMasterReading;
+  const illnessMedicine=auditBaziIllnessMedicine(report,strengthAdjudication,climateAudit,elementCirculation);
+  const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,illnessMedicine,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
   if((crossSchoolAudit.conflictingCandidates.length||crossSchoolAudit.disagreementDetails.length)&&usefulElements.primaryDirection!=="调候优先复核") {
     usefulElements.primaryDirection="多路并存，暂不定";
@@ -206,12 +209,12 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   ];
 
   return {
-    engineId:"zongshi-bazi-master",version:"0.5.0",profile:"traditional-synthesis-evidence-first-v1",
+    engineId:"zongshi-bazi-master",version:"0.6.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
     strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,
-    tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,usefulElements,
+    tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,illnessMedicine,usefulElements,
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit},
     domains,integratedNarrative,
     warnings:[
