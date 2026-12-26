@@ -67,13 +67,14 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
     conflicts:["五行同时出现不代表通关有效；仍须检查月令、透干、根气、位置与是否被破坏。"],
     confidence:bridges.length?"有条件":"资料不足"
   });
+  const medicine=reading.illnessMedicine;
   tracks.push({
     school:"病药",
-    conclusion:"需先辨明命局主要失衡点，再检验药神是否有力",
-    elementCandidates:[],
-    support:["已保留月令、根气、十神、调候及格局候选证据。"],
-    conflicts:["尚未完成病神优先级、药神有效性及多病并见的条件裁定。"],
-    confidence:"资料不足"
+    conclusion:medicine.synthesis.join(" "),
+    elementCandidates:[...new Set(medicine.medicineCandidates.map(x=>x.element))],
+    support:[...medicine.illnessCandidates.flatMap(x=>[x.name+"："+x.evidence.join("、")]),...medicine.medicineCandidates.map(x=>x.element+"（"+x.route+"）："+x.reason)],
+    conflicts:[...medicine.rejectedShortcuts,...medicine.warnings],
+    confidence:medicine.illnessCandidates.some(x=>x.severity==="重点复核")&&medicine.medicineCandidates.length?"有条件":"资料不足"
   });
   const candidateTracks=tracks.filter(x=>x.elementCandidates.length>0);
   const counts=new Map<Element,number>();
@@ -98,7 +99,7 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
     tracks,commonCandidates,conflictingCandidates,disagreementDetails:crossTrackDisagreements,overall,
     synthesis:[
       commonCandidates.length&&!hasRealDisagreement?"已实现路线出现共同候选："+commonCandidates.join("、")+"；仍须检查格局能否采用。":hasRealDisagreement?"发现需要复核的方向冲突："+[...conflictingCandidates,...crossTrackDisagreements].join("；")+"；暂不统一喜用。": "目前不同路线未形成足够共同候选，但这不等于路线互相矛盾；暂不强行统一喜用。",
-      "格局、通关、病药三法仍保留待完善状态，不会以空缺模块伪装成已完成。",
+      "格局仍待完整门派规则裁定；病药已加入失衡点与候选药路证据账本，但不冒称唯一药神。",
       "最终喜用应在各流派规则、月令司令、根气、透干、寒暖燥湿和岁运中反复验证。"
     ],
     warnings:[
