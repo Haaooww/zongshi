@@ -27,7 +27,8 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
   const keys=["year","month","day","hour"] as const;
   const labels={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"} as const;
   const monthRelation=report.strengthEvidence.monthSeasonRelation;
-  const monthSupport=monthRelation==="得令同气"||monthRelation==="月令生扶";
+  const monthCommandUnresolved=HIDDEN_STEMS[c.month.branch as Branch].length>1;
+  const monthSupport=!monthCommandUnresolved&&(monthRelation==="得令同气"||monthRelation==="月令生扶");
   const dayMasterRootPillars=keys.filter(key=>HIDDEN_STEMS[c[key].branch as Branch].some(h=>h.element===dmElement)).map(key=>labels[key]);
   const supportPillars=keys.filter(key=>{
     const branch=c[key].branch as Branch;
@@ -44,7 +45,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
   });
   const uniqueDrain=[...new Set(rootedDrainStems)];
   const reasoning:string[]=[
-    monthCommandUnresolved?"月支"+c.month.branch+"属四季交界土月；分日司令尚未核定，不能把土气直接当作全月主气。":"月令对日主的关系为"+monthRelation+"；"+(monthSupport?"季节本身提供生扶背景。":"月令没有直接生扶日主。"),
+    monthCommandUnresolved?"月支"+c.month.branch+"含多种藏干；分日司令尚未核定，不能把所有藏干等量视作当令主气。":"月令对日主的关系为"+monthRelation+"；"+(monthSupport?"季节本身提供生扶背景。":"月令没有直接生扶日主。"),
     dayMasterRootPillars.length?"日主同五行根气出现在："+dayMasterRootPillars.join("、")+"。":"四支藏干中未见日主同五行根气。",
     visibleSupportStems.length?"天干透出扶助日主的同类／印星："+visibleSupportStems.join("、")+"。":"天干没有透出明显同类或印星。",
     uniqueDrain.length?"有根的泄耗克制天干："+uniqueDrain.join("、")+"。":"暂未发现透干且在地支有同干根气的泄耗克制力量。"
