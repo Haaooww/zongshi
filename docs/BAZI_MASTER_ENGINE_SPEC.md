@@ -87,3 +87,10 @@
 
 ## Unknown birth-time mode
 The beginner UI offers an explicit unknown-time path. It evaluates 13 representative charts: one representative for each of the twelve double-hours, with Zi hour split into 00:30 and 23:30 to expose day-boundary differences. Representative times are scenario anchors, not inferred birth times. The report compares chart pillars and master-level summaries across candidates, flags solar-term boundary dates, and deliberately omits a single precise start-age / luck-cycle transition when the actual birth instant is unknown. True-solar-time correction must be performed from a verified location and actual civil birth time before using this mode.
+
+
+## 收尾审查补充（2026-12-27）
+
+- 未知时辰候选盘现逐一使用各自代表时刻（而非统一以 12:00 作为节气比较时刻）判断立春与月令交节。出生日期落在交节日时，23:30 与 00:30 等场景可以分别落在交节前后；仍需权威历表提供准确交节时刻。
+- 前台未知时辰模式的状态声明已补齐；模式切换会清空旧报告，避免把准确时辰盘与未知时辰候选报告混在一起。
+- 静态审查发现并修复以上两个集成缺口。本轮依照用户要求不执行测试、类型检查、构建或 APK 验证，因此不能把本批标记为已验收。
