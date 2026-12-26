@@ -1,3 +1,4 @@
+import { auditBaziFlowTriggers, type BaziFlowTriggerAudit } from "./bazi-flow-trigger-audit";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import type { BaZiLuckCycleReport } from "./bazi-luck-cycles";
 import { tenGod, HIDDEN_STEMS } from "./bazi-foundation";
@@ -9,9 +10,12 @@ export interface BaziDecadeReading {
   pillar:string;
   startAgeYears:number;
   endAgeYears:number;
+  startAtLocal?:string;
+  endAtLocal?:string;
   stemTenGod:string;
   branchTenGods:string[];
   natalInteractions:Array<{pillar:string;branch:Branch;relations:string[]}>;
+  triggerAudit:BaziFlowTriggerAudit;
   themes:string[];
   cautions:string[];
   boundary:string;
@@ -20,7 +24,7 @@ export interface BaziDecadeReport {
   direction:string;
   cycles:BaziDecadeReading[];
   warnings:string[];
-  ruleVersion:"bazi-decade-reading-v1";
+  ruleVersion:"bazi-decade-reading-v2";
 }
 /** Interprets the ten-god theme and branch contacts of each decade without predicting events. */
 export function interpretBaziDecades(report:BaziAnalysisReport,luck:BaZiLuckCycleReport):BaziDecadeReport {
@@ -46,15 +50,15 @@ export function interpretBaziDecades(report:BaziAnalysisReport,luck:BaZiLuckCycl
     if(natalInteractions.some(x=>x.relations.includes("六合"))) themes.push("大运地支与原局出现合的结构线索，合作、牵连或资源整合值得观察，但不等于必然成事。");
     if(natalInteractions.some(x=>x.relations.includes("三刑")||x.relations.includes("六害")||x.relations.includes("六破"))) themes.push("出现刑害破关系候选，宜留意沟通、规则和边界，不可单凭关系标签断凶。");
     return {
-      index:cycle.index,pillar:stem+branch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,
-      stemTenGod:god,branchTenGods:branchGods,natalInteractions,
+      index:cycle.index,pillar:stem+branch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,...(cycle.startAtLocal?{startAtLocal:cycle.startAtLocal}:{}),...(cycle.endAtLocal?{endAtLocal:cycle.endAtLocal}:{}),
+      stemTenGod:god,branchTenGods:branchGods,natalInteractions,triggerAudit:auditBaziFlowTriggers(report,{stem,branch,name:"第"+cycle.index+"步大运"}),
       themes:themes.length?themes:["此运主要看天干"+god+"及地支藏干"+branchGods.join("、")+"的组合主题。"],
       cautions:["大运干支须与原局月令、日主旺衰、格局、调候和流年共同判断。","本层只给十神主题和干支关系，不判定财富、婚姻、健康或事件必然发生。"],
-      boundary:"大运开始年龄按输入的起运年龄推排；交运的具体公历日期仍需精确历法换算。"
+      boundary:cycle.startAtLocal?"交运当地时间为按三日折一岁推算的近似值；节气与时区精度不足时，边界日期仍须复核。":"大运开始年龄按输入的起运年龄推排；当前未提供可用交运日期。",
     };
   });
   return {direction:luck.direction,cycles,warnings:[
     "大运十神是阶段主题，不是吉凶标签；同一十神在不同命局中作用可能相反。",
     "刑冲合害需结合力量、位置、成化条件与流年触发，不作单点断事。"
-  ],ruleVersion:"bazi-decade-reading-v1"};
+  ],ruleVersion:"bazi-decade-reading-v2"};
 }
