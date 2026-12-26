@@ -307,3 +307,11 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - Da Liu Ren: added 旬空 and 驿马 auxiliary calculation based on a supplied sexagenary day-cycle index and day branch.
 - BaZi: existing bazi-luck-cycles.ts already calculates directional decade pillars and derives direction from year-stem polarity and sex; no duplicate module was added. Starting age remains caller-supplied.
 - No tests, type checks, bug-fix pass or APK build were run in this batch, as requested.
+
+
+## 16. Da Liu Ren calendar handoff and Bazi candidate-language hardening (2026-12-26; verification pending)
+
+- Da Liu Ren now has a timestamp-driven 月将 resolver that accepts an explicit table of verified 中气 instants and source identifiers. It selects the latest 中气 at or before the occupation instant, records the next boundary when available, and refuses incomplete coverage, invalid timestamps, duplicate instants or missing source labels.
+- This is an integration contract, not a solar-term ephemeris. The app still needs a trusted, timezone-explicit Zhongqi dataset before the date form can automatically populate 月将. No approximate term times are silently substituted.
+- Bazi 病药 output now states more clearly that a missing 通关中介 is only a theoretical route to investigate, not an already-present medicine or a recommendation to mechanically add that element.
+- These changes remain IMPLEMENTING / TESTING PENDING. No test, typecheck, build or APK was run in this batch.
