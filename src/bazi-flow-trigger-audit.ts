@@ -1,6 +1,6 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import type { Stem, Branch } from "./five-elements";
-import { branchPairRelations } from "./five-elements";
+import { branchPairRelations, controls, STEM_ELEMENT } from "./five-elements";
 import { stemPairRelation } from "./bazi-stem-relations";
 
 export interface BaziFlowPillar { stem:Stem; branch:Branch; name:string; }
@@ -27,6 +27,8 @@ export function auditBaziFlowTriggers(report:BaziAnalysisReport, decade?:BaziFlo
       if(p.stem===flow.stem&&p.branch===flow.branch) hits.push(p.name+"与流入干支相同，形成伏吟接触");
       const relations=branchPairRelations(p.branch,flow.branch);
       if(relations.length) hits.push(p.name+p.branch+"与"+flow.name+flow.branch+"："+relations.join("、"));
+      const stemClash=controls(STEM_ELEMENT[p.stem],STEM_ELEMENT[flow.stem])||controls(STEM_ELEMENT[flow.stem],STEM_ELEMENT[p.stem]);
+      if(relations.includes("六冲")&&stemClash) hits.push(p.name+"与"+flow.name+"形成天克地冲（反吟候选），须再核对干支位置、旺衰与门派定义");
       const combine=stemPairRelation(p.stem,flow.stem);
       if(combine) hits.push(p.name+p.stem+"与"+flow.name+flow.stem+"天干五合候选（传统化"+combine.traditionalTransformationElement+"，未判合化）");
     }
@@ -52,5 +54,5 @@ export function auditBaziFlowTriggers(report:BaziAnalysisReport, decade?:BaziFlo
     combined.length?"大运与流年之间另有："+combined.join("；"):"大运与流年之间未触发当前已编码的直接重复或组合关系。",
     "同一关系落在不同柱位，传统取象重点不同；必须结合所问领域、原局强弱、喜忌与实际环境，不能见冲就断灾、见合就断喜。"
   ];
-  return { ...(decade?{decade:{pillar:decade.stem+decade.branch,triggers:decadeTriggers!}}:{}), ...(annual?{annual:{pillar:annual.stem+annual.branch,triggers:annualTriggers!}}:{}),combinedTriggers:combined,interpretation,warnings:["伏吟、反吟、冲合刑害及岁运并临只作为触发关系，不是事件必然发生的证明。","本层仅计算已编码的干支直接关系；不自动给出具体应期，也不替代完整格局、喜用神审查。"],ruleVersion:"bazi-flow-trigger-audit-v1"};
+  return { ...(decade?{decade:{pillar:decade.stem+decade.branch,triggers:decadeTriggers!}}:{}), ...(annual?{annual:{pillar:annual.stem+annual.branch,triggers:annualTriggers!}}:{}),combinedTriggers:combined,interpretation,warnings:["伏吟、天克地冲（反吟候选）、冲合刑害及岁运并临只作为触发关系，不是事件必然发生的证明。","本层仅计算已编码的干支直接关系；不自动给出具体应期，也不替代完整格局、喜用神审查。"],ruleVersion:"bazi-flow-trigger-audit-v1"};
 }
