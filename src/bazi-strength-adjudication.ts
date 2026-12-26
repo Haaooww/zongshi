@@ -1,3 +1,4 @@
+import type { BaziMonthCommanderReport } from "./bazi-month-commander";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod } from "./bazi-foundation";
 import { STEM_ELEMENT, generates, type Branch, type Stem } from "./five-elements";
@@ -22,13 +23,13 @@ export interface BaziStrengthAdjudication {
  * Conservative qualitative adjudication. It uses independent conditions rather
  * than counting every hidden stem as an equal point. Borderline charts remain mixed.
  */
-export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAdjudication {
+export function adjudicateBaziStrength(report:BaziAnalysisReport, commander?:Pick<BaziMonthCommanderReport,"commanderStem"|"commanderTenGod"|"commanderRole"|"sourceLabel">):BaziStrengthAdjudication {
   const c=report.chart, dm=c.day.stem as Stem, dmElement=STEM_ELEMENT[dm];
   const keys=["year","month","day","hour"] as const;
   const labels={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"} as const;
-  const monthRelation=report.strengthEvidence.monthSeasonRelation;
-  const monthCommandUnresolved=HIDDEN_STEMS[c.month.branch as Branch].length>1;
-  const monthSupport=!monthCommandUnresolved&&(monthRelation==="得令同气"||monthRelation==="月令生扶");
+  const monthRelation=commander?"司令"+commander.commanderStem+"（"+commander.commanderRole+"）为"+commander.commanderTenGod:report.strengthEvidence.monthSeasonRelation;
+  const monthCommandUnresolved=HIDDEN_STEMS[c.month.branch as Branch].length>1&&!commander;
+  const monthSupport=commander?["比肩","劫财","正印","偏印"].includes(commander.commanderTenGod):!monthCommandUnresolved&&(monthRelation==="得令同气"||monthRelation==="月令生扶");
   const dayMasterRootPillars=keys.filter(key=>HIDDEN_STEMS[c[key].branch as Branch].some(h=>h.element===dmElement)).map(key=>labels[key]);
   const supportPillars=keys.filter(key=>{
     const branch=c[key].branch as Branch;
@@ -46,7 +47,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
   });
   const uniqueDrain=[...new Set(rootedDrainStems)];
   const reasoning:string[]=[
-    monthCommandUnresolved?"月支"+c.month.branch+"含多种藏干；分日司令尚未核定，不能把所有藏干等量视作当令主气。":"月令对日主的关系为"+monthRelation+"；"+(monthSupport?"季节本身提供生扶背景。":"月令没有直接生扶日主。"),
+    monthCommandUnresolved?"月支"+c.month.branch+"含多种藏干；分日司令尚未核定，不能把所有藏干等量视作当令主气。":commander?"已按"+commander.sourceLabel+"指定司令"+commander.commanderStem+"，其十神为"+commander.commanderTenGod+"；"+(monthSupport?"该司令对日主形成生扶背景。":"该司令并非日主同类或印星生扶。"):"月令对日主的关系为"+monthRelation+"；"+(monthSupport?"季节本身提供生扶背景。":"月令没有直接生扶日主。"),
     dayMasterRootPillars.length?"日主同五行根气出现在："+dayMasterRootPillars.join("、")+"。":"四支藏干中未见日主同五行根气。",
     resourceRootPillars.length?"印星根气另见于："+resourceRootPillars.join("、")+"。":"未见额外印星根气位置。",
     visibleSupportStems.length?"天干透出扶助日主的同类／印星："+visibleSupportStems.join("、")+"。":"天干没有透出明显同类或印星。",
@@ -74,7 +75,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
     counterEvidence,reasoning,confidence,
     warnings:[
       "这是保守的定性条件审查，不是古法所有门派的完整旺衰裁定。",
-      "地支藏干的司令深浅、合化、冲刑、月令分日司令及寒暖燥湿尚未全部量化审查。",
+      "未提供流派司令表时，月令分日司令保持未决；即使提供司令，也仍须审查合化、冲刑与寒暖燥湿。",
       "根气所在柱位与藏干层次不同，不能把每个藏干等量相加。"
     ],
     ruleVersion:"bazi-strength-adjudication-v1"
