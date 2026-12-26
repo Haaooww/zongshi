@@ -189,6 +189,13 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const elementCirculation=auditBaziElementCirculation(report);
   const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
+  if(crossSchoolAudit.conflictingCandidates.length&&usefulElements.primaryDirection!=="调候优先复核") {
+    usefulElements.primaryDirection="多路并存，暂不定";
+    usefulElements.favourableCandidates=[];
+    usefulElements.cautionCandidates=[];
+    usefulElements.rationale.push("跨方法审查发现候选方向互有冲突："+crossSchoolAudit.conflictingCandidates.join("、")+"；暂不把任何单一五行定为喜用。");
+    usefulElements.unresolved.push("需结合门派格局、病药与完整月令司令规则裁定不同路线的优先级。");
+  }
   const integratedNarrative=[
     "命局以日主"+dm+"（"+dmElement+"）为分析中心；四柱、藏干、十神和月令证据已分别列出。",
     "当前旺衰判断："+strength+"。"+strengthExplanation,
