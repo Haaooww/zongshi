@@ -51,6 +51,9 @@ export function analyzeBaziUnknownBirthTime(
     const input: BaziInput = {
       ...baseInput,
       time: item.time,
+      // Each representative scenario must be compared against the actual Jie instant;
+      // a noon anchor would silently freeze the month/year pillar on a boundary date.
+      solarTermComparisonAt: baseInput.date + "T" + item.time,
       dayBoundary: options.dayBoundary ?? baseInput.dayBoundary ?? "midnight"
     };
     const analysis = analyzeBazi(input);
