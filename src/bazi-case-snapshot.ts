@@ -29,7 +29,7 @@ export function createBaziCaseSnapshot(input:{
   if(!Number.isInteger(input.timezoneOffsetMinutes)||Math.abs(input.timezoneOffsetMinutes)>840) throw new Error("时区偏移无效");
   if(input.longitudeDegrees!==undefined&&(!Number.isFinite(input.longitudeDegrees)||input.longitudeDegrees < -180||input.longitudeDegrees>180)) throw new Error("出生经度无效");
   if(!Number.isFinite(input.startAgeYears)||input.startAgeYears<0||input.startAgeYears>120) throw new Error("起运年龄无效");
-  if(input.startAtLocal!==undefined&&!/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(input.startAtLocal)) throw new Error("交运当地时间格式无效");
+  if(input.startAtLocal!==undefined&&!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(input.startAtLocal)) throw new Error("交运当地时间格式无效");
   const birth={date:input.birthDate,time:input.birthTime,timezoneOffsetMinutes:input.timezoneOffsetMinutes,...(input.longitudeDegrees!==undefined?{longitudeDegrees:input.longitudeDegrees}:{}),...(input.placeLabel?{placeLabel:input.placeLabel}:{}),timeBasis:input.timeBasis,dayBoundary:input.dayBoundary,sex:input.sex};
   const monthCommander=input.master.monthCommander?{stem:input.master.monthCommander.commanderStem,role:input.master.monthCommander.commanderRole,tenGod:input.master.monthCommander.commanderTenGod,source:input.master.monthCommander.sourceLabel,...("profileId" in input.master.monthCommander?{profileId:input.master.monthCommander.profileId,elapsedHours:input.master.monthCommander.elapsedHours}:{})}:undefined;
   const canonicalInputJson=JSON.stringify({birth,solarTerms:input.solarTerms,chart:input.analysis.chart,rule:input.analysis.ruleVersion,startAgeYears:input.startAgeYears,startAtLocal:input.startAtLocal,monthCommander});
