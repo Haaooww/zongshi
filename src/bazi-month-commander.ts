@@ -70,7 +70,7 @@ export interface BaziMonthCommanderProfile {
   source:string;
   byMonthBranch:Partial<Record<Branch,readonly BaziMonthCommanderSegment[]>>;
 }
-export interface BaziTimedMonthCommanderReport extends BaziMonthCommanderReport {
+export interface BaziTimedMonthCommanderReport extends Omit<BaziMonthCommanderReport,"ruleVersion"> {
   elapsedHours:number;
   profileId:string;
   profileName:string;
