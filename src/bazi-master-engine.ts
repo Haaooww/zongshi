@@ -1,3 +1,4 @@
+import { auditBaziLifeDomains, type BaziDomainAudit } from "./bazi-life-domain-audit";
 import { analyzeBaziMonthCommander, type BaziMonthCommanderReport } from "./bazi-month-commander";
 import { auditBaziElementCirculation, type BaziElementCirculationAudit } from "./bazi-element-circulation";
 import { compareBaziSchools, type BaziCrossSchoolAudit } from "./bazi-cross-school-audit";
@@ -61,6 +62,7 @@ export interface BaziMasterReading {
   elementCirculation: BaziElementCirculationAudit;
   crossSchoolAudit: BaziCrossSchoolAudit;
   illnessMedicine: BaziIllnessMedicineAudit;
+  domainAudit: BaziDomainAudit;
   usefulElements: BaziUsefulElementDossier;
   climate: { season: string; signals: string[]; notes: string[]; audit:BaziClimateAudit };
   domains: BaziDomainReading[];
@@ -133,6 +135,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   ].filter((x):x is string=>Boolean(x));
   const strengthExplanation=strengthAdjudication.reasoning.join(" ");
   const monthBranch=chart.month.branch as Branch;
+  const domainAudit=auditBaziLifeDomains(report,options.sex);
   const patternCandidates:BaziPatternCandidate[]=HIDDEN_STEMS[monthBranch].map(hidden=>{
     const god=tenGod(dm,hidden.stem);
     const visible=chart.year.stem===hidden.stem||chart.month.stem===hidden.stem||chart.day.stem===hidden.stem||chart.hour.stem===hidden.stem;
@@ -224,7 +227,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
     strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,...(monthCommander?{monthCommander}:{}),
-    tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,illnessMedicine,usefulElements,
+    tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,illnessMedicine,domainAudit,usefulElements,
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit},
     domains,integratedNarrative,
     warnings:[
@@ -233,13 +236,14 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
       "月令本气、中气、余气均已逐项审查透干与根气；尚未按出生后交节时长和门派表自动裁定分日司令，格局和喜用神因此只作候选。",
       "节气采用离线低精度太阳视黄经近似；时区、出生地点经度及真太阳时输入不准确时，年柱、月柱、日柱或时柱可能发生变化。"
 ,
+      ...domainAudit.warnings,
       ...strengthAdjudication.warnings,
       ...climateAudit.warnings
     ],
     limitations:[
       "已加入节气与真太阳时离线近似计算，但尚未接入权威天文历表、历史时区数据库、夏令时与高纬度特殊日照数据。",
       "已加入独立旺衰条件裁定、月令格局透干/根气账本、从格/专旺/化气初筛及合化条件审查；完整门派格局成立规则、调候古法、病药法和多流派优先级仍未完成。",
-      "大运起运年龄仍依赖精确节气距离及所选流派换算，不能由默认年龄替代。",
+      "大运起运年龄采用常见三日折一岁换算，并已输出当地民用时间的交运近似时刻；精确交运仍依赖可信节气时刻、时区和所选流派换算。",
       "流年、流月、流日已加入原局干支触发审计，含岁运参与三合三会三刑及天克地冲候选；仅作关系提示，完整反吟规则、力量裁定、喜忌应事与精确应期仍需专门引擎。"
     ]
   };
