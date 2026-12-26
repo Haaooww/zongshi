@@ -8,7 +8,7 @@ export interface BaziElementCirculationAudit {
   visible:Record<Element,string[]>;
   hidden:Record<Element,string[]>;
   absentElements:Element[];
-  controlConflicts:Array<{controller:Element;controlled:Element;mediator:Element;mediatorPresent:boolean;mediatorVisible:boolean;status:"有通关候选"|"通关线索不足";evidence:string[]}>;
+  controlConflicts:Array<{controller:Element;controlled:Element;mediator:Element;mediatorPresent:boolean;mediatorVisible:boolean;mediatorPrincipalRoot:boolean;status:"有较强通关线索"|"有弱通关线索"|"通关线索不足";evidence:string[]}>;
   generationLinks:Array<{source:Element;target:Element;sourceLocations:string[];targetLocations:string[]}>;
   circulation:"五行俱全（仍需查流通）"|"存在五行缺项"|"五行分布不均";
   warnings:string[];
