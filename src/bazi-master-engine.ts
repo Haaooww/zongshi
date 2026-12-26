@@ -178,6 +178,15 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   domains.find(x=>x.domain==="家庭人际")!.evidence.push("年柱"+chart.year.ganzhi+"可作为早期家庭与外部环境的传统观察点；时柱"+chart.hour.ganzhi+"可作后期规划与子女议题的观察点，均非事实判定。");
   const specialPatterns=auditBaziSpecialPatterns(report);
   const patternAdjudication=adjudicateBaziPatterns(report);
+  const specialPatternSignals=specialPatterns.candidates.filter(x=>x.status==="出现排查条件");
+  const adjudicatedSpecialSignals=patternAdjudication.specialPatternCandidates.filter(x=>x.status==="出现部分条件");
+  if(specialPatternSignals.length||adjudicatedSpecialSignals.length) {
+    usefulElements.primaryDirection="多路并存，暂不定";
+    usefulElements.favourableCandidates=[];
+    usefulElements.cautionCandidates=[];
+    usefulElements.rationale.push("特殊格局初筛出现需要进一步排除或确认的条件："+[...specialPatternSignals.map(x=>x.name),...adjudicatedSpecialSignals.map(x=>x.name)].join("、")+"；普通扶抑候选暂不作为最终喜用方向。");
+    usefulElements.unresolved.push("先完成特殊格局、月令司令与合化审查，再决定是否适用普通扶抑取用。");
+  }
   const elementCirculation=auditBaziElementCirculation(report);
   const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
