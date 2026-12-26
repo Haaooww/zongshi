@@ -55,7 +55,7 @@ export function auditBaziIllnessMedicine(
  return {
   illnessCandidates:illnesses,medicineCandidates:uniqueMedicines,
   rejectedShortcuts:["不把缺失五行直接当病神或药神。","不把日主强弱标签单独当作病因。","不把五行相克关系直接当作需要补入的通关药；中介缺失只列理论待查方向。","没有分日司令、格局和合化证据时，不宣布唯一用神。"],
-  synthesis:[illnesses.length?"先按证据列出可能失衡点，再检验候选药路是否有根、有力、无明显反伤；目前不宣布唯一药神。":"目前没有足够证据锁定主要病点，保留多路线复核，不为凑结论而造病。"],",
+  synthesis:[illnesses.length?"先按证据列出可能失衡点，再检验候选药路是否有根、有力、无明显反伤；目前不宣布唯一药神。":"目前没有足够证据锁定主要病点，保留多路线复核，不为凑结论而造病。"],
   warnings:["病药法各家取法差异较大；本模块是透明的初筛账本，不冒称完整古法病药裁定。","候选药路必须结合月令司令、格局、旺衰、调候、合化及岁运验证，不能替代完整命理判断。"],
   ruleVersion:"bazi-illness-medicine-evidence-v1"
  };
