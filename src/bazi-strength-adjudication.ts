@@ -20,7 +20,7 @@ export interface BaziStrengthAdjudication {
   reasoning:string[];
   confidence:"较集中"|"有限"|"不足";
   warnings:string[];
-  ruleVersion:"bazi-strength-adjudication-v1";
+  ruleVersion:"bazi-strength-adjudication-v2";
 }
 
 /**
@@ -87,6 +87,6 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport, commander?:Pic
       "未提供流派司令表时，月令分日司令保持未决；即使提供司令，也仍须审查合化、冲刑与寒暖燥湿。",
       "根气所在柱位与藏干层次不同，不能把每个藏干等量相加。"
     ],
-    ruleVersion:"bazi-strength-adjudication-v1"
+    ruleVersion:"bazi-strength-adjudication-v2"
   };
 }
