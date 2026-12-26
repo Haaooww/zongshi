@@ -50,7 +50,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
     uniqueDrain.length?"有根的泄耗克制天干："+uniqueDrain.join("、")+"。":"暂未发现透干且在地支有同干根气的泄耗克制力量。"
   ];
   const counterEvidence:string[]=[];
-  if(monthCommandUnresolved) counterEvidence.push("四季交界土月的分日司令未定，月令力量暂不裁定。");
+  if(monthCommandUnresolved) counterEvidence.push("月支多藏干的分日司令未定，月令力量暂不裁定。");
   else if(monthSupport) counterEvidence.push("月令扶助日主，不能仅因财官食伤出现便断身弱。");
   else counterEvidence.push("月令不扶日主，须提高对根气与透干扶助的审查。");
   if(dayMasterRootPillars.length>=2) counterEvidence.push("日主在多个地支有同类根气，不能轻率按无根论。");
