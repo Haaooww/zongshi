@@ -27,7 +27,7 @@
 | 月令司令 | `bazi-month-commander.ts` | 明确指定司令藏干并记录来源；支持以交节后时长匹配外部提供的门派分日司令表，覆盖不足时拒绝推断 |
 | 综合报告 | `bazi-master-engine.ts` | 十神分布、格局候选、喜用方向、生活领域白话解释；汇入纳音、神煞和专题证据 |
 | 关系与旬空 | `bazi-relationship-audit.ts` | 四柱关系网、完整/不完整三合三会三刑、重复地支、半合半会、日支与旬空 |
-| 大运 | `bazi-luck-cycles.ts` / `bazi-decade-reading.ts` | 大运干支序列、每步起止交运时间与十神主题 |
+| 大运 | `bazi-luck-cycles.ts` / `bazi-decade-reading.ts` | 大运干支序列、每步起止交运时间、十神主题与原局触发审计 |
 | 流年 | `bazi-annual-flow.ts` | 按目标日期与当年立春自动定流年，流年十神、干支关系及交运时刻定位大运 |
 | 岁运触发 | `bazi-flow-trigger-audit.ts` | 原局—大运—流年/月/日伏吟、岁运并临、天克地冲候选，以及流入干支补齐三合三会三刑的动态结构审计 |
 | 流月 | `bazi-monthly-flow.ts` | 依节气换月，分析流月与原局关系 |
