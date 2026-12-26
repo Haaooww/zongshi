@@ -203,7 +203,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   }
   const elementCirculation=auditBaziElementCirculation(report);
   const illnessMedicine=auditBaziIllnessMedicine(report,strengthAdjudication,climateAudit,elementCirculation);
-  const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,illnessMedicine,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit}} as BaziMasterReading;
+  const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,illnessMedicine,domainAudit,naYin,shenSha,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
   if((crossSchoolAudit.conflictingCandidates.length||crossSchoolAudit.disagreementDetails.length)&&usefulElements.primaryDirection!=="调候优先复核") {
     usefulElements.primaryDirection="多路并存，暂不定";
