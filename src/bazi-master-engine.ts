@@ -3,6 +3,7 @@ import { compareBaziSchools, type BaziCrossSchoolAudit } from "./bazi-cross-scho
 import { auditBaziSpecialPatterns, type BaziSpecialPatternAudit } from "./bazi-special-pattern-audit";
 import { adjudicateBaziPatterns, type BaziPatternAdjudication } from "./bazi-pattern-adjudication";
 import { adjudicateBaziStrength, type BaziStrengthAdjudication } from "./bazi-strength-adjudication";
+import { auditBaziClimate, type BaziClimateAudit } from "./bazi-climate-audit";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod, type TenGod } from "./bazi-foundation";
 import { STEM_ELEMENT, type Stem, type Branch, type Element } from "./five-elements";
@@ -56,7 +57,7 @@ export interface BaziMasterReading {
   elementCirculation: BaziElementCirculationAudit;
   crossSchoolAudit: BaziCrossSchoolAudit;
   usefulElements: BaziUsefulElementDossier;
-  climate: { season: string; signals: string[]; notes: string[] };
+  climate: { season: string; signals: string[]; notes: string[]; audit:BaziClimateAudit };
   domains: BaziDomainReading[];
   integratedNarrative: string[];
   warnings: string[];
@@ -142,11 +143,8 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   });
 
   const season=SEASON[monthBranch];
-  const climateSignals:string[]=[];
-  if(["冬","冬末土"].includes(season)&&visibleElementCounts.火+hiddenElementCounts.火===0) climateSignals.push("寒局缺少明显火暖线索");
-  if(["夏","夏末土"].includes(season)&&visibleElementCounts.水+hiddenElementCounts.水===0) climateSignals.push("热局缺少明显水润线索");
-  if(["秋","秋末土"].includes(season)&&visibleElementCounts.水+hiddenElementCounts.水===0) climateSignals.push("秋燥润泽线索不足");
-  if(climateSignals.length===0) climateSignals.push("未发现单一缺项即可定论的调候信号");
+  const climateAudit=auditBaziClimate(report);
+  const climateSignals=climateAudit.signals;
   const usefulElements:BaziUsefulElementDossier;
   if(strength==="偏弱倾向") {
     usefulElements={primaryDirection:"扶抑候选",favourableCandidates:unique([dmElement,...ELEMENT_ORDER.filter(e=>ELEMENT_GENERATES[e]===dmElement)]),cautionCandidates:unique([ELEMENT_GENERATES[dmElement],ELEMENT_CONTROLS[dmElement],...ELEMENT_ORDER.filter(e=>ELEMENT_CONTROLS[e]===dmElement)]),rationale:["若身弱路线成立，通常先考察能生扶日主的印星与同类比劫。","仍需检查扶助是否造成寒湿、燥热或破坏格局。"],unresolved:["先复核月令司令与日主通根，再决定扶抑优先级。"]};
@@ -188,7 +186,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     usefulElements.unresolved.push("先完成特殊格局、月令司令与合化审查，再决定是否适用普通扶抑取用。");
   }
   const elementCirculation=auditBaziElementCirculation(report);
-  const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
+  const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
   const integratedNarrative=[
     "命局以日主"+dm+"（"+dmElement+"）为分析中心；四柱、藏干、十神和月令证据已分别列出。",
@@ -207,7 +205,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     sexContext:options.sex??"未指定",
     strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,
     tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,usefulElements,
-    climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]},
+    climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit},
     domains,integratedNarrative,
     warnings:[
       "本报告是传统子平命理规则的可解释研究输出，不是统计学验证的命运预测。",
