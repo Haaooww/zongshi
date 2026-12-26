@@ -20,7 +20,7 @@ export function auditBaziLifeDomains(report:BaziAnalysisReport,sex?:"男"|"女")
   const p=c[key],label=LABELS[key],god=tenGod(dm,p.stem);
   const rooted=KEYS.some(rootKey=>HIDDEN_STEMS[c[rootKey].branch].some(h=>h.stem===p.stem));
   inventory[god].visible++;if(rooted)inventory[god].rootedVisible++;
-  evidence.push({pillar:label,location:"天干",tenGod:god,element:STEM_ELEMENT[p.stem],visible:true,rooted,note:label+"天干"+p.stem+"为"+god+(rooted+"透干有根"):"透干未见同干根气"});
+  evidence.push({pillar:label,location:"天干",tenGod:god,element:STEM_ELEMENT[p.stem],visible:true,rooted,note:label+"天干"+p.stem+"为"+god+(rooted?"，透干有根。":"，透干未见同干根气。")});
   for(const h of HIDDEN_STEMS[p.branch]){const hg=tenGod(dm,h.stem);inventory[hg].hidden++;evidence.push({pillar:label,location:p.branch+"藏"+h.stem+"（"+h.role+"）",tenGod:hg,element:h.element,visible:false,rooted:true,note:label+p.branch+"藏"+h.stem+"（"+h.role+"）为"+hg+"。"});}
  }
  const total=(g:TenGod)=>inventory[g].visible+inventory[g].hidden;
