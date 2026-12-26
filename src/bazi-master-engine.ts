@@ -1,3 +1,4 @@
+import { analyzeBaziMonthCommander, type BaziMonthCommanderReport } from "./bazi-month-commander";
 import { auditBaziElementCirculation, type BaziElementCirculationAudit } from "./bazi-element-circulation";
 import { compareBaziSchools, type BaziCrossSchoolAudit } from "./bazi-cross-school-audit";
 import { auditBaziSpecialPatterns, type BaziSpecialPatternAudit } from "./bazi-special-pattern-audit";
@@ -44,7 +45,7 @@ export interface BaziDomainReading {
 }
 export interface BaziMasterReading {
   engineId: "zongshi-bazi-master";
-  version: "0.5.0";
+  version: "0.7.0";
   profile: "traditional-synthesis-evidence-first-v1";
   headline: string;
   beginnerSummary: { overall:string; opportunities:string[]; cautions:string[]; nextSteps:string[] };
@@ -52,6 +53,7 @@ export interface BaziMasterReading {
   sexContext: "男" | "女" | "未指定";
   strength: { conclusion: BaziStrengthConclusion; evidenceFor: string[]; evidenceAgainst: string[]; explanation: string };
   strengthAdjudication: BaziStrengthAdjudication;
+  monthCommander?: BaziMonthCommanderReport;
   tenGodDossier: Record<TenGod, { visible: number; hidden: number; plainMeaning: string; evidence: BaziEvidenceItem[] }>;
   patternCandidates: BaziPatternCandidate[];
   specialPatterns: BaziSpecialPatternAudit;
@@ -92,7 +94,7 @@ function unique<T>(items:T[]):T[] { return [...new Set(items)]; }
  * It deliberately reports competing pattern/useful-element hypotheses rather than
  * turning a few element counts into a deterministic destiny verdict.
  */
-export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:"男"|"女"}={}): BaziMasterReading {
+export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:"男"|"女";monthCommanderStem?:Stem;monthCommanderSource?:string}={}): BaziMasterReading {
   const chart=report.chart;
   const dm=chart.day.stem as Stem;
   const dmElement=STEM_ELEMENT[dm];
@@ -120,7 +122,8 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const outputGods:TenGod[]=["食神","伤官"];
   const wealthGods:TenGod[]=["正财","偏财"];
   const authorityGods:TenGod[]=["正官","七杀"];
-  const strengthAdjudication=adjudicateBaziStrength(report);
+  const monthCommander=options.monthCommanderStem?analyzeBaziMonthCommander({chart:report.chart,commanderStem:options.monthCommanderStem,sourceLabel:options.monthCommanderSource??""}):undefined;
+  const strengthAdjudication=adjudicateBaziStrength(report,monthCommander);
   const strength:BaziStrengthConclusion=strengthAdjudication.verdict;
   const evidenceFor=strengthAdjudication.reasoning.filter(x=>x.includes("季节本身提供")||x.includes("同五行根气")||x.includes("透出扶助"));
   const evidenceAgainst=[
@@ -179,7 +182,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   domains.find(x=>x.domain==="学习能力")!.evidence.push("印星侧重吸收与积累，食伤侧重练习、表达和成果输出；需观察两者能否衔接。");
   domains.find(x=>x.domain==="家庭人际")!.evidence.push("年柱"+chart.year.ganzhi+"可作为早期家庭与外部环境的传统观察点；时柱"+chart.hour.ganzhi+"可作后期规划与子女议题的观察点，均非事实判定。");
   const specialPatterns=auditBaziSpecialPatterns(report);
-  const patternAdjudication=adjudicateBaziPatterns(report);
+  const patternAdjudication=adjudicateBaziPatterns(report,monthCommander);
   const specialPatternSignals=specialPatterns.candidates.filter(x=>x.status==="出现排查条件");
   const adjudicatedSpecialSignals=patternAdjudication.specialPatternCandidates.filter(x=>x.status==="出现部分条件");
   if(specialPatternSignals.length||adjudicatedSpecialSignals.length) {
@@ -225,6 +228,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit},
     domains,integratedNarrative,
     warnings:[
+      ...(monthCommander?monthCommander.warnings:["未提供经核验的分日司令资料，月令多藏干仍按候选并列，不擅自猜测司令。"]),
       "本报告是传统子平命理规则的可解释研究输出，不是统计学验证的命运预测。",
       "月令本气、中气、余气均已逐项审查透干与根气；尚未按出生后交节时长和门派表自动裁定分日司令，格局和喜用神因此只作候选。",
       "节气采用离线低精度太阳视黄经近似；时区、出生地点经度及真太阳时输入不准确时，年柱、月柱、日柱或时柱可能发生变化。"
