@@ -32,7 +32,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
     const branch=c[key].branch as Branch;
     return HIDDEN_STEMS[branch].some(h=>h.element===dmElement||generates(h.element,dmElement));
   }).map(key=>labels[key]);
-  const visibleSupportStems=keys.map(key=>c[key].stem as Stem).filter(stem=>{
+  const visibleSupportStems=keys.filter(key=>key!=="day").map(key=>c[key].stem as Stem).filter(stem=>{
     const god=tenGod(dm,stem);
     return ["比肩","劫财","正印","偏印"].includes(god);
   });
