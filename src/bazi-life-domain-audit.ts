@@ -1,6 +1,6 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod, type TenGod } from "./bazi-foundation";
-import { branchPairRelations, STEM_ELEMENT, controls, type Branch, type Element } from "./five-elements";
+import { branchPairRelations, STEM_ELEMENT, type Branch, type Element } from "./five-elements";
 
 export type BaziLifeDomain = "事业"|"财务"|"婚姻关系"|"学习进修"|"家庭父母"|"同辈合作";
 export interface BaziDomainEvidence { pillar:string; location:string; tenGod:TenGod; element:Element; visible:boolean; rooted:boolean; note:string; }
@@ -36,7 +36,6 @@ export function auditBaziLifeDomains(report:BaziAnalysisReport,sex?:"男"|"女")
  const wealthStore=WEALTH_TOMB[wealthElement];
  const storePositions=KEYS.filter(k=>c[k].branch===wealthStore).map(k=>LABELS[k]);
  const study=evidence.filter(x=>["正印","偏印","食神","伤官"].includes(x.tenGod));
- const familyGods:TenGod[]=sex==="男"?["正印","偏印","正财"]:sex==="女"?["正印","偏印","正财"]:["正印","偏印","正财"];
  const peers=evidence.filter(x=>["比肩","劫财"].includes(x.tenGod));
  const make=(domain:BaziLifeDomain,headline:string,supportiveEvidence:string[],pressureEvidence:string[],interactionEvidence:string[],practicalQuestions:string[],boundary:string):BaziDomainAuditItem=>({domain,headline,supportiveEvidence,pressureEvidence,interactionEvidence,practicalQuestions,boundary});
  const domains:BaziDomainAuditItem[]=[
