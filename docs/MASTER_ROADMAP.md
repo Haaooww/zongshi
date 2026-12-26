@@ -220,3 +220,90 @@
 
 ## 8. 不属于产品承诺的内容
 传统术数的象征解释不构成科学预测、医疗、法律、投资或其他专业意见。涉及健康、财务、法律、安全等高风险问题时，应用应明确边界并引导用户使用合适的专业服务。
+
+
+## 9. Batch development update (2026-12-24; not yet regression-verified)
+
+The following implementation work is staged on the `core-engine-batch` branch and must not be marked VERIFIED until the consolidated CI and device acceptance pass:
+
+- Liuyao branch interaction network: preserves original line, transformed line, month and day source identities; reports pair relations and complete three-branch groups.
+- Liuyao integrated analysis orchestrator: combines the existing strength, moving-line, advance/retreat, hidden/flying-line and branch-network layers into a versioned report without manufacturing a single 吉凶 score.
+- Useful-god candidate resolution: multiple same-kin lines require explicit source and position; manual visible-line and hidden-line selection are supported; invalid selections fail closed.
+- Liuyao casting UI: displays branch interaction audit and exposes manual useful-god candidate selection.
+- BaZi integrated foundation analysis: combines explicit-Jie four-pillar calculation with ten-god/hidden-stem analysis and four-pillar branch interactions.
+- Regression fixtures have been added for the new modules, including all 144 month/day branch combinations. They are pending the next consolidated test run by design.
+
+Current batch state: IMPLEMENTING / TESTING PENDING. The current app release remains the last successful main-branch APK until this batch is merged and a new standalone APK passes the full release gate.
+
+
+## 10. Core engine expansion batch (2026-12-24; verification pending)
+
+Additional code staged after the previous batch note:
+
+- Liuyao environment audit: month/day branch pair relations, explicit void flags and five-element tomb-branch candidates are reported separately. It does not infer 暗动、日破、入墓成立、合绊 or final 吉凶.
+- The integrated Liuyao report now includes the environment audit, and the casting UI displays each line's flags and tomb-candidate note.
+- Xiao Liu Ren now has an explicit profile-driven calculator. Start palace, direction and month counting origin are supplied as versioned inputs; the legacy common method remains unchanged.
+- Da Liu Ren now has a first auditable plate layer: fixed earth plate, 月将加时 heaven-plate rotation and explicitly supplied 贵人 branch / general direction. Month-general derivation, day/night 贵人 selection, 四课 and 三传 remain unsupported; this is not a complete Da Liu Ren chart.
+- BaZi foundation analysis now includes the common yang-forward / yin-reverse 十二长生 mapping and the five 天干五合 pair labels. Combination labels do not imply successful 合化.
+- New regression fixtures cover these additions and are pending the consolidated test/typecheck run.
+
+Status remains IMPLEMENTING / TESTING PENDING. No APK has been generated from this branch. The last successful main-branch standalone APK remains the only release candidate until the consolidated release gate is green.
+
+- Da Liu Ren was extended with the twelve 中气 → 月将 lookup, common day/night 贵人 mapping, and a four-lessons calculator using an explicit ten-stem 寄宫 table. The four-lessons layer only labels 上克下 / 下贼上 candidates; it does not select 三传.
+- The Da Liu Ren screen now exposes the plate and four-lessons foundation for manual, auditable input. The current UI deliberately requires the user to supply the month general, nobleman branch, direction, day stem and day branch.
+
+
+## 11. Continued core expansion (2026-12-24; verification pending)
+
+- Mei Hua Yi Shu numeric engine: upper/lower trigram by modulo-eight, moving line modulo-six, original/mutual/changed hexagrams, body/use assignment and five-element relation. UI tab added. Time-based input conversion, external response, seasonal strength and timing judgement remain separate work.
+- BaZi luck-cycle sequence: ten-year stem/branch progression and yang/yin year-stem + sex direction rule. Integrated as an optional analysis layer only when the caller supplies externally verified start age/time. The engine does not derive 起运 age from unverified solar-term timestamps.
+- Da Liu Ren: explicit initial-transmission input now produces the middle and final transmission through the current heaven plate. This is a transparent transmission chain, not an automatic 初传 selection engine.
+- Xiao Liu Ren configurable start palace and forward/reverse counting are now wired into the app screen.
+- Regression fixtures added for Mei Hua's 8×8×6 input combinations, BaZi luck-cycle direction/sequence, and Da Liu Ren explicit three-transmission propagation.
+- All additions remain IMPLEMENTING / TESTING PENDING until the consolidated CI run and device acceptance pass.
+
+- Zi Wei Dou Shu foundation: added lunar-month/hour-derived 命宫 and 身宫, twelve palace branch layout, and 五虎遁 palace stems; exposed as a dedicated app screen. Star placement, bureau, four transformations and luck limits are not yet implemented.
+
+- Backtest metrics foundation: preregistered binary forecasts now have accuracy, Brier score, log loss, climatology baseline skill and calibration bins; invalid timestamps, duplicate IDs and hindsight-ordered outcomes are rejected. This is an evaluation utility, not evidence that any metaphysical method is accurate.
+
+- Qi Men Dun Jia foundation: explicit 阳遁/阴遁 and 1–9 局 input now builds the nine-palace 地盘三奇六仪 rotation, with a dedicated app screen. It intentionally does not infer 局数 or fabricate 天盘九星、八门、八神、值符值使.
+
+- Case review lifecycle: actual outcomes append timestamped review history without rewriting the original prediction or calculation snapshot; empty and pre-registration review timestamps are rejected. The case UI now records append-only review entries.
+- Liuyao casting now accepts local cast time and an explicit midnight / Zi-hour day rollover convention; both are persisted into case snapshots for later reproducibility. Timezone conversion and true solar time remain separate calendar work.
+
+## 12. Consolidated verification gate
+
+Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao Liu Ren, Da Liu Ren, Mei Hua Yi Shu, Zi Wei palace layout, Qi Men earth plate, case lifecycle and backtest metrics. The complete batch remains unverified. Do not merge or publish an APK until unit tests, typecheck, standalone release bundle check and real-device acceptance are all green.
+
+- AI gateway foundation: added a consent-gated HTTPS client contract, bearer-token support, structured answer/provenance parsing, explicit guardrails that AI cannot alter engine calculations, and request timeout/cancellation. It is not live-connected until a trusted gateway endpoint and credential are configured; no API key is embedded in the APK.
+
+## Latest core-engine continuation (2026-12-24; verification pending)
+- Added an integrated Liuyao extended-dynamics audit: quiet line + day clash is classified conservatively as 暗动候选 / 日破候选 / 旬空受冲待辨 according to the configured seasonal strength evidence; single-line and whole-chart 伏吟/反吟 are surfaced as structural candidates only.
+- Added BaZi day-master support evidence inventory: visible stems and hidden stems are kept separate; same-element and resource evidence and roots are listed without arbitrary strength scores or forced 身强/身弱 labels.
+- Added conservative Da Liu Ren 初传 handling for unambiguous single 下贼上 (重审) and single 上克下 (元首) cases. Multiple candidates, mixed conflict and no-ke-zei cases remain explicitly deferred to special methods; the UI exposes this decision and only offers the unique candidate as a reviewable choice.
+- Added `docs/CORE_COMPLETENESS_MATRIX.md` to list completed foundations and outstanding core work honestly.
+- CI/APK workflow changed to manual-only triggering. No intermediate APK should be generated for each source commit; the complete batch will be verified and packaged once at the end.
+
+- Additional rule audit corrections: Liuyao tomb candidates now check whether month/day arrives at the line element's tomb branch (rather than incorrectly comparing the line's own branch to its tomb branch); BaZi support/resource and control directions use the canonical generating/controlling relations; Da Liu Ren 重审 uses the lower offending branch, while 元首 uses the upper controlling branch. Regression cases were added for these boundaries. These changes are not yet run through the final batch CI.
+
+
+## 13. Additional rule-library expansion (2026-12-24; verification pending)
+- Zi Wei Dou Shu: added the commonly used ten-stem birth-year 四化 lookup table (化禄、化权、化科、化忌). It returns the four star names and an explicit school/version label; it does not claim star placement or reuse birth-year transformations for decade/year layers.
+- Xiao Liu Ren: added a six-palace interpretation lexicon with general, people, travel and dispute domains, plus explicit method boundaries. This is a traditional symbolic lexicon, not a probability model.
+- These are incremental engine libraries, not completion of either discipline. They remain IMPLEMENTING until the consolidated regression and rule-source review.
+
+
+## 14. Continued development batch (2026-12-24; verification deferred)
+- Liuyao: added an interaction candidate audit for 六合/六冲 among lines, against month/day branches, and between original and changed branches. It is integrated into the unified Liuyao report and records moving/void evidence while deferring conditional 合绊/冲散 judgement.
+- Da Liu Ren: added 比用 polarity filtering for homogeneous 克/贼 candidate sets, plus an adapter from the four-lessons report. Mixed candidate types and non-unique matches remain explicitly unresolved.
+- BaZi: added explicit 月令司令-stem audit, including hidden-stem role, ten-god mapping and 透干 evidence. The caller must supply the commander stem and source; no unverified 分日司令 table is assumed.
+- Qi Men: added an eight-spirit arrangement layer from an explicitly supplied 值符 palace and dun direction. Center-palace寄宫 must be explicit.
+- Source and test fixtures are committed to the batch branch. Per the current development instruction, test execution, bug-fixing passes and APK builds are deferred to the consolidated milestone.
+
+
+## 15. Further core expansion (2026-12-24; verification intentionally deferred)
+- Zi Wei: added a structured fourteen-main-star reference catalog (five-element attribution, star-system grouping, neutral keywords and analysis prompts) and twelve-palace opposite/trine relationship index. Actual star placement remains a separate astronomical/calendar-sensitive calculation.
+- Qi Men: added eight-door arrangement from explicit 值使门 and palace; added palace/star/door five-element relation audit for an already assembled plate.
+- Da Liu Ren: added 旬空 and 驿马 auxiliary calculation based on a supplied sexagenary day-cycle index and day branch.
+- BaZi: existing bazi-luck-cycles.ts already calculates directional decade pillars and derives direction from year-stem polarity and sex; no duplicate module was added. Starting age remains caller-supplied.
+- No tests, type checks, bug-fix pass or APK build were run in this batch, as requested.

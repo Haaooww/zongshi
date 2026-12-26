@@ -1,0 +1,268 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { analyzeLiuYao } from "./liuyao-analysis";
+import { buildLiuYaoChart } from "./liuyao";
+import { allHexagrams } from "./hexagrams";
+import { interpretLiuYaoForUser } from "./liuyao-master-interpretation";
+
+test("master interpretation explains why it refuses to judge an ambiguous useful god", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母"
+  });
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.equal(reading.status,"NEEDS_MORE_EVIDENCE");
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.headline,/多个相关对象/);
+  assert.match(reading.plainAnswer,/多个可能代表/);
+  assert.doesNotMatch(reading.plainAnswer,/寅|木|明爻|伏神|妻财|官鬼|父母|兄弟|子孙/);
+  assert.ok(reading.why.some(line=>line.includes("世爻")));
+  assert.ok(reading.practicalGuidance.length >= 2);
+});
+
+test("master interpretation produces a readable, evidence-linked answer after explicit useful-god selection", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母",
+    selectedCandidate: {source:"明爻",position:6}
+  });
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.ok(["偏向有利","偏向受阻","吉凶参半","暂不能定"].includes(reading.verdict));
+  assert.match(reading.plainAnswer,/这次求职/);
+  assert.ok(reading.why.some(line=>line.includes("主用神")));
+  assert.ok(reading.practicalGuidance.length>0);
+  assert.ok(reading.limitations.length>0);
+});
+
+
+test("master interpretation refuses to invent a verdict when the question is blank", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母",
+    selectedCandidate: {source:"明爻",position:6}
+  });
+  const reading = interpretLiuYaoForUser({question:"   ",category:"求职",analysis});
+  assert.equal(reading.status,"NEEDS_MORE_EVIDENCE");
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.headline,/写清楚/);
+});
+
+test("seasonal 旺 alone does not force a favorable verdict", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母",
+    selectedCandidate: {source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "旺";
+  usefulLine.supportSignals = ["月令季节强度 旺"];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  analysis.roleEvidence!.entries = [];
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.plainAnswer,/还不能可靠地断定成败/);
+  // Month 旺 and month generating the line are two descriptions of the same
+  // month influence, not two independent confirmations.
+  usefulLine.supportSignals = ["月令五行 我生"];
+  const monthOnlyReading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.equal(monthOnlyReading.verdict,"暂不能定");
+});
+
+test("void is retained as a condition, not treated as automatic failure", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅", dayBranch: "子", selectedKin: "父母",
+    selectedCandidate: {source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "旺";
+  usefulLine.supportSignals = ["月令五行 我生"];
+  usefulLine.pressureSignals = [];
+  usefulLine.voidState = "静空";
+  usefulLine.conditionalSignals = ["静空：旬空条件待辨"];
+  analysis.roleEvidence!.entries = [];
+  const reading = interpretLiuYaoForUser({question:"这份工作能否录取？",category:"求职",analysis});
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.opposingEvidence.join("、"),/暂时未落实|出空|填实/);
+});
+
+test("master interpretation can resolve a manually selected hidden-line useful god", () => {
+  const bits: Record<string,string> = {"乾":"111","兑":"110","离":"101","震":"100","巽":"011","坎":"010","艮":"001","坤":"000"};
+  const chart = allHexagrams()
+    .map(hex => buildLiuYaoChart(bits[hex.lower] + bits[hex.upper], bits[hex.lower] + bits[hex.upper], "甲", 0))
+    .find(item => item.hiddenLines.length > 0);
+  assert.ok(chart);
+  const hidden = chart.hiddenLines[0];
+  const analysis = analyzeLiuYao({
+    chart, monthBranch:"寅", dayBranch:"子", selectedKin:hidden.kin,
+    selectedCandidate:{source:"伏神",position:hidden.position}
+  });
+  assert.equal(analysis.usefulGod?.status,"READY");
+  const hiddenEvidence = analysis.roleEvidence?.entries.find(entry =>
+    entry.source === "伏神" && entry.position === hidden.position && entry.role === "用神"
+  );
+  const fuShenEntry = analysis.fuShen.entries.find(entry => entry.position === hidden.position);
+  assert.ok(hiddenEvidence);
+  assert.ok(fuShenEntry);
+  assert.equal(hiddenEvidence.seasonalStrength,fuShenEntry.hidden.seasonalStrength);
+  assert.equal(hiddenEvidence.monthDayEvidence[1],"月令"+fuShenEntry.hidden.monthElementRelation);
+  assert.equal(hiddenEvidence.voidState,chart.voidBranches.includes(hidden.branch)?"静空":"不空");
+  const reading = interpretLiuYaoForUser({
+    question:"这件事后续还有机会吗？",category:"其他",analysis
+  });
+  assert.ok(reading.why.some(line => line.includes("主用神为第" + hidden.position + "爻")));
+  assert.doesNotMatch(reading.plainAnswer,/找不到对应爻位/);
+});
+
+test("a moving taboo line that is strengthened is counted as opposing evidence", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  const taboo = analysis.roleEvidence?.entries.find(entry => entry.role === "忌神" && entry.source === "明爻");
+  assert.ok(usefulLine);
+  assert.ok(taboo);
+  usefulLine.seasonalStrength = "休";
+  usefulLine.supportSignals = [];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  taboo.seasonalStrength = "旺";
+  taboo.movementEvidence = ["回头生"];
+  const reading = interpretLiuYaoForUser({question:"这件事能否顺利？",category:"其他",analysis});
+  assert.equal(reading.verdict,"偏向受阻");
+  assert.match(reading.opposingEvidence.join("、"),/造成阻碍的因素.*变化后反而得到帮助/);
+});
+
+test("month/day support on the original line contributes to the main judgement", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  const original = analysis.roleEvidence?.entries.find(entry => entry.role === "原神" && entry.source === "明爻");
+  assert.ok(usefulLine);
+  assert.ok(original);
+  usefulLine.seasonalStrength = "休";
+  usefulLine.supportSignals = ["日辰五行 同我"];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  for (const entry of analysis.roleEvidence!.entries) {
+    entry.seasonalStrength = "休";
+    entry.movementEvidence = [];
+    entry.monthDayEvidence = [];
+  }
+  original.monthDayEvidence = ["月令我生"];
+  const reading = interpretLiuYaoForUser({question:"这件事能否推进？",category:"其他",analysis});
+  assert.equal(reading.verdict,"偏向有利");
+  assert.match(reading.supportiveEvidence.join("、"),/帮助这件事的力量.*当月环境得到帮助/);
+});
+
+test("independent day support corroborated by month-season strength resolves a favorable trend", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "旺";
+  usefulLine.supportSignals = ["日辰五行 同我"];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  analysis.roleEvidence!.entries = [];
+  const reading = interpretLiuYaoForUser({question:"这次求职有机会吗？",category:"求职",analysis});
+  assert.equal(reading.verdict,"偏向有利");
+  assert.match(reading.plainAnswer,/目前偏向有利/);
+});
+
+test("mixed month/day evidence remains visible even when void is unresolved", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.supportSignals = ["月令五行 我生"];
+  usefulLine.pressureSignals = ["日辰五行克爻"];
+  usefulLine.voidState = "静空";
+  usefulLine.conditionalSignals = ["静空：旬空条件待辨"];
+  analysis.roleEvidence!.entries = [];
+  const reading = interpretLiuYaoForUser({question:"这次求职有机会吗？",category:"求职",analysis});
+  assert.equal(reading.verdict,"吉凶参半");
+  assert.match(reading.plainAnswer,/利弊并存/);
+});
+
+test("month/day pressure on the taboo line contributes to the main judgement", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  const taboo = analysis.roleEvidence?.entries.find(entry => entry.role === "忌神" && entry.source === "明爻");
+  assert.ok(usefulLine);
+  assert.ok(taboo);
+  usefulLine.seasonalStrength = "休";
+  usefulLine.supportSignals = [];
+  usefulLine.pressureSignals = ["日辰五行克爻"];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  for (const entry of analysis.roleEvidence!.entries) {
+    entry.seasonalStrength = "休";
+    entry.movementEvidence = [];
+    entry.monthDayEvidence = [];
+  }
+  taboo.monthDayEvidence = ["月令我克"];
+  const reading = interpretLiuYaoForUser({question:"这件事能否推进？",category:"其他",analysis});
+  assert.equal(reading.verdict,"偏向受阻");
+  assert.match(reading.opposingEvidence.join("、"),/造成阻碍的因素.*当月环境受到压制/);
+});
+
+test("beginner report uses topic-specific everyday language while retaining auditable technical reasoning", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const reading = interpretLiuYaoForUser({
+    question:"这次面试有机会录取吗？",category:"求职",analysis
+  });
+  assert.match(reading.plainAnswer,/这次求职/);
+  assert.doesNotMatch(reading.plainAnswer,/用神|月令|日辰|旺相|旬空/);
+  assert.ok(reading.why.some(line=>line.includes("主用神")));
+  assert.ok(reading.supportiveEvidence.every(line=>!/(用神|月令|日辰|回头生|回头克)/.test(line)));
+});
+
+test("uncertain verdict still explains the actual helpful and adverse signals in beginner language", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch:"寅", dayBranch:"子", selectedKin:"父母",
+    selectedCandidate:{source:"明爻",position:6}
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "旺";
+  usefulLine.supportSignals = ["月令五行 我生"];
+  usefulLine.pressureSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  const reading = interpretLiuYaoForUser({question:"这次求职有机会吗？",category:"求职",analysis});
+  assert.equal(reading.verdict,"暂不能定");
+  assert.match(reading.plainAnswer,/这次求职/);
+  assert.match(reading.plainAnswer,/有利线索/);
+  assert.match(reading.plainAnswer,/不利线索/);
+  assert.match(reading.plainAnswer,/卦象中代表核心事项的线索，落在从下往上第6条线上/);
+  assert.match(reading.plainAnswer,/目前没有明显发动的爻/);
+  assert.doesNotMatch(reading.plainAnswer,/用神|月令|日辰|旬空/);
+  assert.match(reading.headline,/暂时无法定成败/);
+});

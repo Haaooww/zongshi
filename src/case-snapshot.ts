@@ -2,7 +2,7 @@ import { BRANCHES } from "./five-elements";
 
 export interface CaseSnapshotBase {
   originalBits: string; changedBits: string; lineValues: number[]; movingLines: number[];
-  dayGanzhi?: string; engineVersion: "three-coin-0.2.0"; naJiaVersion: "na-jia-0.1.0";
+  dayGanzhi?: string; castTime?: string; dayBoundary?: "midnight" | "zi-hour"; engineVersion: "three-coin-0.2.0"; naJiaVersion: "na-jia-0.1.0";
 }
 export interface CaseSnapshotV1 extends CaseSnapshotBase { schemaVersion: 1; }
 export interface CaseSnapshotV2 extends CaseSnapshotBase {
@@ -12,7 +12,7 @@ export interface CaseSnapshotV2 extends CaseSnapshotBase {
 export type CaseSnapshot = CaseSnapshotV1 | CaseSnapshotV2;
 export interface CreateCaseSnapshotInput {
   originalBits: string; changedBits: string; lineValues: number[]; movingLines: number[];
-  dayGanzhi?: string; castDate: string; monthBranch?: string; dayBranch?: string;
+  dayGanzhi?: string; castDate: string; castTime?: string; dayBoundary?: "midnight" | "zi-hour"; monthBranch?: string; dayBranch?: string;
   strengthRuleVersion: string; calendarRuleVersion?: string;
 }
 export function createCaseSnapshot(input: CreateCaseSnapshotInput): CaseSnapshotV2 {
@@ -45,6 +45,8 @@ export function createCaseSnapshot(input: CreateCaseSnapshotInput): CaseSnapshot
   if (input.movingLines.length !== expectedMoving.length || input.movingLines.some((position, index) => position !== expectedMoving[index])) {
     throw new Error("案例快照动爻位置与六次爻值不一致");
   }
+  if (input.castTime !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(input.castTime)) throw new Error("案例快照起卦时间必须为 HH:mm");
+  if (input.dayBoundary !== undefined && input.dayBoundary !== "midnight" && input.dayBoundary !== "zi-hour") throw new Error("案例快照日界规则无效");
   if (input.monthBranch !== undefined && !BRANCHES.includes(input.monthBranch as any)) throw new Error("案例快照月建必须是有效地支");
   if (input.dayBranch !== undefined && !BRANCHES.includes(input.dayBranch as any)) throw new Error("案例快照日支必须是有效地支");
   if (input.dayGanzhi !== undefined) {
@@ -58,6 +60,8 @@ export function createCaseSnapshot(input: CreateCaseSnapshotInput): CaseSnapshot
     ...(input.dayGanzhi ? { dayGanzhi: input.dayGanzhi } : {}),
     engineVersion: "three-coin-0.2.0", naJiaVersion: "na-jia-0.1.0",
     castDate: input.castDate,
+    ...(input.castTime ? { castTime: input.castTime } : {}),
+    ...(input.dayBoundary ? { dayBoundary: input.dayBoundary } : {}),
     ...(input.monthBranch ? { monthBranch: input.monthBranch } : {}),
     ...(input.dayBranch ? { dayBranch: input.dayBranch } : {}),
     strengthRuleVersion: input.strengthRuleVersion,

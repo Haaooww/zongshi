@@ -14,6 +14,7 @@ export interface NaJiaLine {
   shi: boolean;
   ying: boolean;
   changing: boolean;
+  yang?: boolean;
   sixGod?: SixGod;
   void?: boolean;
   changedStem?: string;
@@ -110,7 +111,7 @@ export function buildLiuYaoChart(bitsBottomToTop: string, changedBitsBottomToTop
       ...(dayStem !== undefined ? { sixGod: sixGods[(godStart[dayStem] + index) % 6] } : {}),
       ...(dayCycleIndex !== undefined ? { void: voidBranches.includes(branch) } : {}),
       shi: index + 1 === shiPosition, ying: index + 1 === yingPosition,
-      changing,
+      changing, yang: bitsBottomToTop[index] === "1",
       ...(changing ? { changedStem: changedPair.stem, changedBranch, changedElement, changedKin: sixKin(palaceElement, changedElement) } : {})
     };
   });
