@@ -17,10 +17,11 @@
 | 藏干十神 | `bazi-foundation.ts` | 藏干层次、十神关系 |
 | 十二长生 | `bazi-twelve-growth.ts` | 日主在四支的十二长生状态 |
 | 干支关系 | `bazi-stem-relations.ts` / `five-elements.ts` | 天干五合、地支刑冲合害破、三合三会 |
-| 五行流通 | `bazi-element-circulation.ts` | 五行分布、克战关系与通关中介候选 |
+| 五行流通 | `bazi-element-circulation.ts` | 五行分布、克战关系与通关中介候选；区分透干/本气根较强线索与普通藏干弱线索 |
 | 特殊格局筛查 | `bazi-special-pattern-audit.ts` | 建禄、羊刃、从势、化气等候选筛查 |
 | 格局证据裁定 | `bazi-pattern-adjudication.ts` | 月令藏干逐项透干/根气、正格候选条件、从格/专旺/化气初筛、争合与化神环境审计 |
 | 多流派比较 | `bazi-cross-school-audit.ts` | 扶抑、调候、格局、通关、病药分轨对照 |
+| 调候证据 | `bazi-climate-audit.ts` | 按季节、火水透干、本气根与反向线索做寒暖燥湿初筛，不直接定用神 |
 | 案例快照 | `bazi-case-snapshot.ts` / `bazi-case-lifecycle.ts` | 锁定原始命盘与规则版本，追加实际结果复盘 |
 | 旺衰证据 | `bazi-strength-audit.ts` / `bazi-strength-adjudication.ts` | 独立根气、透干、月令与有根泄耗力量条件裁定；边界盘保留交错 |
 | 月令司令 | `bazi-month-commander.ts` | 明确指定司令藏干并记录来源，不猜测分日司令 |
