@@ -19,6 +19,7 @@ export interface BaZiLuckCycle {
   startAgeYears: number;
   endAgeYears: number;
   startAt?: string;
+  endAt?: string;
 }
 export interface BaZiLuckCycleReport {
   direction: LuckCycleDirection;
@@ -44,15 +45,28 @@ export function calculateBaZiLuckCycles(input: BaZiLuckCycleInput): BaZiLuckCycl
   const step = direction === "顺行" ? 1 : -1;
   const stemIndex = STEMS.indexOf(input.monthPillar.stem);
   const branchIndex = BRANCHES.indexOf(input.monthPillar.branch);
+  const addCalendarYears=(instant:string,years:number):string=>{
+    const d=new Date(Date.parse(instant));
+    const month=d.getUTCMonth(),day=d.getUTCDate();
+    d.setUTCDate(1);
+    d.setUTCFullYear(d.getUTCFullYear()+years);
+    d.setUTCMonth(month);
+    const lastDay=new Date(Date.UTC(d.getUTCFullYear(),month+1,0)).getUTCDate();
+    d.setUTCDate(Math.min(day,lastDay));
+    return d.toISOString();
+  };
   const cycles = Array.from({length:count}, (_,i) => {
     const offset = step * (i + 1);
+    const cycleStartAt=input.startAt?addCalendarYears(input.startAt,i*10):undefined;
+    const cycleEndAt=input.startAt?addCalendarYears(input.startAt,(i+1)*10):undefined;
     return {
       index:i+1,
       stem:STEMS[(stemIndex + offset + 10) % 10],
       branch:BRANCHES[(branchIndex + offset + 12) % 12],
       startAgeYears:input.startAgeYears + i*10,
       endAgeYears:input.startAgeYears + (i+1)*10,
-      ...(input.startAt ? {startAt:input.startAt} : {})
+      ...(cycleStartAt ? {startAt:cycleStartAt} : {}),
+      ...(cycleEndAt ? {endAt:cycleEndAt} : {})
     };
   });
   return {
@@ -60,7 +74,8 @@ export function calculateBaZiLuckCycles(input: BaZiLuckCycleInput): BaZiLuckCycl
     ruleVersion:"bazi-luck-cycle-directional-sequence-v1",
     warnings:[
       "顺逆按年干阴阳与男女规则计算；若采用其他流派，请建立独立规则版本。",
-      "起运年龄与交运时刻没有在本函数推算，必须由节气精确时刻、出生时刻、时区及流派换算规则提供。",
+      "起运年龄与首步交运时刻必须由节气精确时刻、出生时刻、时区及流派换算规则提供；后续大运交界按公历十年周年递推。",
+      "如输入含时区偏移，递推以该时刻换算后的 UTC 绝对时刻计算；本函数不管理 IANA 地区时区的历史夏令时切换。",
       "大运序列仅是干支推排，不等于大运吉凶或流年应事判断。"
     ]
   };
