@@ -1,4 +1,4 @@
-import { STEMS, BRANCHES, STEM_ELEMENT, type Stem, type Branch, type Element } from "./five-elements";
+import { STEMS, BRANCHES, type Stem, type Branch, type Element } from "./five-elements";
 import type { BaziAnalysisReport, BaziPillarKey } from "./bazi-analysis";
 
 const NAYIN:readonly {name:string;element:Element}[]=[
