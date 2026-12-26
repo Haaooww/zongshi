@@ -310,3 +310,67 @@ export function resolveDaLiuRenInitialTransmission(
   warnings:["四课未发现直接克贼；需继续判断遥克、昴星、别责、八专等法。"]
  };
 }
+
+
+export interface DaLiuRenVerifiedZhongqiInstant {
+  term: DaLiuRenMonthGeneralTerm;
+  timestampMs: number;
+  /** Human-readable authoritative almanac / ephemeris source identifier. */
+  source: string;
+}
+export interface DaLiuRenDateMonthGeneralResolution {
+  occupancyTimeMs: number;
+  effectiveZhongqi: DaLiuRenVerifiedZhongqiInstant;
+  nextZhongqi?: DaLiuRenVerifiedZhongqiInstant;
+  monthGeneral: Branch;
+  ruleVersion: "daliuren-month-general-by-verified-zhongqi-v1";
+  trace: string[];
+  warnings: string[];
+}
+/**
+ * Resolves 月将 from a verified 中气 instant table. The app supplies the
+ * ephemeris data; this function never fabricates solar-term timestamps.
+ * The latest 中气 at or before the occupation instant governs the 月将.
+ */
+export function resolveDaLiuRenMonthGeneralAt(
+  occupancyTimeMs: number,
+  verifiedZhongqi: readonly DaLiuRenVerifiedZhongqiInstant[]
+): DaLiuRenDateMonthGeneralResolution {
+  if (!Number.isFinite(occupancyTimeMs)) throw new Error("占测时间必须是有效时间戳");
+  if (verifiedZhongqi.length < 2) throw new Error("至少需要两条相邻的已核验中气时刻，才能确认交接区间");
+  const sorted = [...verifiedZhongqi].sort((a, b) => a.timestampMs - b.timestampMs);
+  for (let i = 0; i < sorted.length; i++) {
+    const item = sorted[i];
+    if (!Number.isFinite(item.timestampMs)) throw new Error("中气时间戳无效");
+    if (!item.source.trim()) throw new Error("每条中气记录必须注明历表来源");
+    if (!Object.prototype.hasOwnProperty.call(MONTH_GENERAL_BY_TERM, item.term)) throw new Error("中气名称无效");
+    if (i > 0 && sorted[i - 1].timestampMs === item.timestampMs) throw new Error("中气时间戳重复，无法判断交接顺序");
+  }
+  let effectiveIndex = -1;
+  for (let i = 0; i < sorted.length; i++) {
+    if (sorted[i].timestampMs <= occupancyTimeMs) effectiveIndex = i;
+    else break;
+  }
+  if (effectiveIndex < 0) throw new Error("提供的中气数据未覆盖占测时间之前的最近一次交节，请补充更早的历表记录");
+  const effectiveZhongqi = sorted[effectiveIndex];
+  const nextZhongqi = sorted[effectiveIndex + 1];
+  const monthGeneral = MONTH_GENERAL_BY_TERM[effectiveZhongqi.term];
+  return {
+    occupancyTimeMs,
+    effectiveZhongqi,
+    ...(nextZhongqi ? { nextZhongqi } : {}),
+    monthGeneral,
+    ruleVersion: "daliuren-month-general-by-verified-zhongqi-v1",
+    trace: [
+      "占测时刻按传入的绝对时间戳比较，不使用设备当前时区猜测交节先后。",
+      `最近一次已发生中气为${effectiveZhongqi.term}，历表来源：${effectiveZhongqi.source}。`,
+      `按中气配月将规则，当前月将为${monthGeneral}。`,
+      ...(nextZhongqi ? [`下一中气为${nextZhongqi.term}，来源：${nextZhongqi.source}。`] : [])
+    ],
+    warnings: [
+      "本函数只负责按已核验中气时刻查表；历表数据的精度、时区标注与来源真实性由数据提供方负责。",
+      "占测时刻恰逢中气交接前后时，应保留时间精度并核对原始历表，不得把日期级数据当成分钟级数据。",
+      "月将配中气规则存在门派口径差异；当前采用雨水亥、春分戌、谷雨酉、小满申、夏至未、大暑午、处暑巳、秋分辰、霜降卯、小雪寅、冬至丑、大寒子的配置。"
+    ]
+  };
+}
