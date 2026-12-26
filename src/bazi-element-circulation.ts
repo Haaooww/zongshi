@@ -33,12 +33,14 @@ export function auditBaziElementCirculation(report:BaziAnalysisReport):BaziEleme
     const mediator=GENERATES[controller];
     if(present(controller)&&present(controlled)) {
       const mediatorPresent=present(mediator);
+      const mediatorVisible=visible[mediator].length>0;
+      const mediatorPrincipalRoot=hidden[mediator].some(location=>location.includes("（本气）"));
       controlConflicts.push({
-        controller,controlled,mediator,mediatorPresent,mediatorVisible:visible[mediator].length>0,
-        status:mediatorPresent?"有通关候选":"通关线索不足",
+        controller,controlled,mediator,mediatorPresent,mediatorVisible,mediatorPrincipalRoot,
+        status:mediatorVisible||mediatorPrincipalRoot?"有较强通关线索":mediatorPresent?"有弱通关线索":"通关线索不足",
         evidence:[
           controller+"克"+controlled+"的五行关系在命局元素中均有出现。",
-          mediatorPresent?mediator+"可作为"+controller+"生"+mediator+"、"+mediator+"生"+controlled+"的通关候选。":"未见明显"+mediator+"中介五行，当前通关线索不足。"
+          mediatorVisible?mediator+"有天干透出，具备较直接的通关候选。":mediatorPrincipalRoot?mediator+"在地支本气有根，存在较强通关线索。":mediatorPresent?mediator+"仅见藏干线索，尚不能视为有力通关。":"未见明显"+mediator+"中介五行，当前通关线索不足。"
         ]
       });
     }
