@@ -25,7 +25,6 @@ export function auditBaziIllnessMedicine(
 ):BaziIllnessMedicineAudit {
  const illnesses:BaziIllnessMedicineAudit["illnessCandidates"]=[];
  const medicines:BaziIllnessMedicineAudit["medicineCandidates"]=[];
- const dm=report.chart.day.stem;
  const dmElement=report.strengthEvidence.dayMasterElement;
  if(strength.verdict==="偏弱倾向") {
   illnesses.push({name:"日主承载能力可能不足",severity:"重点复核",evidence:[...strength.reasoning],counterEvidence:[...strength.counterEvidence]});
@@ -50,12 +49,12 @@ export function auditBaziIllnessMedicine(
  }
  for(const conflict of circulation.controlConflicts.filter(x=>x.status==="通关线索不足")) {
   illnesses.push({name:conflict.controller+"克"+conflict.controlled+"而中介不足",severity:"次要线索",evidence:conflict.evidence,counterEvidence:[]});
-  medicines.push({element:conflict.mediator,route:"通关",reason:conflict.controller+"与"+conflict.controlled+"均见，"+conflict.mediator+"中介线索不足，可列为通关待查方向。",conditions:["中介必须有透干或可靠根气，并能连接两端。"],risks:["五行出现不等于通关成功；位置、旺衰、合冲和制化可能使路线失效。"]});
+  medicines.push({element:conflict.mediator,route:"通关",reason:conflict.controller+"与"+conflict.controlled+"均见，但目前"+conflict.mediator+"中介线索不足；这里只记录理论上的通关待查方向，不代表命局已有通关，也不构成机械补入该五行的建议。",conditions:["先确认该中介在原局或岁运中是否透干、有根，并能实际连接生克两端。","还须核对中介是否被合绊、冲坏、受制，及其出现时是否破坏原有格局。"],risks:["中介当前缺失时，不能把它直接写成已经存在的药神。","五行出现不等于通关成功；位置、旺衰、合冲和制化可能使路线失效。"]});
  }
  const uniqueMedicines=medicines.filter((x,i,a)=>a.findIndex(y=>y.element===x.element&&y.route===x.route)===i);
  return {
   illnessCandidates:illnesses,medicineCandidates:uniqueMedicines,
-  rejectedShortcuts:["不把缺失五行直接当病神或药神。","不把日主强弱标签单独当作病因。","不把五行相克关系直接当作需要补入的通关药。","没有分日司令、格局和合化证据时，不宣布唯一用神。"],
+  rejectedShortcuts:["不把缺失五行直接当病神或药神。","不把日主强弱标签单独当作病因。","不把五行相克关系直接当作需要补入的通关药；中介缺失只列理论待查方向。","没有分日司令、格局和合化证据时，不宣布唯一用神。"],
   synthesis:illnesses.length?"先按证据列出可能失衡点，再检验候选药路是否有根、有力、无明显反伤；目前不宣布唯一药神。":"目前没有足够证据锁定主要病点，保留多路线复核，不为凑结论而造病。",
   warnings:["病药法各家取法差异较大；本模块是透明的初筛账本，不冒称完整古法病药裁定。","候选药路必须结合月令司令、格局、旺衰、调候、合化及岁运验证，不能替代完整命理判断。"],
   ruleVersion:"bazi-illness-medicine-evidence-v1"
