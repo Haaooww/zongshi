@@ -22,7 +22,7 @@ function validIso(value:string):boolean { return !Number.isNaN(Date.parse(value)
 export function createBaziCaseSnapshot(input:{
   id:string;createdAt:string;birthDate:string;birthTime:string;timezoneOffsetMinutes:number;longitudeDegrees?:number;
   placeLabel?:string;timeBasis:"civil"|"true-solar";dayBoundary:"midnight"|"zi-hour";sex:"男"|"女";
-  solarTerms:{lichunAt:string;previousJie:{name:string;at:string;monthBranch:string};nextJie:{name:string;at:string;monthBranch:string};source:"offline-ephemeris"|"manual-verified"};trueSolarTime?:TrueSolarTimeReport;analysis:BaziAnalysisReport;master:BaziMasterReading;startAgeYears:number;startAtLocal?:string;
+  solarTerms:{lichunAt:string;previousJie:{name:string;at:string;monthBranch:string};nextJie:{name:string;at:string;monthBranch:string};source:"offline-ephemeris"|"manual-verified"|"manual-input"};trueSolarTime?:TrueSolarTimeReport;analysis:BaziAnalysisReport;master:BaziMasterReading;startAgeYears:number;startAtLocal?:string;
 }):BaziCaseSnapshot {
   if(!input.id.trim()||!validIso(input.createdAt)) throw new Error("八字案例编号或创建时间无效");
   if(!/^\d{4}-\d{2}-\d{2}$/.test(input.birthDate)||!/^\d{2}:\d{2}$/.test(input.birthTime)) throw new Error("出生日期或时间格式无效");
