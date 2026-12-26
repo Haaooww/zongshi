@@ -142,10 +142,10 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     return {
       name:god+"格候选"+(hidden.role==="本气"?"（月令本气）":"（月令藏干）"),
       monthHiddenStem:hidden.stem,tenGod:god,
-      status:visible?"条件未齐":"仅作候选",
+      status:monthCommander?.commanderStem===hidden.stem?(visible?"有初步条件":"条件未齐"):(visible?"条件未齐":"仅作候选"),
       reasons:[
         "月令"+monthBranch+"藏"+hidden.stem+"（"+hidden.role+"），以日主"+dm+"换算为"+god+"。",
-        visible?"对应十神在天干有透出线索。":"四柱天干未见该司令十神透出。"
+        monthCommander?.commanderStem===hidden.stem?"已按"+monthCommander.sourceLabel+"核定为当前分日司令。":visible?"对应十神在天干有透出线索。":"四柱天干未见该司令十神透出。"
       ],
       missingChecks:["出生时刻距交节的日数与分日司令深浅","司令是否得根、是否透干及是否受制","全局是否受到合化、冲克、制化","是否符合所选门派的成格条件","是否存在从格、化气、专旺等特殊格局"]
     } as BaziPatternCandidate;
