@@ -28,7 +28,7 @@ export interface BaZiLuckCycle {
 export interface BaZiLuckCycleReport {
   direction: LuckCycleDirection;
   cycles: BaZiLuckCycle[];
-  ruleVersion: "bazi-luck-cycle-directional-sequence-v1";
+  ruleVersion: "bazi-luck-cycle-directional-sequence-v2";
   warnings: string[];
 }
 export function determineLuckCycleDirection(yearStem: Stem, sex: LuckCycleSex): LuckCycleDirection {
@@ -89,7 +89,7 @@ export function calculateBaZiLuckCycles(input: BaZiLuckCycleInput): BaZiLuckCycl
   });
   return {
     direction, cycles,
-    ruleVersion:"bazi-luck-cycle-directional-sequence-v1",
+    ruleVersion:"bazi-luck-cycle-directional-sequence-v2",
     warnings:[
       "顺逆按年干阴阳与男女规则计算；若采用其他流派，请建立独立规则版本。",
       "起运年龄与首步交运时刻必须由节气精确时刻、出生时刻、时区及流派换算规则提供；后续大运交界按公历十年周年递推。",
