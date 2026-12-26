@@ -47,7 +47,8 @@ export function interpretBaziQuestion(question:string,reading:BaziMasterReading,
  const allTopics=unique([selected,...topics]);
  const matched=TOPIC_RULES.find(rule=>rule.topic===selected);
  const evidence=matched?.domain?reading.domainAudit.domains.find(x=>x.domain===matched.domain):undefined;
- const timing=allTopics.includes("流年应期")||!!parseTimeIntent(q);
+ const timeIntent=parseTimeIntent(q);
+ const timing=allTopics.includes("流年应期")||!!timeIntent;
  const supportiveEvidence=unique(allTopics.flatMap(topic=>{const d=TOPIC_RULES.find(x=>x.topic===topic)?.domain;return d?reading.domainAudit.domains.find(x=>x.domain===d)?.supportiveEvidence??[]:[];}));
  const pressureEvidence=unique(allTopics.flatMap(topic=>{const d=TOPIC_RULES.find(x=>x.topic===topic)?.domain;return d?reading.domainAudit.domains.find(x=>x.domain===d)?.pressureEvidence??[]:[];}));
  const realityChecks=unique(allTopics.flatMap(topic=>{const d=TOPIC_RULES.find(x=>x.topic===topic)?.domain;return d?reading.domainAudit.domains.find(x=>x.domain===d)?.practicalQuestions??[]:[];}));
@@ -68,7 +69,7 @@ export function interpretBaziQuestion(question:string,reading:BaziMasterReading,
  ];
  return {question:q,followUpContext:previousQuestions.slice(-5),topics:allTopics,topic:selected,...(evidence?{matchedDomain:evidence.domain}:{}),
   directAnswer:evidence?"优先从「"+evidence.domain+"」切入，同时保留其他识别到的主题："+allTopics.join("、")+"。命盘提供结构线索，不是事件保证。":timing?"这是时间窗口问题。必须指定目标日期并联动大运、流年、流月，不能仅凭本命盘指定必然应期。":"这是综合问题。先核对日主承载、月令格局、调候与多流派分歧，再逐项检查对应领域。",
-  supportiveEvidence,pressureEvidence,realityChecks,nextAnalysis:unique(nextAnalysis),evidenceExplanations,timeIntent:parseTimeIntent(q),
+  supportiveEvidence,pressureEvidence,realityChecks,nextAnalysis:unique(nextAnalysis),evidenceExplanations,...(timeIntent?{timeIntent}:{}),
   confidenceBoundary:["主题识别采用可解释关键词规则，支持多主题并允许用户手动纠正；仍可能漏掉隐喻或复杂语义。","本报告只读取当前命盘已有证据，不读取其他用户私人对话，也不宣称经过用户数据库统计。","命理解释不是统计学概率，不保证现实事件；医疗、法律、投资等问题必须以专业意见和现实资料为准。"],
   ruleVersion:"bazi-question-reading-v2"
  };
