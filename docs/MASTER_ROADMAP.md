@@ -329,3 +329,8 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - Added a complete 60-cycle NaYin lookup and an auxiliary eight-category ShenSha audit (天乙、文昌、禄神、羊刃、驿马、桃花、华盖、将星) that preserves whether the lookup basis is day stem, year branch or day branch.
 - App now displays decade transition boundaries, uses the selected target date/time for Lichun-aware annual flow, and shows domain evidence, NaYin and ShenSha auxiliary layers.
 - All changes are IMPLEMENTING / TESTING PENDING by explicit instruction. No test, typecheck, build or APK was run. The next consolidated pass must validate formulas, edge dates, source profiles, type integration and the Android screen before any release claim.
+
+
+- Further BaZi refinement: day-master roots are now separated into 本气根、中气根、余气根 instead of treating all hidden-stem appearances as equivalent; the conservative strength verdict uses stronger root combinations and retains weak-root evidence as a caution. Engine/rule versions were bumped so snapshots can distinguish the revised judgement logic.
+- Added a local birth-time/Jie adapter for school-specific 分日司令 profiles, so a future verified profile can be called with the user's date/time directly rather than requiring callers to calculate elapsed milliseconds themselves.
+- Case snapshots now retain the approximate local transition instant and optional commander source/profile provenance in the canonical input record.
