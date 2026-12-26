@@ -2,6 +2,7 @@ import { auditBaziElementCirculation, type BaziElementCirculationAudit } from ".
 import { compareBaziSchools, type BaziCrossSchoolAudit } from "./bazi-cross-school-audit";
 import { auditBaziSpecialPatterns, type BaziSpecialPatternAudit } from "./bazi-special-pattern-audit";
 import { adjudicateBaziPatterns, type BaziPatternAdjudication } from "./bazi-pattern-adjudication";
+import { adjudicateBaziStrength, type BaziStrengthAdjudication } from "./bazi-strength-adjudication";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod, type TenGod } from "./bazi-foundation";
 import { STEM_ELEMENT, type Stem, type Branch, type Element } from "./five-elements";
@@ -47,6 +48,7 @@ export interface BaziMasterReading {
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
   sexContext: "男" | "女" | "未指定";
   strength: { conclusion: BaziStrengthConclusion; evidenceFor: string[]; evidenceAgainst: string[]; explanation: string };
+  strengthAdjudication: BaziStrengthAdjudication;
   tenGodDossier: Record<TenGod, { visible: number; hidden: number; plainMeaning: string; evidence: BaziEvidenceItem[] }>;
   patternCandidates: BaziPatternCandidate[];
   specialPatterns: BaziSpecialPatternAudit;
@@ -111,38 +113,14 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     }
   }
 
-  const supportGods:TenGod[]=["比肩","劫财","正印","偏印"];
   const outputGods:TenGod[]=["食神","伤官"];
   const wealthGods:TenGod[]=["正财","偏财"];
   const authorityGods:TenGod[]=["正官","七杀"];
-  const support=allEvidence.filter(x=>supportGods.includes(x.tenGod));
-  const drain=allEvidence.filter(x=>[...outputGods,...wealthGods,...authorityGods].includes(x.tenGod));
-  const roots=allEvidence.filter(x=>x.element===dmElement&&x.role!=="天干透出");
-  const monthRelation=report.strengthEvidence.monthSeasonRelation;
-  const monthSupport=monthRelation==="得令同气"||monthRelation==="月令生扶";
-  const hasStrongRoot=roots.some(x=>x.role==="地支本气")||roots.filter(x=>x.role==="地支中气").length>=2;
-  const hasVisibleSupport=support.some(x=>x.role==="天干透出");
-  const evidenceFor:string[]=[];
-  const evidenceAgainst:string[]=[];
-  if(monthSupport) evidenceFor.push("月令对日主有直接帮助（"+monthRelation+"）。");
-  else evidenceAgainst.push("月令未直接扶助日主（"+monthRelation+"），需检查其他根气与透干。");
-  if(hasStrongRoot) evidenceFor.push("地支中存在日主同五行根气，不是完全无根。");
-  else evidenceAgainst.push("日主同类根气偏少或不显，根基需要重点核查。");
-  if(hasVisibleSupport) evidenceFor.push("天干可见同类或印星支持。");
-  else evidenceAgainst.push("天干表层缺少明显同类或印星透出。");
-  if(support.some(x=>x.role==="地支本气")) evidenceFor.push("至少一处地支本气直接提供同类或印星支持，根气层次值得重视。");
-  if(drain.some(x=>x.role==="天干透出")) evidenceAgainst.push("食伤、财星或官杀有天干透出，需核实其是否得根并形成实际作用。");
-  const positiveSignals=(monthSupport?1:0)+(hasStrongRoot?1:0)+(hasVisibleSupport?1:0);
-  const negativeSignals=(!monthSupport?1:0)+(!hasStrongRoot?1:0)+(!hasVisibleSupport?1:0);
-  let strength:BaziStrengthConclusion="证据交错，暂不定";
-  if(positiveSignals===3&&!drain.some(x=>x.role==="天干透出")) strength="偏旺倾向";
-  else if(negativeSignals===3) strength="偏弱倾向";
-  else strength="证据交错，暂不定";
-  const strengthExplanation=strength==="偏旺倾向"?"月令、根气与透干的扶助证据相对完整，但仍需检验合化、冲刑、司令深浅和格局。":
-    strength==="偏弱倾向"?"月令、根气与透干的支持均较有限，泄耗克制线索相对突出；仍须检查暗根、调候和特殊格局。":
-    strength==="中和倾向"?"扶助与泄耗证据暂时接近，不能单凭五行数量决定旺衰。":
-    "不同层面的证据互有矛盾，暂不强定身强或身弱；保留两套推演路线。";
-
+  const strengthAdjudication=adjudicateBaziStrength(report);
+  const strength:BaziStrengthConclusion=strengthAdjudication.verdict;
+  const evidenceFor=strengthAdjudication.reasoning.filter(x=>x.includes("季节本身提供")||x.includes("同五行根气")||x.includes("透出扶助"));
+  const evidenceAgainst=strengthAdjudication.counterEvidence;
+  const strengthExplanation=strengthAdjudication.reasoning.join(" ");
   const monthBranch=chart.month.branch as Branch;
   const patternCandidates:BaziPatternCandidate[]=HIDDEN_STEMS[monthBranch].map(hidden=>{
     const god=tenGod(dm,hidden.stem);
@@ -192,7 +170,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const specialPatterns=auditBaziSpecialPatterns(report);
   const patternAdjudication=adjudicateBaziPatterns(report);
   const elementCirculation=auditBaziElementCirculation(report);
-  const provisionalReading={patternAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
+  const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
   const integratedNarrative=[
     "命局以日主"+dm+"（"+dmElement+"）为分析中心；四柱、藏干、十神和月令证据已分别列出。",
@@ -205,11 +183,11 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   ];
 
   return {
-    engineId:"zongshi-bazi-master",version:"0.3.0",profile:"traditional-synthesis-evidence-first-v1",
+    engineId:"zongshi-bazi-master",version:"0.4.0",profile:"traditional-synthesis-evidence-first-v1",
     headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
-    strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},
+    strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},strengthAdjudication,
     tenGodDossier:dossier,patternCandidates,specialPatterns,patternAdjudication,elementCirculation,crossSchoolAudit,usefulElements,
     climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]},
     domains,integratedNarrative,
@@ -220,7 +198,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     ],
     limitations:[
       "已加入节气与真太阳时离线近似计算，但尚未接入权威天文历表、历史时区数据库、夏令时与高纬度特殊日照数据。",
-      "已加入月令格局透干/根气账本、从格/专旺/化气初筛及合化条件审查；完整门派格局成立规则、调候古法、病药法和多流派优先级仍未完成。",
+      "已加入独立旺衰条件裁定、月令格局透干/根气账本、从格/专旺/化气初筛及合化条件审查；完整门派格局成立规则、调候古法、病药法和多流派优先级仍未完成。",
       "大运起运年龄仍依赖精确节气距离及所选流派换算，不能由默认年龄替代。",
       "流年、流月、流日已加入原局干支触发审计；岁运并临、伏吟及刑冲会合只作关系提示，完整反吟规则、力量裁定、喜忌应事与精确应期仍需专门引擎。"
     ]
