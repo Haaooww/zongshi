@@ -1,5 +1,5 @@
 import type { BaziAnalysisReport, BaziPillarKey } from "./bazi-analysis";
-import { STEMS, type Stem, type Branch } from "./five-elements";
+import { type Stem, type Branch } from "./five-elements";
 
 export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星";
 export interface BaziShenShaHit {name:BaziShenShaName;targetPillar:BaziPillarKey;targetBranch:Branch;basis:"日干"|"年支"|"日支";basisValue:string;note:string;}
