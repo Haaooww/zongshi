@@ -56,7 +56,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
       activeLuckCycle={index:cycle.index,pillar:luckStem+luckBranch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,...(cycle.startAtLocal?{startAt:cycle.startAtLocal}:{}),...(cycle.endAtLocal?{endAt:cycle.endAtLocal}:{}),tenGod:tenGod(chart.day.stem,luckStem),yearLuckRelation:yearLuckRelation.length?yearLuckRelation:["当前未触发已编码的大运流年直接关系"]};
     }
   }
-  if(luckCycles&&!activeLuckCycle&&targetAt&&Number.isFinite(Date.parse(targetAt))&&/(Z|[+-]\\d{2}:\\d{2})$/.test(targetAt)&&luckCycles.cycles.some(x=>x.startAt&&x.endAt)) {
+  if(luckCycles&&!activeLuckCycle&&targetAt&&Number.isFinite(Date.parse(targetAt))&&/(Z|[+-]\d{2}:\d{2})$/.test(targetAt)&&luckCycles.cycles.some(x=>x.startAt&&x.endAt)) {
     const targetMs=Date.parse(targetAt);
     const cycle=luckCycles.cycles.find(x=>x.startAt&&x.endAt&&targetMs>=Date.parse(x.startAt)&&targetMs<Date.parse(x.endAt));
     if(cycle) {
