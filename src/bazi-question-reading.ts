@@ -27,7 +27,7 @@ const TOPIC_RULES:Array<{topic:BaziQuestionTopic;keywords:string[];domain?:BaziD
  {topic:"合作人际",domain:"同辈合作",keywords:["合作","合伙","朋友","同事","人际","伙伴","团队","合约","分账"]},
  {topic:"流年应期",keywords:["今年","明年","后年","未来","几年","何时","什么时候","几时","哪一年","哪月","时机","应期","大运","流年","流月"]}
 ];
-const unique=(items:string[])=>[...new Set(items)];
+const unique=<T,>(items:T[]):T[]=>[...new Set(items)];
 function parseTimeIntent(q:string):BaziQuestionReading["timeIntent"] {
  const range=q.match(/(20\d{2})\s*(?:年?\s*(?:到|至|—|－|-))\s*(20\d{2})/);
  if(range) return {kind:"range",startYear:Number(range[1]),endYear:Number(range[2]),raw:range[0]};
