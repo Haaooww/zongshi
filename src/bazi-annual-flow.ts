@@ -44,7 +44,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
   }
   const hiddenTenGods=HIDDEN_STEMS[branch].map(x=>x.stem+"（"+tenGod(chart.day.stem,x.stem)+"）");
   let activeLuckCycle:BaziAnnualFlowReport["activeLuckCycle"];
-  if(luckCycles&&targetAtLocal&&/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(targetAtLocal)&&luckCycles.cycles.some(x=>x.startAtLocal&&x.endAtLocal)) {
+  if(luckCycles&&targetAtLocal&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(targetAtLocal)&&luckCycles.cycles.some(x=>x.startAtLocal&&x.endAtLocal)) {
     const cycle=luckCycles.cycles.find(x=>x.startAtLocal&&x.endAtLocal&&targetAtLocal>=x.startAtLocal&&targetAtLocal<x.endAtLocal);
     if(cycle) {
       const luckBranch=cycle.branch as Branch, luckStem=cycle.stem as Stem;
@@ -107,7 +107,7 @@ export function analyzeBaziAnnualFlowAtLocalTime(
  luckCycles?:BaZiLuckCycleReport,
  birthDate?:string
 ):BaziAnnualFlowReport {
- const match=/^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2})$/.exec(targetAtLocal);
+ const match=/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/.exec(targetAtLocal);
  if(!match) throw new Error("流年目标时刻必须为 YYYY-MM-DDTHH:mm");
  const solar=calculateAdjacentJieForBirth({date:match[1],time:match[2],timezoneOffsetMinutes});
  const afterLichun=targetAtLocal>=solar.lichun.at;
