@@ -4,6 +4,7 @@ import type { BaziDomainAuditItem } from "./bazi-life-domain-audit";
 export type BaziQuestionTopic = "事业发展"|"收入财富"|"婚恋关系"|"学业考试"|"家庭父母"|"合作人际"|"流年应期"|"综合";
 export interface BaziQuestionReading {
   question:string;
+  followUpContext:string[];
   topics:BaziQuestionTopic[];
   topic:BaziQuestionTopic;
   matchedDomain?:BaziDomainAuditItem["domain"];
@@ -38,7 +39,7 @@ function parseTimeIntent(q:string):BaziQuestionReading["timeIntent"] {
  return undefined;
 }
 /** Multi-intent deterministic routing. Users can override the primary topic explicitly. */
-export function interpretBaziQuestion(question:string,reading:BaziMasterReading,preferredTopic?:BaziQuestionTopic):BaziQuestionReading {
+export function interpretBaziQuestion(question:string,reading:BaziMasterReading,preferredTopic?:BaziQuestionTopic,previousQuestions:string[]=[]):BaziQuestionReading {
  const q=question.trim();
  if(!q) throw new Error("请先写下你最想问的八字问题。");
  const topics=TOPIC_RULES.filter(rule=>rule.keywords.some(word=>q.includes(word))).map(x=>x.topic);
@@ -51,6 +52,7 @@ export function interpretBaziQuestion(question:string,reading:BaziMasterReading,
  const pressureEvidence=unique(allTopics.flatMap(topic=>{const d=TOPIC_RULES.find(x=>x.topic===topic)?.domain;return d?reading.domainAudit.domains.find(x=>x.domain===d)?.pressureEvidence??[]:[];}));
  const realityChecks=unique(allTopics.flatMap(topic=>{const d=TOPIC_RULES.find(x=>x.topic===topic)?.domain;return d?reading.domainAudit.domains.find(x=>x.domain===d)?.practicalQuestions??[]:[];}));
  const nextAnalysis:string[]=[];
+ if(previousQuestions.length) nextAnalysis.push("本次追问延续了此前 "+previousQuestions.length+" 条问题记录；系统仍以当前问题为主，不会把旧问题当成新的命盘事实。");
  if(timing) nextAnalysis.push("已识别时间意图。请在岁运时间轴指定目标年份/月份；系统应同时核对大运、流年、流月，不能仅凭本命盘断定应期。");
  if(allTopics.includes("事业发展")) nextAnalysis.push("区分求职、转职、升迁与创业，联动官杀、印星、食伤及目标岁运。");
  if(allTopics.includes("收入财富")) nextAnalysis.push("区分工资、经营、合作收益与资产积累；投资决策仍以现金流、合同和风险评估为准。");
@@ -64,7 +66,7 @@ export function interpretBaziQuestion(question:string,reading:BaziMasterReading,
   {title:"压力线索",meaning:"同一专题中可能形成限制、消耗或需要处理的结构。",supports:"提示现实中应优先核对的风险点。",doesNotProve:"不代表必然失败或关系破裂。"},
   {title:"现实核对",meaning:"把传统象义转换成可观察的现实问题。",supports:"帮助用户用合同、行动、沟通、成果等资料验证。",doesNotProve:"不能由命盘替代现实证据。"}
  ];
- return {question:q,topics:allTopics,topic:selected,...(evidence?{matchedDomain:evidence.domain}:{}),
+ return {question:q,followUpContext:previousQuestions.slice(-5),topics:allTopics,topic:selected,...(evidence?{matchedDomain:evidence.domain}:{}),
   directAnswer:evidence?"优先从「"+evidence.domain+"」切入，同时保留其他识别到的主题："+allTopics.join("、")+"。命盘提供结构线索，不是事件保证。":timing?"这是时间窗口问题。必须指定目标日期并联动大运、流年、流月，不能仅凭本命盘指定必然应期。":"这是综合问题。先核对日主承载、月令格局、调候与多流派分歧，再逐项检查对应领域。",
   supportiveEvidence,pressureEvidence,realityChecks,nextAnalysis:unique(nextAnalysis),evidenceExplanations,timeIntent:parseTimeIntent(q),
   confidenceBoundary:["主题识别采用可解释关键词规则，支持多主题并允许用户手动纠正；仍可能漏掉隐喻或复杂语义。","本报告只读取当前命盘已有证据，不读取其他用户私人对话，也不宣称经过用户数据库统计。","命理解释不是统计学概率，不保证现实事件；医疗、法律、投资等问题必须以专业意见和现实资料为准。"],
