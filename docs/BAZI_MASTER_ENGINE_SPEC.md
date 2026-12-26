@@ -29,7 +29,7 @@
 | 关系与旬空 | `bazi-relationship-audit.ts` | 四柱关系网、完整/不完整三合三会三刑、重复地支、半合半会、日支与旬空 |
 | 大运 | `bazi-luck-cycles.ts` / `bazi-decade-reading.ts` | 大运干支序列与各步十神主题 |
 | 流年 | `bazi-annual-flow.ts` | 流年十神、干支关系、大运流年关系候选 |
-| 岁运触发 | `bazi-flow-trigger-audit.ts` | 原局—大运—流年伏吟、岁运并临、干支冲合刑害等直接接触审计 |
+| 岁运触发 | `bazi-flow-trigger-audit.ts` | 原局—大运—流年伏吟、岁运并临、天克地冲候选，以及大运/流年补齐三合三会三刑的动态结构审计 |
 | 流月 | `bazi-monthly-flow.ts` | 依节气换月，分析流月与原局关系 |
 | 流日 | `bazi-daily-flow.ts` | 日界口径、流日十神和原局接触关系 |
 
