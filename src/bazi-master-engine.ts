@@ -201,7 +201,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     "五行流通审计："+elementCirculation.circulation+"；通关候选"+elementCirculation.controlConflicts.filter(x=>x.mediatorPresent).map(x=>x.mediator).join("、")+"。缺项不等于需要机械补五行。",
     "格局候选包括"+patternCandidates.map(x=>x.name).join("、")+"；月令透干与根气审查："+patternAdjudication.overall[1]+"；特殊格局筛查："+auditBaziSpecialPatterns(report).candidates.map(x=>x.name+"（"+x.status+"）").join("、")+"；尚未满足全部成格审查，暂不定格。"
   ];
-  const provisionalReading={elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
+  const provisionalReading={patternAdjudication,elementCirculation,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"]}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
   return {
     engineId:"zongshi-bazi-master",version:"0.3.0",profile:"traditional-synthesis-evidence-first-v1",
@@ -214,7 +214,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     domains,integratedNarrative,
     warnings:[
       "本报告是传统子平命理规则的可解释研究输出，不是统计学验证的命运预测。",
-      "月令本气、中气、余气均已列为格局候选，但尚未按节后日数自动推算分日司令；格局和喜用神因此只作候选。",
+      "月令本气、中气、余气均已逐项审查透干与根气；尚未按出生后交节时长和门派表自动裁定分日司令，格局和喜用神因此只作候选。",
       "节气采用离线低精度太阳视黄经近似；时区、出生地点经度及真太阳时输入不准确时，年柱、月柱、日柱或时柱可能发生变化。"
     ],
     limitations:[
