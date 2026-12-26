@@ -1,0 +1,56 @@
+import type { BaziAnalysisReport } from "./bazi-analysis";
+import type { Stem, Branch } from "./five-elements";
+import { branchPairRelations } from "./five-elements";
+import { stemPairRelation } from "./bazi-stem-relations";
+
+export interface BaziFlowPillar { stem:Stem; branch:Branch; name:string; }
+export interface BaziFlowTriggerAudit {
+  decade?:{pillar:string;triggers:string[]};
+  annual?:{pillar:string;triggers:string[]};
+  combinedTriggers:string[];
+  interpretation:string[];
+  warnings:string[];
+  ruleVersion:"bazi-flow-trigger-audit-v1";
+}
+
+/** Audits natal/decade/year contacts without converting a contact into a guaranteed event. */
+export function auditBaziFlowTriggers(report:BaziAnalysisReport, decade?:BaziFlowPillar, annual?:BaziFlowPillar):BaziFlowTriggerAudit {
+  const natal=[
+    {name:"年柱",stem:report.chart.year.stem as Stem,branch:report.chart.year.branch as Branch},
+    {name:"月柱",stem:report.chart.month.stem as Stem,branch:report.chart.month.branch as Branch},
+    {name:"日柱",stem:report.chart.day.stem as Stem,branch:report.chart.day.branch as Branch},
+    {name:"时柱",stem:report.chart.hour.stem as Stem,branch:report.chart.hour.branch as Branch}
+  ];
+  const inspect=(flow:BaziFlowPillar)=>{
+    const hits:string[]=[];
+    for(const p of natal){
+      if(p.stem===flow.stem&&p.branch===flow.branch) hits.push(p.name+"与流入干支相同，形成伏吟接触");
+      const relations=branchPairRelations(p.branch,flow.branch);
+      if(relations.length) hits.push(p.name+p.branch+"与"+flow.name+flow.branch+"："+relations.join("、"));
+      const combine=stemPairRelation(p.stem,flow.stem);
+      if(combine) hits.push(p.name+p.stem+"与"+flow.name+flow.stem+"天干五合候选（传统化"+combine.traditionalTransformationElement+"，未判合化）");
+    }
+    if(!hits.length) hits.push("未触发当前已编码的直接干支接触");
+    return hits;
+  };
+  const decadeTriggers=decade?inspect(decade):undefined;
+  const annualTriggers=annual?inspect(annual):undefined;
+  const combined:string[]=[];
+  if(decade&&annual){
+    if(decade.stem===annual.stem&&decade.branch===annual.branch) combined.push("大运与流年干支相同，形成岁运并临候选");
+    if(decade.branch===annual.branch) combined.push("大运与流年地支相同，重复强化同一支的主题线索");
+    const rel=branchPairRelations(decade.branch,annual.branch);
+    if(rel.length) combined.push("大运地支与流年地支："+rel.join("、"));
+    const stem=stemPairRelation(decade.stem,annual.stem);
+    if(stem) combined.push("大运天干与流年天干五合候选（传统化"+stem.traditionalTransformationElement+"，未判合化）");
+    if(decade.stem===annual.stem&&decade.branch===annual.branch) combined.push("岁运并临只代表干支重复接触，不自动等于吉或凶。");
+  }
+  const all=[...(decadeTriggers||[]),...(annualTriggers||[]),...combined];
+  const interpretation=[
+    decade?"大运接触："+decadeTriggers!.join("；"):"尚未提供当前大运干支。",
+    annual?"流年接触："+annualTriggers!.join("；"):"尚未提供流年干支。",
+    combined.length?"大运与流年之间另有："+combined.join("；"):"大运与流年之间未触发当前已编码的直接重复或组合关系。",
+    "同一关系落在不同柱位，传统取象重点不同；必须结合所问领域、原局强弱、喜忌与实际环境，不能见冲就断灾、见合就断喜。"
+  ];
+  return { ...(decade?{decade:{pillar:decade.stem+decade.branch,triggers:decadeTriggers!}}:{}), ...(annual?{annual:{pillar:annual.stem+annual.branch,triggers:annualTriggers!}}:{}),combinedTriggers:combined,interpretation,warnings:["伏吟、反吟、冲合刑害及岁运并临只作为触发关系，不是事件必然发生的证明。","本层仅计算已编码的干支直接关系；不自动给出具体应期，也不替代完整格局、喜用神审查。"],ruleVersion:"bazi-flow-trigger-audit-v1"};
+}
