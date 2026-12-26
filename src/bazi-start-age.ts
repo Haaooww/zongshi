@@ -17,7 +17,7 @@ export interface BaziStartAgeReport {
   startAgeYears: number;
   startAgeDisplay: string;
   startAtLocal: string;
-  ruleVersion: "bazi-start-age-three-days-one-year-v1";
+  ruleVersion: "bazi-start-age-three-days-one-year-v2";
   trace: string[];
   warnings: string[];
 }
@@ -52,7 +52,7 @@ export function calculateBaziStartAge(input:BaziStartAgeInput):BaziStartAgeRepor
   return {
     direction,referenceJieAt,distanceMilliseconds,distanceDays,startAgeYears,startAtLocal,
     startAgeDisplay:years+"年"+months+"个月"+Math.max(0,remainingDays)+"天（约）",
-    ruleVersion:"bazi-start-age-three-days-one-year-v1",
+    ruleVersion:"bazi-start-age-three-days-one-year-v2",
     trace:[
       "按年干阴阳与性别判为"+direction+"行。",
       "出生时刻："+input.birthAt+"；采用"+(direction==="顺行"?"下一节":"上一节")+"："+referenceJieAt+"。",
