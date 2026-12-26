@@ -1,3 +1,4 @@
+import type { BaziMonthCommanderReport } from "./bazi-month-commander";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod } from "./bazi-foundation";
 import { STEM_ELEMENT, type Branch, type Element, type Stem } from "./five-elements";
@@ -25,7 +26,7 @@ export interface BaziPatternAdjudication {
  * It intentionally does not guess 分日司令: a verified school-specific table
  * and exact elapsed time after Jie are prerequisites for that decision.
  */
-export function adjudicateBaziPatterns(report:BaziAnalysisReport):BaziPatternAdjudication {
+export function adjudicateBaziPatterns(report:BaziAnalysisReport, commander?:Pick<BaziMonthCommanderReport,"commanderStem"|"commanderRole"|"commanderTenGod"|"sourceLabel">):BaziPatternAdjudication {
   const c=report.chart, dm=c.day.stem as Stem;
   const pillars=[c.year,c.month,c.day,c.hour];
   const visible=pillars.map(p=>p.stem as Stem);
@@ -74,7 +75,7 @@ export function adjudicateBaziPatterns(report:BaziAnalysisReport):BaziPatternAdj
   return {
     monthCommandCandidates,regularPatternCandidates,specialPatternCandidates,transformationAudits:transformations,
     overall:[
-      "月令藏干已全部列出；目前没有权威分日司令表与出生后交节时长，故不擅自指定哪一干正在司令。",
+      commander?"已采用"+commander.sourceLabel+"核定的司令"+commander.commanderStem+"（"+commander.commanderRole+"，"+commander.commanderTenGod+"）；其余月令藏干仍保留为候选。":"月令藏干已全部列出；目前没有权威分日司令表与出生后交节时长，故不擅自指定哪一干正在司令。",
       regularPatternCandidates.some(x=>x.status==="证据较集中，仍待定格")?"至少有一个月令格局方向具备透干、根气的较集中证据，仍需审查司令和全局制化。":"月令格局尚未形成足够完整证据，保留多个候选，不强行取一个。",
       transformations.length?"天干五合已逐组检查化神环境；合绊与合化分开处理。":"当前四柱天干未触发已编码的五合关系。",
       "特殊格局只作排查，不因身弱、五行偏多或出现合局就直接认定。"
