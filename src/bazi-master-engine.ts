@@ -90,7 +90,7 @@ const SEASON: Record<Branch,string> = {
   申:"秋",酉:"秋",戌:"秋末土",亥:"冬",子:"冬",丑:"冬末土"
 };
 function blankGodRecord(): BaziMasterReading["tenGodDossier"] {
-  return Object.fromEntries(GODS.map(g => [g,{visible:0,hidden:0,plainMeaning:GOD_MEANING[g],evidence:[]}])) as BaziMasterReading["tenGodDossier"];
+  return Object.fromEntries(GODS.map(g => [g,{visible:0,hidden:0,plainMeaning:GOD_MEANING[g],evidence:[]}])) as unknown as BaziMasterReading["tenGodDossier"];
 }
 function addUnique(list:string[], value:string) { if(!list.includes(value)) list.push(value); }
 function unique<T>(items:T[]):T[] { return [...new Set(items)]; }
@@ -160,7 +160,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const season=SEASON[monthBranch];
   const climateAudit=auditBaziClimate(report);
   const climateSignals=climateAudit.signals;
-  const usefulElements:BaziUsefulElementDossier;
+  let usefulElements:BaziUsefulElementDossier;
   if(strength==="偏弱倾向") {
     usefulElements={primaryDirection:"扶抑候选",favourableCandidates:unique([dmElement,...ELEMENT_ORDER.filter(e=>ELEMENT_GENERATES[e]===dmElement)]),cautionCandidates:unique([ELEMENT_GENERATES[dmElement],ELEMENT_CONTROLS[dmElement],...ELEMENT_ORDER.filter(e=>ELEMENT_CONTROLS[e]===dmElement)]),rationale:["若身弱路线成立，通常先考察能生扶日主的印星与同类比劫。","仍需检查扶助是否造成寒湿、燥热或破坏格局。"],unresolved:["先复核月令司令与日主通根，再决定扶抑优先级。"]};
   } else if(strength==="偏旺倾向") {
