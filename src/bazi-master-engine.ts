@@ -1,7 +1,7 @@
 import { analyzeBaziNaYin, type BaziNaYinReport } from "./bazi-nayin";
 import { auditBaziShenSha, type BaziShenShaAudit } from "./bazi-shensha-audit";
 import { auditBaziLifeDomains, type BaziDomainAudit } from "./bazi-life-domain-audit";
-import { analyzeBaziMonthCommander, type BaziMonthCommanderReport } from "./bazi-month-commander";
+import { analyzeBaziMonthCommander, resolveBaziMonthCommanderByElapsedTime, type BaziMonthCommanderReport, type BaziMonthCommanderProfile, type BaziTimedMonthCommanderReport } from "./bazi-month-commander";
 import { auditBaziElementCirculation, type BaziElementCirculationAudit } from "./bazi-element-circulation";
 import { compareBaziSchools, type BaziCrossSchoolAudit } from "./bazi-cross-school-audit";
 import { auditBaziSpecialPatterns, type BaziSpecialPatternAudit } from "./bazi-special-pattern-audit";
@@ -56,7 +56,7 @@ export interface BaziMasterReading {
   sexContext: "男" | "女" | "未指定";
   strength: { conclusion: BaziStrengthConclusion; evidenceFor: string[]; evidenceAgainst: string[]; explanation: string };
   strengthAdjudication: BaziStrengthAdjudication;
-  monthCommander?: BaziMonthCommanderReport;
+  monthCommander?: BaziMonthCommanderReport | BaziTimedMonthCommanderReport;
   tenGodDossier: Record<TenGod, { visible: number; hidden: number; plainMeaning: string; evidence: BaziEvidenceItem[] }>;
   patternCandidates: BaziPatternCandidate[];
   specialPatterns: BaziSpecialPatternAudit;
@@ -100,7 +100,7 @@ function unique<T>(items:T[]):T[] { return [...new Set(items)]; }
  * It deliberately reports competing pattern/useful-element hypotheses rather than
  * turning a few element counts into a deterministic destiny verdict.
  */
-export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:"男"|"女";monthCommanderStem?:Stem;monthCommanderSource?:string}={}): BaziMasterReading {
+export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:"男"|"女";monthCommanderStem?:Stem;monthCommanderSource?:string;monthCommanderProfile?:BaziMonthCommanderProfile;elapsedMillisecondsAfterJie?:number}={}): BaziMasterReading {
   const chart=report.chart;
   const dm=chart.day.stem as Stem;
   const dmElement=STEM_ELEMENT[dm];
@@ -128,7 +128,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const outputGods:TenGod[]=["食神","伤官"];
   const wealthGods:TenGod[]=["正财","偏财"];
   const authorityGods:TenGod[]=["正官","七杀"];
-  const monthCommander=options.monthCommanderStem?analyzeBaziMonthCommander({chart:report.chart,commanderStem:options.monthCommanderStem,sourceLabel:options.monthCommanderSource??""}):undefined;
+  const monthCommander=options.monthCommanderProfile&&options.elapsedMillisecondsAfterJie!==undefined?resolveBaziMonthCommanderByElapsedTime(report,options.elapsedMillisecondsAfterJie,options.monthCommanderProfile):options.monthCommanderStem?analyzeBaziMonthCommander({chart:report.chart,commanderStem:options.monthCommanderStem,sourceLabel:options.monthCommanderSource??""}):undefined;
   const strengthAdjudication=adjudicateBaziStrength(report,monthCommander);
   const strength:BaziStrengthConclusion=strengthAdjudication.verdict;
   const evidenceFor=strengthAdjudication.reasoning.filter(x=>x.includes("季节本身提供")||x.includes("同五行根气")||x.includes("透出扶助"));
