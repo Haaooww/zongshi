@@ -42,7 +42,7 @@ export interface BaziDomainReading {
 }
 export interface BaziMasterReading {
   engineId: "zongshi-bazi-master";
-  version: "0.3.0";
+  version: "0.4.0";
   profile: "traditional-synthesis-evidence-first-v1";
   headline: string;
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
