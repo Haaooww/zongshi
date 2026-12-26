@@ -16,13 +16,13 @@ export interface BaziAnnualFlowReport {
   stemInteractions: Array<{natalPillar:string;stem:Stem;relation:string;traditionalElement:string}>;
   hiddenTenGods: string[];
   decadeContext: string;
-  activeLuckCycle?: {index:number;pillar:string;startAgeYears:number;endAgeYears:number;tenGod:string;yearLuckRelation:string[]};
+  activeLuckCycle?: {index:number;pillar:string;startAgeYears:number;endAgeYears:number;startAt?:string;endAt?:string;tenGod:string;yearLuckRelation:string[]};
   triggerAudit: BaziFlowTriggerAudit;
   synthesis: string[];
   warnings: string[];
   ruleVersion: "bazi-annual-flow-interaction-v1";
 }
-export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, luckCycles?:BaZiLuckCycleReport, birthDate?:string, afterLichun=true):BaziAnnualFlowReport {
+export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, luckCycles?:BaZiLuckCycleReport, birthDate?:string, afterLichun=true, targetAt?:string):BaziAnnualFlowReport {
   if(!Number.isInteger(year)||year<1||year>9999) throw new Error("流年年份无效");
   const chart=report.chart;
   // The year pillar changes at Lichun. Caller explicitly selects whether the target date is before Lichun.
@@ -56,7 +56,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
       if(links.length) yearLuckRelation.push("流年地支与大运地支："+links.join("、"));
       if(stemLink) yearLuckRelation.push("流年天干与大运天干形成五合候选（传统化"+stemLink.traditionalTransformationElement+"，未判合化）");
       if(luckBranch===branch&&luckStem===stem) yearLuckRelation.push("岁运并临候选：流年干支与大运干支相同");
-      activeLuckCycle={index:cycle.index,pillar:luckStem+luckBranch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,tenGod:tenGod(chart.day.stem,luckStem),yearLuckRelation:yearLuckRelation.length?yearLuckRelation:["当前未触发已编码的大运流年直接关系"]};
+      activeLuckCycle={index:cycle.index,pillar:luckStem+luckBranch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,...(cycle.startAt?{startAt:cycle.startAt}:{}),...(cycle.endAt?{endAt:cycle.endAt}:{}),tenGod:tenGod(chart.day.stem,luckStem),yearLuckRelation:yearLuckRelation.length?yearLuckRelation:["当前未触发已编码的大运流年直接关系"]};
     }
   }
   const triggerAudit=auditBaziFlowTriggers(report,activeLuckCycle?{stem:activeLuckCycle.pillar[0] as Stem,branch:activeLuckCycle.pillar[1] as Branch,name:"大运"}:undefined,{stem,branch,name:"流年"});
@@ -74,7 +74,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
     ],
     warnings:[
       "默认按立春后的流年干支；若目标日期在立春之前，请将 afterLichun 设为 false。",
-      "当前大运按目标年份减出生年份估算年龄，未计算目标日期与精确交运日期的月份日差，边界年份需人工复核。",
+      "若提供带时区的 targetAt 且大运表含 startAt/endAt，则按真实交运时刻定位；旧数据未含交运时刻时仍使用出生年份估算，仅供粗略参考。",
       "已加入大运、流年与原局的直接干支触发审计；更完整的反吟、刑害破、应事时间及多层力量裁定仍需后续完善。",
       "五合、刑冲合害只列关系候选，不据此断定事件吉凶或必然发生。"
     ],
