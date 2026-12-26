@@ -334,3 +334,5 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - Further BaZi refinement: day-master roots are now separated into 本气根、中气根、余气根 instead of treating all hidden-stem appearances as equivalent; the conservative strength verdict uses stronger root combinations and retains weak-root evidence as a caution. Engine/rule versions were bumped so snapshots can distinguish the revised judgement logic.
 - Added a local birth-time/Jie adapter for school-specific 分日司令 profiles, so a future verified profile can be called with the user's date/time directly rather than requiring callers to calculate elapsed milliseconds themselves.
 - Case snapshots now retain the approximate local transition instant and optional commander source/profile provenance in the canonical input record.
+
+- 大运专题进一步增加每步运程的原局干支触发审计，显示伏吟、冲合刑害等已编码接触线索，并保留交运区间边界与不确定性说明。
