@@ -49,21 +49,19 @@ export function adjudicateBaziPatterns(report:BaziAnalysisReport):BaziPatternAdj
     plainMeaning:"这是以月令藏干为中心的格局方向候选，不代表已经成格。"
   }));
   const transformations:BaziPatternAdjudication["transformationAudits"]=[];
-  const seen=new Set<string>();
+  const labels=["年柱","月柱","日柱","时柱"];
   for(let i=0;i<visible.length;i++) for(let j=i+1;j<visible.length;j++) {
     const rel=stemPairRelation(visible[i],visible[j]);
     if(!rel) continue;
-    const key=[rel.left,rel.right].sort().join("");
-    if(seen.has(key)) continue;
-    seen.add(key);
     const element=rel.traditionalTransformationElement;
     const supportingVisible=visible.some(s=>STEM_ELEMENT[s]===element);
     const supportingHidden=pillars.some(p=>HIDDEN_STEMS[p.branch as Branch].some(h=>h.element===element));
-    const competition=visible.filter(s=>s===rel.left).length>1||visible.filter(s=>s===rel.right).length>1;\n    const positions=[labels[i],labels[j]];
+    const competition=visible.filter(s=>s===rel.left).length>1||visible.filter(s=>s===rel.right).length>1;
+    const positions=[labels[i],labels[j]];
     const evidence=[`天干${rel.left}与${rel.right}出现五合，传统化${element}。`,supportingVisible?"四柱天干另见化神五行。":"四柱天干未见化神五行透出。",supportingHidden?"地支藏干可见化神五行。":"地支藏干未见化神五行。"];
-    const missing=["化神是否得月令或有足够根气","合化双方是否紧贴、是否争合妒合或有强力破合","原五行根气是否仍在、是否有印比扶助日主","采用的流派对合化条件与优先级"];
-    if(repeatedPartner) missing.push("合干出现重复，须审查争合与妒合，不可只取其中一组");
-    transformations.push({pair:rel.left+rel.right,element,status:supportingVisible||supportingHidden?"有化神环境线索，但未证明合化":"只确认五合关系，未见明显化神环境",evidence,missing});
+    const missing=["化神是否得月令或有足够根气","合化双方是否紧贴、是否有强力破合","原五行根气是否仍在、是否有印比扶助日主","采用的流派对合化条件与优先级"];
+    if(competition) missing.push("至少一方天干重复出现，存在一干多合、争合或妒合可能；须按位置与门派规则审查。");
+    transformations.push({pair:rel.left+rel.right,element,positions,competition,status:supportingVisible||supportingHidden?"有化神环境线索，但未证明合化":"只确认五合关系，未见明显化神环境",evidence,missing});
   }
   const roots=report.strengthEvidence.roots;
   const nonSupport=report.pillars.flatMap(p=>[p.stemTenGod,...p.hiddenStems.map(h=>h.tenGod)]).filter(g=>["食神","伤官","正财","偏财","正官","七杀"].includes(g));
