@@ -34,6 +34,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
     const branch=c[key].branch as Branch;
     return HIDDEN_STEMS[branch].some(h=>h.element===dmElement||generates(h.element,dmElement));
   }).map(key=>labels[key]);
+  const resourceRootPillars=supportPillars.filter(x=>!dayMasterRootPillars.includes(x));
   const visibleSupportStems=keys.filter(key=>key!=="day").map(key=>c[key].stem as Stem).filter(stem=>{
     const god=tenGod(dm,stem);
     return ["比肩","劫财","正印","偏印"].includes(god);
@@ -47,6 +48,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
   const reasoning:string[]=[
     monthCommandUnresolved?"月支"+c.month.branch+"含多种藏干；分日司令尚未核定，不能把所有藏干等量视作当令主气。":"月令对日主的关系为"+monthRelation+"；"+(monthSupport?"季节本身提供生扶背景。":"月令没有直接生扶日主。"),
     dayMasterRootPillars.length?"日主同五行根气出现在："+dayMasterRootPillars.join("、")+"。":"四支藏干中未见日主同五行根气。",
+    resourceRootPillars.length?"印星根气另见于："+resourceRootPillars.join("、")+"。":"未见额外印星根气位置。",
     visibleSupportStems.length?"天干透出扶助日主的同类／印星："+visibleSupportStems.join("、")+"。":"天干没有透出明显同类或印星。",
     uniqueDrain.length?"有根的泄耗克制天干："+uniqueDrain.join("、")+"。":"暂未发现透干且在地支有同干根气的泄耗克制力量。"
   ];
