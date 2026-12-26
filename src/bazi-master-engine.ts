@@ -211,6 +211,9 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
       "本报告是传统子平命理规则的可解释研究输出，不是统计学验证的命运预测。",
       "月令本气、中气、余气均已逐项审查透干与根气；尚未按出生后交节时长和门派表自动裁定分日司令，格局和喜用神因此只作候选。",
       "节气采用离线低精度太阳视黄经近似；时区、出生地点经度及真太阳时输入不准确时，年柱、月柱、日柱或时柱可能发生变化。"
+,
+      ...strengthAdjudication.warnings,
+      ...climateAudit.warnings
     ],
     limitations:[
       "已加入节气与真太阳时离线近似计算，但尚未接入权威天文历表、历史时区数据库、夏令时与高纬度特殊日照数据。",
