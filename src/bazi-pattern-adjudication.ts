@@ -38,7 +38,7 @@ export function adjudicateBaziPatterns(report:BaziAnalysisReport, commander?:Pic
     const rooted=(["year","day","hour"] as const).some(key=>HIDDEN_STEMS[c[key].branch as Branch].some(x=>x.stem===h.stem));
     return {
       stem:h.stem,role:h.role,tenGod:god,visible:transparent,rooted,
-      status:transparent&&rooted?"月令藏干透出且有根，条件较集中":transparent?"司令候选透出，但其他支根气需复核":rooted?"其他地支有根但未透干，不能仅凭此定格":"仅见月令藏干，尚未见其他支通根",
+      status:commander?.commanderStem===h.stem?"已按所选流派核定为当前司令":transparent&&rooted?"月令藏干透出且有根，条件较集中":transparent?"司令候选透出，但其他支根气需复核":rooted?"其他地支有根但未透干，不能仅凭此定格":"仅见月令藏干，尚未见其他支通根",
       reason:[`月支${monthBranch}藏${h.stem}（${h.role}），对应日主十神为${god}。`,commander?.commanderStem===h.stem?"所选流派已核定此干为出生时段司令。":transparent?"四柱天干见同一藏干透出。":"四柱天干未见该藏干透出。",rooted?"其他三支藏干中可见同一干的通根线索。":"其他三支尚未发现同一干通根线索。"]
     };
   });
