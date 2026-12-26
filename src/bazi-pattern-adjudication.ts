@@ -43,7 +43,7 @@ export function adjudicateBaziPatterns(report:BaziAnalysisReport):BaziPatternAdj
   });
   const regularPatternCandidates:BaziPatternAuditItem[]=monthCommandCandidates.map(x=>({
     name:x.tenGod+"格候选（"+x.role+"）",
-    status:x.visible&&x.rooted?"证据较集中，仍待定格":x.visible||x.rooted?"出现部分条件":"条件不足",
+    status:(x.visible&&x.rooted?"证据较集中，仍待定格":x.visible||x.rooted?"出现部分条件":"条件不足") as BaziPatternAuditItem["status"],
     evidence:x.reason,
     missing:["精确交节后日数与所选流派的分日司令表","司令是否真正当权，以及月令是否受冲、合、会局改变","天干透出是否得根、是否受制、是否被合绊","是否另有更优先的特殊格局或变格条件"],
     plainMeaning:"这是以月令藏干为中心的格局方向候选，不代表已经成格。"
