@@ -80,19 +80,29 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
   const allCandidates=[...counts.keys()];
   const opposedCandidates=allCandidates.filter(element=>reading.usefulElements.cautionCandidates.includes(element));
   const commonCandidates=[...counts.entries()].filter(([element,count])=>count>=2&&!opposedCandidates.includes(element)).map(([element])=>element);
-  const divergentCandidates=candidateTracks.length>1?allCandidates.filter(x=>!commonCandidates.includes(x)):[];
-  const conflictingCandidates=[...new Set([...opposedCandidates,...divergentCandidates])];
-  const overall=commonCandidates.length&&conflictingCandidates.length===0?"多法方向相近":candidateTracks.length>1?"各法侧重点不同":"暂不能统一";
+  const controlsElement=(a:Element,b:Element)=>({木:"土",土:"水",水:"火",火:"金",金:"木"} as Record<Element,Element>)[a]===b;
+  const crossTrackDisagreements:string[]=[];
+  for(let i=0;i<candidateTracks.length;i++) for(let j=i+1;j<candidateTracks.length;j++) {
+    const a=candidateTracks[i], b=candidateTracks[j];
+    for(const ea of a.elementCandidates) for(const eb of b.elementCandidates) {
+      if(ea!==eb&&(controlsElement(ea,eb)||controlsElement(eb,ea))) {
+        crossTrackDisagreements.push(a.school+"候选"+ea+"与"+b.school+"候选"+eb+"存在五行制约方向差异");
+      }
+    }
+  }
+  const conflictingCandidates=[...new Set(opposedCandidates)];
+  const hasRealDisagreement=conflictingCandidates.length>0||crossTrackDisagreements.length>0;
+  const overall=commonCandidates.length&&!hasRealDisagreement?"多法方向相近":hasRealDisagreement?"各法侧重点不同":"暂不能统一";
   return {
     tracks,commonCandidates,conflictingCandidates,overall,
     synthesis:[
-      commonCandidates.length&&conflictingCandidates.length===0?"已实现路线出现共同候选："+commonCandidates.join("、")+"；仍须检查格局能否采用。":commonCandidates.length?"部分路线有交集，但另有冲突候选："+conflictingCandidates.join("、")+"；暂不统一喜用。":"目前不同路线未形成足够共同候选，不强行统一喜用。",
+      commonCandidates.length&&!hasRealDisagreement?"已实现路线出现共同候选："+commonCandidates.join("、")+"；仍须检查格局能否采用。":hasRealDisagreement?"发现需要复核的方向冲突："+[...conflictingCandidates,...crossTrackDisagreements].join("；")+"；暂不统一喜用。": "目前不同路线未形成足够共同候选，但这不等于路线互相矛盾；暂不强行统一喜用。",
       "格局、通关、病药三法仍保留待完善状态，不会以空缺模块伪装成已完成。",
       "最终喜用应在各流派规则、月令司令、根气、透干、寒暖燥湿和岁运中反复验证。"
     ],
     warnings:[
       "本模块比较已实现证据，不把流派名称当作权威证明，也不把候选数量当成概率。",
-      "调候候选目前是季节性提醒，未接入完整古法调候表；不可直接视为正式调候用神。"
+      "调候候选目前依据季节与可见火水线索作初筛，未接入完整古法调候表；不可直接视为正式调候用神。"
     ],
     ruleVersion:"bazi-cross-school-audit-v1"
   };
