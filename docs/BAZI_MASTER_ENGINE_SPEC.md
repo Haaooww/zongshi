@@ -83,3 +83,7 @@
 ### 一键岁运联动
 
 普通用户输入目标日期、时间和时区后，可一次调用年度（自动比较立春）、月度（按节换月）、日度（按日界与可选真太阳时）分析，再将大运、流年、流月、流日放入同一时间轴。若目标时刻处于立春交接临界或节气近似误差区间，仍须用权威历表复核。
+
+
+## Unknown birth-time mode
+The beginner UI offers an explicit unknown-time path. It evaluates 13 representative charts: one representative for each of the twelve double-hours, with Zi hour split into 00:30 and 23:30 to expose day-boundary differences. Representative times are scenario anchors, not inferred birth times. The report compares chart pillars and master-level summaries across candidates, flags solar-term boundary dates, and deliberately omits a single precise start-age / luck-cycle transition when the actual birth instant is unknown. True-solar-time correction must be performed from a verified location and actual civil birth time before using this mode.
