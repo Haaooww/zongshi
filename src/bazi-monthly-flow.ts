@@ -4,6 +4,7 @@ import { calculateBaziFourPillars } from "./bazi-four-pillars";
 import { tenGod, HIDDEN_STEMS } from "./bazi-foundation";
 import { branchPairRelations } from "./five-elements";
 import { stemPairRelation } from "./bazi-stem-relations";
+import { auditBaziFlowTriggers, type BaziFlowTriggerAudit } from "./bazi-flow-trigger-audit";
 import type { Branch } from "./five-elements";
 
 export interface BaziMonthlyFlowReport {
@@ -15,6 +16,7 @@ export interface BaziMonthlyFlowReport {
   nextJie:{name:string;at:string};
   natalContacts:Array<{pillar:string;branch:Branch;relations:string[]}>;
   stemCombinations:Array<{pillar:string;stem:string;transformationCandidate:string}>;
+  triggerAudit:BaziFlowTriggerAudit;
   synthesis:string[];
   warnings:string[];
   ruleVersion:"bazi-monthly-flow-solar-jie-v1";
@@ -51,11 +53,11 @@ export function analyzeBaziMonthlyFlow(input:{
   return {
     date:input.date,monthPillar:month.ganzhi,monthStemTenGod,monthBranchTenGods,
     previousJie:{name:solar.previous.name,at:solar.previous.at},nextJie:{name:solar.next.name,at:solar.next.at},
-    natalContacts,stemCombinations,
+    natalContacts,stemCombinations,triggerAudit,
     synthesis:[
       "流月"+month.ganzhi+"，天干对日主为"+monthStemTenGod+"；地支藏干十神："+monthBranchTenGods.join("、")+"。",
       natalContacts.length?"流月与原局出现地支关系："+natalContacts.map(x=>x.pillar+x.branch+"有"+x.relations.join("、")).join("；")+"。":"流月未触发当前已编码的原局地支直接关系。",
-      stemCombinations.length?"流月天干出现五合候选："+stemCombinations.map(x=>x.pillar+x.stem+"与"+month.stem+"合，传统化"+x.transformationCandidate).join("；")+"。":"流月未见天干五合候选。"
+      stemCombinations.length?"流月天干出现五合候选："+stemCombinations.map(x=>x.pillar+x.stem+"与"+month.stem+"合，传统化"+x.transformationCandidate).join("；")+"。":"流月未见天干五合候选。",\n      ...triggerAudit.interpretation
     ],
     warnings:[
       "流月以节气交节为界，不按公历每月一日切换；交节附近应复核精确时刻。",
