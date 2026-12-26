@@ -124,7 +124,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   const monthBranch=chart.month.branch as Branch;
   const patternCandidates:BaziPatternCandidate[]=HIDDEN_STEMS[monthBranch].map(hidden=>{
     const god=tenGod(dm,hidden.stem);
-    const visible=dossier[god].visible>0;
+    const visible=chart.year.stem===hidden.stem||chart.month.stem===hidden.stem||chart.day.stem===hidden.stem||chart.hour.stem===hidden.stem;
     return {
       name:god+"格候选"+(hidden.role==="本气"?"（月令本气）":"（月令藏干）"),
       monthHiddenStem:hidden.stem,tenGod:god,
