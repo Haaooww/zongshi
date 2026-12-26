@@ -1,6 +1,6 @@
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod } from "./bazi-foundation";
-import { STEM_ELEMENT, type Branch, type Element, type Stem } from "./five-elements";
+import { STEM_ELEMENT, generates, type Branch, type Stem } from "./five-elements";
 
 export type BaziStrengthVerdict="偏旺倾向"|"偏弱倾向"|"证据交错，暂不定";
 export interface BaziStrengthAdjudication {
@@ -30,7 +30,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
   const dayMasterRootPillars=keys.filter(key=>HIDDEN_STEMS[c[key].branch as Branch].some(h=>h.element===dmElement)).map(key=>labels[key]);
   const supportPillars=keys.filter(key=>{
     const branch=c[key].branch as Branch;
-    return HIDDEN_STEMS[branch].some(h=>h.element===dmElement||["木","火","土","金","水"].some(e=>false));
+    return HIDDEN_STEMS[branch].some(h=>h.element===dmElement||generates(h.element,dmElement));
   }).map(key=>labels[key]);
   const visibleSupportStems=keys.map(key=>c[key].stem as Stem).filter(stem=>{
     const god=tenGod(dm,stem);
