@@ -317,3 +317,15 @@ Current expanded batch contains deterministic foundations for Liuyao, BaZi, Xiao
 - These changes remain IMPLEMENTING / TESTING PENDING. No test, typecheck, build or APK was run in this batch.
 
 - Da Liu Ren now includes a conservative 遥克 screen after the no-direct-克贼 condition: it distinguishes 蒿矢 / 弹射 candidates, applies same-polarity 比用 only within a homogeneous candidate set, and refuses mixed or unresolved ties. The app displays the trace and only offers a unique result as a reviewable initial-transmission candidate. Still IMPLEMENTING / TESTING PENDING.
+
+
+## 17. BaZi core-first expansion (2026-12-27; verification intentionally deferred)
+
+- Added a school-profile-driven 分日司令 resolver. It matches elapsed hours after the relevant Jie against explicitly supplied continuous intervals, validates that the commander stem/role belongs to the month branch's hidden stems, and requires a named source. No disputed universal day-count table is hardcoded.
+- The master engine can consume either an explicitly audited commander stem or the timed profile result. The strength adjudicator uses the selected commander as month-support evidence; pattern adjudication prioritizes that commander's regular-pattern candidate while retaining all other hidden stems.
+- 起运 now returns a local civil transition-time approximation using the common three-days-to-one-year convention. Each decade cycle receives start/end local dates; annual-flow lookup prefers exact local transition intervals and avoids falling back to rough birth-year age when exact intervals exist.
+- Added a date-driven annual-flow entry point that calculates the target year's Lichun boundary using the selected timezone offset, then chooses the correct year pillar before or after Lichun.
+- Added a six-domain evidence audit for career, wealth, relationships, learning, family and collaboration; it distinguishes supportive, pressure and interaction evidence and gives practical reality-check questions.
+- Added a complete 60-cycle NaYin lookup and an auxiliary eight-category ShenSha audit (天乙、文昌、禄神、羊刃、驿马、桃花、华盖、将星) that preserves whether the lookup basis is day stem, year branch or day branch.
+- App now displays decade transition boundaries, uses the selected target date/time for Lichun-aware annual flow, and shows domain evidence, NaYin and ShenSha auxiliary layers.
+- All changes are IMPLEMENTING / TESTING PENDING by explicit instruction. No test, typecheck, build or APK was run. The next consolidated pass must validate formulas, edge dates, source profiles, type integration and the Android screen before any release claim.
