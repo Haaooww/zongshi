@@ -10,6 +10,7 @@ import type { Branch } from "./five-elements";
 export interface BaziMonthlyFlowReport {
   date:string;
   monthPillar:string;
+  yearPillar:string;
   monthStemTenGod:string;
   monthBranchTenGods:string[];
   previousJie:{name:string;at:string};
@@ -52,7 +53,7 @@ export function analyzeBaziMonthlyFlow(input:{
   });
   const triggerAudit=auditBaziFlowTriggers(input.natal,undefined,{stem:month.stem,branch:month.branch,name:"流月"});
   return {
-    date:input.date,monthPillar:month.ganzhi,monthStemTenGod,monthBranchTenGods,
+    date:input.date,monthPillar:month.ganzhi,yearPillar:flowChart.year.ganzhi,monthStemTenGod,monthBranchTenGods,
     previousJie:{name:solar.previous.name,at:solar.previous.at},nextJie:{name:solar.next.name,at:solar.next.at},
     natalContacts,stemCombinations,triggerAudit,
     synthesis:[
