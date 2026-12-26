@@ -72,7 +72,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
     }
   }
   const triggerAudit=auditBaziFlowTriggers(report,activeLuckCycle?{stem:activeLuckCycle.pillar[0] as Stem,branch:activeLuckCycle.pillar[1] as Branch,name:"大运"}:undefined,{stem,branch,name:"流年"});
-  const decadeContext=activeLuckCycle?"按出生年份与起运年龄粗略定位为第"+activeLuckCycle.index+"步大运"+activeLuckCycle.pillar+"；准确交运日期仍需核对。":luckCycles?"已提供大运，但按年份粗略年龄未能定位当前大运。":"尚未提供大运资料，不判断岁运并临。";
+  const decadeContext=activeLuckCycle?(activeLuckCycle.startAt?"按交运时刻定位为第":"按出生年份粗略定位为第")+activeLuckCycle.index+"步大运"+activeLuckCycle.pillar+"。":luckCycles?"已提供大运，但目标日期未能定位当前大运。":"尚未提供大运资料，不判断岁运并临。";
   return {
     year,yearPillar:stem+branch,stem,branch,tenGod:tenGod(chart.day.stem,stem),
     branchInteractions,stemInteractions,hiddenTenGods,decadeContext,...(activeLuckCycle?{activeLuckCycle}:{}),triggerAudit,
