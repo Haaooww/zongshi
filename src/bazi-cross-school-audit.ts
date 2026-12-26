@@ -34,14 +34,16 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
     confidence:strength==="偏旺倾向"||strength==="偏弱倾向"?"有条件":"资料不足"
   });
   const climateElements:Element[]=[];
-  if(reading.climate.signals.some(x=>x.includes("寒局"))) climateElements.push("火");
-  if(reading.climate.signals.some(x=>x.includes("热局"))) climateElements.push("水");
-  if(reading.climate.signals.some(x=>x.includes("秋燥"))) climateElements.push("水");
+  const climate=reading.climate.audit;
+  const strongWarmth=climate.warmth.visible.length>0||climate.warmth.principalRoot.length>0;
+  const strongMoisture=climate.moisture.visible.length>0||climate.moisture.principalRoot.length>0;
+  if((climate.season==="冬"||climate.season==="冬末土")&&!strongWarmth) climateElements.push("火");
+  if((climate.season==="夏"||climate.season==="夏末土"||climate.season==="秋"||climate.season==="秋末土")&&!strongMoisture) climateElements.push("水");
   tracks.push({
     school:"调候",
     conclusion:climateElements.length?"季节寒暖燥湿提示需优先复核":"当前没有单一调候缺项信号",
     elementCandidates:climateElements,
-    support:reading.climate.notes,
+    support:[...reading.climate.audit.signals,...reading.climate.audit.counterSignals,...reading.climate.notes],
     conflicts:climateElements.length&&reading.usefulElements.cautionCandidates.some(x=>climateElements.includes(x))?["调候候选与扶抑谨慎元素有交集，必须比较优先次序。"]:[],
     confidence:climateElements.length?"有条件":"资料不足"
   });
