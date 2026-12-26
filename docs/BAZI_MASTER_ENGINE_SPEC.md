@@ -23,7 +23,7 @@
 | 多流派比较 | `bazi-cross-school-audit.ts` | 扶抑、调候、格局、通关、病药分轨对照；区分候选差异与真正五行制约冲突 |\n| 病药初筛 | `bazi-illness-medicine-audit.ts` | 先列失衡候选，再给扶助/泄耗/制约/调候/通关候选及成立条件、风险；不以缺项定药神 |
 | 调候证据 | `bazi-climate-audit.ts` | 按季节、火水透干、本气根与反向线索做寒暖燥湿初筛，不直接定用神 |
 | 案例快照 | `bazi-case-snapshot.ts` / `bazi-case-lifecycle.ts` | 锁定原始命盘、节气来源、时区、起运时间和可选司令来源，追加实际结果复盘 |
-| 旺衰证据 | `bazi-strength-audit.ts` / `bazi-strength-adjudication.ts` | 独立根气、透干、月令与有根泄耗力量条件裁定；边界盘保留交错 |
+| 旺衰证据 | `bazi-strength-audit.ts` / `bazi-strength-adjudication.ts` | 独立根气、透干、月令与有根泄耗力量条件裁定；根气分本气/中气/余气，边界盘保留交错 |
 | 月令司令 | `bazi-month-commander.ts` | 明确指定司令藏干并记录来源；支持以交节后时长匹配外部提供的门派分日司令表，覆盖不足时拒绝推断 |
 | 综合报告 | `bazi-master-engine.ts` | 十神分布、格局候选、喜用方向、生活领域白话解释；汇入纳音、神煞和专题证据 |
 | 关系与旬空 | `bazi-relationship-audit.ts` | 四柱关系网、完整/不完整三合三会三刑、重复地支、半合半会、日支与旬空 |
@@ -74,3 +74,8 @@
 - `bazi-life-domain-audit.ts` 新增六大生活领域专题证据；`bazi-nayin.ts` 加入完整六十甲子纳音；`bazi-shensha-audit.ts` 加入八类常用神煞，分开保留日干、年支、日支查法。
 - App 已接入交运时刻显示、按目标日期自动定流年、专题证据链、纳音和神煞列表。
 - 用户要求本批先写代码、不测试；因此当前状态仍为 IMPLEMENTING / TESTING PENDING，不得宣称已通过类型检查或 Android 构建。
+
+
+### 根气层级裁定补充
+
+日主同类根气不再只显示“出现/未出现”，而是分别列出本气根、中气根与余气根。偏旺倾向要求月令扶助、较强根气组合、透干扶助与泄耗力量之间达到保守条件；余气根仍作为证据，但不与本气根等量处理。此为可解释的定性规则，不是五行计分。
