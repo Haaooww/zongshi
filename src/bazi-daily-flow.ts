@@ -56,6 +56,7 @@ export function analyzeBaziDailyFlow(input:{
     const relation=stemPairRelation(natalStem,stem);
     return relation?[{pillar:labels[key],stem:natalStem,transformationCandidate:relation.traditionalTransformationElement}]:[];
   });
+  const triggerAudit=auditBaziFlowTriggers(input.natal,undefined,{stem,branch,name:"流日"});
   return {
     date:input.date,time:input.time,effectiveDate,effectiveTime,dayPillar:day.ganzhi,dayStemTenGod,dayBranchTenGods,dayBoundary:input.dayBoundary??"midnight",voidBranches,natalVoidContacts,
     natalContacts,stemCombinations,triggerAudit,
