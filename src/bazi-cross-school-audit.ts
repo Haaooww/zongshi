@@ -1,5 +1,5 @@
 import type { BaziMasterReading } from "./bazi-master-engine";
-import { STEM_ELEMENT, type Element } from "./five-elements";
+import type { Element } from "./five-elements";
 
 export interface BaziSchoolTrack {
   school: "扶抑" | "调候" | "格局" | "通关" | "病药";
@@ -45,7 +45,7 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
     conflicts:climateElements.length&&reading.usefulElements.cautionCandidates.some(x=>climateElements.includes(x))?["调候候选与扶抑谨慎元素有交集，必须比较优先次序。"]:[],
     confidence:climateElements.length?"有条件":"资料不足"
   });
-  const patternElements=[...new Set(reading.patternAdjudication.monthCommandCandidates.map(x=>STEM_ELEMENT[x.stem]))];
+  const patternElements:Element[]=[];
   const patternSupport=[...reading.patternAdjudication.overall,...reading.patternAdjudication.regularPatternCandidates.flatMap(x=>[x.name+"："+x.status,...x.evidence]),...reading.patternAdjudication.specialPatternCandidates.map(x=>x.name+"："+x.status)];
   tracks.push({
     school:"格局",
