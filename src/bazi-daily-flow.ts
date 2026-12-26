@@ -1,4 +1,6 @@
 import { calculateTrueSolarTime } from "./bazi-true-solar-time";
+import { calculateAdjacentJieForBirth } from "./bazi-solar-terms";
+import { calculateBaziFourPillars } from "./bazi-four-pillars";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { calculateDayGanzhiAtLocalTime } from "./ganzhi-local-time";
 import { tenGod, HIDDEN_STEMS } from "./bazi-foundation";
@@ -13,6 +15,8 @@ export interface BaziDailyFlowReport {
   effectiveDate:string;
   effectiveTime:string;
   dayPillar:string;
+  yearPillar?:string;
+  monthPillar?:string;
   dayStemTenGod:string;
   dayBranchTenGods:string[];
   dayBoundary:string;
@@ -39,6 +43,13 @@ export function analyzeBaziDailyFlow(input:{
   const solar=input.useTrueSolarTime?calculateTrueSolarTime({date:input.date,time:input.time,longitudeDegrees:input.longitudeDegrees!,timezoneOffsetMinutes:input.timezoneOffsetMinutes!}):undefined;
   const effectiveDate=solar?.solarDate??input.date, effectiveTime=solar?.solarTime??input.time;
   const day=calculateDayGanzhiAtLocalTime(effectiveDate,effectiveTime,input.dayBoundary??"midnight").dayGanzhi;
+  const solarCalendar=input.timezoneOffsetMinutes===undefined?undefined:calculateAdjacentJieForBirth({date:input.date,time:input.time,timezoneOffsetMinutes:input.timezoneOffsetMinutes});
+  const calendarChart=solarCalendar?calculateBaziFourPillars({
+    date:effectiveDate,time:effectiveTime,solarTermComparisonAt:input.date+"T"+input.time,
+    lichunAt:solarCalendar.lichun.at,
+    jieBoundaries:[{at:solarCalendar.previous.at,monthBranch:solarCalendar.previous.monthBranch}],
+    dayBoundary:input.dayBoundary??"midnight"
+  }):undefined;
   const stem=day.stem,branch=day.branch;
   const voidBranches=day.voidBranches as [string,string];
   const keys=["year","month","day","hour"] as const;
@@ -58,7 +69,7 @@ export function analyzeBaziDailyFlow(input:{
   });
   const triggerAudit=auditBaziFlowTriggers(input.natal,undefined,{stem,branch,name:"流日"});
   return {
-    date:input.date,time:input.time,effectiveDate,effectiveTime,dayPillar:day.ganzhi,dayStemTenGod,dayBranchTenGods,dayBoundary:input.dayBoundary??"midnight",voidBranches,natalVoidContacts,
+    date:input.date,time:input.time,effectiveDate,effectiveTime,dayPillar:day.ganzhi,...(calendarChart?{yearPillar:calendarChart.year.ganzhi,monthPillar:calendarChart.month.ganzhi}:{}),dayStemTenGod,dayBranchTenGods,dayBoundary:input.dayBoundary??"midnight",voidBranches,natalVoidContacts,
     natalContacts,stemCombinations,triggerAudit,
     synthesis:[
       "日柱"+day.ganzhi+"；流日天干对命主为"+dayStemTenGod+"，地支藏干十神："+dayBranchTenGods.join("、")+"。",
