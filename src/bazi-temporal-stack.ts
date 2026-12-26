@@ -55,7 +55,7 @@ export function buildBaziTemporalStack(input:{natal:BaziAnalysisReport;flows:Baz
     existing.push(contact.left,contact.right);
     themeLayers.set(key,[...new Set(existing)]);
   }
-  const repeatedThemes=[...themeLayers.entries()].filter(([,names])=>names.length>=2).map(([theme,names])=>({theme,layers:names,note:"同类关系在多个时间层重复出现，说明该主题值得重点观察；重复不代表吉凶或事件必然发生。"}));
+  const repeatedThemes=[...themeLayers.entries()].filter(([,names])=>names.length>=3).map(([theme,names])=>({theme,layers:names,note:"同类关系在多个时间层重复出现，说明该主题值得重点观察；重复不代表吉凶或事件必然发生。"}));
   const synthesis=[
     flows.some(x=>x.name==="大运")?"大运作为较长阶段背景："+flows.find(x=>x.name==="大运")!.stem+flows.find(x=>x.name==="大运")!.branch+"。":"尚未提供当前大运，不能完整判断长期背景。",
     flows.some(x=>x.name==="流年")?"流年作为年度触发层："+flows.find(x=>x.name==="流年")!.stem+flows.find(x=>x.name==="流年")!.branch+"。":"尚未提供流年层。",
