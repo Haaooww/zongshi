@@ -68,5 +68,5 @@ test("Jie instant is inclusive and the next minute belongs to the new month",()=
 
 test("rejects Lichun timestamp from a different Gregorian birth year",()=>{
  const base={date:"2024-04-10",time:"12:00",lichunAt:"2023-02-04T10:00",jieBoundaries:terms};
- assert.throws(()=>calculateBaziFourPillars(base),/对应出生公历年份/);
+ assert.throws(()=>calculateBaziFourPillars(base),/对应出生民用年份/);
 });
