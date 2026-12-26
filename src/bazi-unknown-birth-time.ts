@@ -68,6 +68,8 @@ export function analyzeBaziUnknownBirthTime(
   const sameMonth = candidates.every(x => x.analysis.chart.month.ganzhi === first.month.ganzhi);
   const dayValues = [...new Set(candidates.map(x => x.analysis.chart.day.ganzhi))];
   const sameDay = dayValues.length === 1;
+  const edgeDates = new Set([baseInput.lichunAt.slice(0, 10), ...baseInput.jieBoundaries.map(x => x.at.slice(0, 10))]);
+  const birthOnSolarBoundaryDate = edgeDates.has(baseInput.date);
   const hourDependentSummary = [
     "时柱会随出生时辰变化，因此子女、晚年、行动表现及部分格局判断不能当作定论。",
     "时柱变化也可能改变通根、十神分布、特殊格局条件与喜用候选；应比较全部候选，不可挑选最顺眼的一盘。",
@@ -77,15 +79,15 @@ export function analyzeBaziUnknownBirthTime(
     "本报告列出 13 个时辰代表盘（子时拆为 00:30 与 23:30），用于展示不确定范围；代表时刻不是对真实出生分钟的推测。",
     "若采用真太阳时，应先将出生日期与时间统一修正到真太阳时，再进行时辰范围分析；本函数不擅自估算经度修正。",
     "起运交运时刻依赖准确出生时间；未知时辰时不输出单一精确起运时间或大运交接分钟。",
-    "若出生日期恰逢立春或节气交接日，需使用权威天文历表判断交节前后；当前代表时刻不能替代精确出生时刻。"
+    "若出生日期恰逢立春或已提供的节气交接日，年柱或月柱的交节前后可能无法确定；本报告会把相应稳定柱标为需复核，必须使用权威天文历表与准确出生时刻。"
   ];
   return {
     engineId: "zongshi-bazi-unknown-birth-time",
     ruleVersion: "bazi-unknown-hour-range-v1",
     candidates,
     invariantPillars: {
-      year: sameYear ? first.year.ganzhi : null,
-      month: sameMonth ? first.month.ganzhi : null,
+      year: sameYear && !birthOnSolarBoundaryDate ? first.year.ganzhi : null,
+      month: sameMonth && !birthOnSolarBoundaryDate ? first.month.ganzhi : null,
       day: sameDay ? first.day.ganzhi : null
     },
     hourDependentSummary,
