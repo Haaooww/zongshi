@@ -6,6 +6,7 @@ export type BaziStrengthVerdict="偏旺倾向"|"偏弱倾向"|"证据交错，�
 export interface BaziStrengthAdjudication {
   verdict:BaziStrengthVerdict;
   monthSupport:boolean;
+  monthCommandUnresolved:boolean;
   dayMasterRootPillars:string[];
   supportPillars:string[];
   visibleSupportStems:string[];
@@ -43,7 +44,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
   });
   const uniqueDrain=[...new Set(rootedDrainStems)];
   const reasoning:string[]=[
-    "月令对日主的关系为"+monthRelation+"；"+(monthSupport?"季节本身提供生扶背景。":"月令没有直接生扶日主。"),
+    monthCommandUnresolved?"月支"+c.month.branch+"属四季交界土月；分日司令尚未核定，不能把土气直接当作全月主气。":"月令对日主的关系为"+monthRelation+"；"+(monthSupport?"季节本身提供生扶背景。":"月令没有直接生扶日主。"),
     dayMasterRootPillars.length?"日主同五行根气出现在："+dayMasterRootPillars.join("、")+"。":"四支藏干中未见日主同五行根气。",
     visibleSupportStems.length?"天干透出扶助日主的同类／印星："+visibleSupportStems.join("、")+"。":"天干没有透出明显同类或印星。",
     uniqueDrain.length?"有根的泄耗克制天干："+uniqueDrain.join("、")+"。":"暂未发现透干且在地支有同干根气的泄耗克制力量。"
@@ -56,15 +57,15 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport):BaziStrengthAd
   if(visibleSupportStems.length>=2) counterEvidence.push("天干扶助透出较明显，但仍须核查是否受合、冲、克制。");
   let verdict:BaziStrengthVerdict="证据交错，暂不定";
   let confidence:"较集中"|"有限"|"不足"="不足";
-  if(monthSupport&&dayMasterRootPillars.length>=2&&visibleSupportStems.length>=1&&uniqueDrain.length<=1) {
+  if(!monthCommandUnresolved&&monthSupport&&dayMasterRootPillars.length>=2&&visibleSupportStems.length>=1&&uniqueDrain.length<=1) {
     verdict="偏旺倾向"; confidence="较集中";
-  } else if(!monthSupport&&dayMasterRootPillars.length===0&&visibleSupportStems.length===0&&uniqueDrain.length>=2) {
+  } else if(!monthCommandUnresolved&&!monthSupport&&dayMasterRootPillars.length===0&&visibleSupportStems.length===0&&uniqueDrain.length>=2) {
     verdict="偏弱倾向"; confidence="较集中";
   } else if((monthSupport&&dayMasterRootPillars.length>=1)||(!monthSupport&&dayMasterRootPillars.length>=1&&visibleSupportStems.length>=1)) {
     confidence="有限";
   }
   return {
-    verdict,monthSupport,dayMasterRootPillars,supportPillars,visibleSupportStems,rootedDrainStems:uniqueDrain,
+    verdict,monthSupport,monthCommandUnresolved,dayMasterRootPillars,supportPillars,visibleSupportStems,rootedDrainStems:uniqueDrain,
     counterEvidence,reasoning,confidence,
     warnings:[
       "这是保守的定性条件审查，不是古法所有门派的完整旺衰裁定。",
