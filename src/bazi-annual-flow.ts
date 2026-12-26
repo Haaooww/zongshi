@@ -56,7 +56,7 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
       activeLuckCycle={index:cycle.index,pillar:luckStem+luckBranch,startAgeYears:cycle.startAgeYears,endAgeYears:cycle.endAgeYears,...(cycle.startAtLocal?{startAt:cycle.startAtLocal}:{}),...(cycle.endAtLocal?{endAt:cycle.endAtLocal}:{}),tenGod:tenGod(chart.day.stem,luckStem),yearLuckRelation:yearLuckRelation.length?yearLuckRelation:["当前未触发已编码的大运流年直接关系"]};
     }
   }
-  if(luckCycles&&birthDate&&/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
+  if(luckCycles&&!activeLuckCycle&&birthDate&&/^\d{4}-\d{2}-\d{2}$/.test(birthDate)) {
     const birthYear=Number(birthDate.slice(0,4));
     const approximateAge=effectiveYear-birthYear;
     const cycle=luckCycles.cycles.find(x=>approximateAge>=x.startAgeYears&&approximateAge<x.endAgeYears);
