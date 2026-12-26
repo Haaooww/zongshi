@@ -55,7 +55,7 @@ export function compareBaziSchools(reading:BaziMasterReading):BaziCrossSchoolAud
     conflicts:["格局未定前，不应直接把扶抑候选当作格局用神。"],
     confidence:"资料不足"
   });
-  const bridges=reading.elementCirculation.controlConflicts.filter(x=>x.mediatorPresent);
+  const bridges=reading.elementCirculation.controlConflicts.filter(x=>x.mediatorVisible||x.mediatorPrincipalRoot);
   tracks.push({
     school:"通关",
     conclusion:bridges.length?"发现五行中介通关候选，仍须核查中介是否有力":"当前未发现足够的通关中介线索",
