@@ -1,3 +1,4 @@
+import { calculateAdjacentJieForBirth } from "./bazi-solar-terms";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { STEMS, BRANCHES, type Stem, type Branch } from "./five-elements";
 import { tenGod, HIDDEN_STEMS } from "./bazi-foundation";
@@ -92,4 +93,29 @@ export function analyzeBaziAnnualFlow(report:BaziAnalysisReport, year:number, lu
     ],
     ruleVersion:"bazi-annual-flow-interaction-v1"
   };
+}
+
+/**
+ * Date-driven annual-flow entry point. It determines the target year's
+ * Lichun boundary from the selected timezone offset instead of assuming
+ * every date entered belongs to the post-Lichun year.
+ */
+export function analyzeBaziAnnualFlowAtLocalTime(
+ report:BaziAnalysisReport,
+ targetAtLocal:string,
+ timezoneOffsetMinutes:number,
+ luckCycles?:BaZiLuckCycleReport,
+ birthDate?:string
+):BaziAnnualFlowReport {
+ const match=/^(\\d{4}-\\d{2}-\\d{2})T(\\d{2}:\\d{2})$/.exec(targetAtLocal);
+ if(!match) throw new Error("流年目标时刻必须为 YYYY-MM-DDTHH:mm");
+ const solar=calculateAdjacentJieForBirth({date:match[1],time:match[2],timezoneOffsetMinutes});
+ const afterLichun=targetAtLocal>=solar.lichun.at;
+ const year=Number(match[1].slice(0,4));
+ const result=analyzeBaziAnnualFlow(report,year,luckCycles,birthDate,afterLichun,undefined,targetAtLocal);
+ return {
+  ...result,
+  synthesis:[...result.synthesis,"流年按目标时刻与当年立春交节比较确定："+(afterLichun?"已过立春，采用当年干支。":"尚未立春，仍采用上一年干支。")],
+  warnings:[...result.warnings,...solar.warnings,"目标日期的流年干支按离线低精度节气近似确定；立春临界时刻必须用权威历表复核。"]
+ };
 }
