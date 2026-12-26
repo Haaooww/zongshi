@@ -17,7 +17,7 @@ export interface BaziUnknownBirthTimeReport {
   engineId: "zongshi-bazi-unknown-birth-time";
   ruleVersion: "bazi-unknown-hour-range-v1";
   candidates: BaziBirthHourCandidate[];
-  invariantPillars: { year: string; month: string; day: string | null };
+  invariantPillars: { year: string | null; month: string | null; day: string | null };
   hourDependentSummary: string[];
   warnings: string[];
 }
@@ -84,8 +84,8 @@ export function analyzeBaziUnknownBirthTime(
     ruleVersion: "bazi-unknown-hour-range-v1",
     candidates,
     invariantPillars: {
-      year: sameYear ? first.year.ganzhi : null as unknown as string,
-      month: sameMonth ? first.month.ganzhi : null as unknown as string,
+      year: sameYear ? first.year.ganzhi : null,
+      month: sameMonth ? first.month.ganzhi : null,
       day: sameDay ? first.day.ganzhi : null
     },
     hourDependentSummary,
