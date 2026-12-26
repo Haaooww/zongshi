@@ -44,8 +44,8 @@ export function calculateBaZiLuckCycles(input: BaZiLuckCycleInput): BaZiLuckCycl
   if (!Number.isFinite(input.startAgeYears) || input.startAgeYears < 0 || input.startAgeYears > 120) throw new Error("起运年龄必须在 0 至 120 岁之间");
   const count = input.count ?? 8;
   if (!Number.isInteger(count) || count < 1 || count > 12) throw new Error("大运数量必须为 1 至 12");
-  if (input.startAt !== undefined && (Number.isNaN(Date.parse(input.startAt)) || !/(Z|[+-]\\d{2}:\\d{2})$/.test(input.startAt))) throw new Error("起运时刻必须是带时区的 ISO 日期时间");
-  if (input.startAtLocal !== undefined && !/^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}$/.test(input.startAtLocal)) throw new Error("当地交运时刻必须为 YYYY-MM-DDTHH:mm");
+  if (input.startAt !== undefined && (Number.isNaN(Date.parse(input.startAt)) || !/(Z|[+-]\d{2}:\d{2})$/.test(input.startAt))) throw new Error("起运时刻必须是带时区的 ISO 日期时间");
+  if (input.startAtLocal !== undefined && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(input.startAtLocal)) throw new Error("当地交运时刻必须为 YYYY-MM-DDTHH:mm");
   const direction = determineLuckCycleDirection(input.yearStem, input.sex);
   const step = direction === "顺行" ? 1 : -1;
   const stemIndex = STEMS.indexOf(input.monthPillar.stem);
@@ -61,7 +61,7 @@ export function calculateBaZiLuckCycles(input: BaZiLuckCycleInput): BaZiLuckCycl
     return d.toISOString();
   };
   const addLocalYears=(value:string,years:number):string=>{
-    const match=/^(\\d{4})-(\\d{2})-(\\d{2})T(\\d{2}):(\\d{2})$/.exec(value);
+    const match=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(value);
     if(!match) throw new Error("当地交运时刻格式无效");
     let year=Number(match[1])+years;const month=Number(match[2]),day=Number(match[3]),hour=Number(match[4]),minute=Number(match[5]);
     const leap=year%4===0&&(year%100!==0||year%400===0);
