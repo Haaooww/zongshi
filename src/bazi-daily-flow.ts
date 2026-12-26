@@ -80,6 +80,7 @@ export function analyzeBaziDailyFlow(input:{
     ],
     warnings:[
       solar?"流日已按输入经度与时区进行真太阳时近似修正。":"流日按当地民用时间及所选日界规则计算。",
+      solarCalendar?"流年与流月柱按离线节气近似推算；立春或交节附近必须复核精确时刻。":"未提供时区偏移，当前流日报告不附流年与流月柱。",
       "流日与原局关系是当天观察线索，不是事件保证或单独吉凶结论。"
     ],
     ruleVersion:"bazi-daily-flow-local-day-v1"
