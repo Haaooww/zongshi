@@ -3,7 +3,7 @@ import { analyzeBazi } from "./bazi-analysis";
 import type { BaziMasterReading } from "./bazi-master-engine";
 import { buildBaziMasterReading } from "./bazi-master-engine";
 import type { BaziInput } from "./bazi-four-pillars";
-import type { Branch } from "./five-elements";
+import type { Branch, Element } from "./five-elements";
 
 export interface BaziBirthHourCandidate {
   id: string;
@@ -18,6 +18,7 @@ export interface BaziUnknownBirthTimeReport {
   ruleVersion: "bazi-unknown-hour-range-v1";
   candidates: BaziBirthHourCandidate[];
   invariantPillars: { year: string | null; month: string | null; day: string | null };
+  comparison: { strengthDistribution: Array<{ conclusion: string; count: number }>; commonUsefulElements: Element[]; usefulDirections: string[] };
   hourDependentSummary: string[];
   warnings: string[];
 }
@@ -70,6 +71,14 @@ export function analyzeBaziUnknownBirthTime(
   const sameDay = dayValues.length === 1;
   const edgeDates = new Set([baseInput.lichunAt.slice(0, 10), ...baseInput.jieBoundaries.map(x => x.at.slice(0, 10))]);
   const birthOnSolarBoundaryDate = edgeDates.has(baseInput.date);
+  const strengthCounts = new Map<string, number>();
+  for (const candidate of candidates) {
+    const conclusion = candidate.master.strength.conclusion;
+    strengthCounts.set(conclusion, (strengthCounts.get(conclusion) ?? 0) + 1);
+  }
+  const usefulSets = candidates.map(candidate => new Set(candidate.master.usefulElements.favourableCandidates));
+  const commonUsefulElements = [...usefulSets[0]].filter(element => usefulSets.every(set => set.has(element)));
+  const usefulDirections = [...new Set(candidates.map(candidate => candidate.master.usefulElements.primaryDirection))];
   const hourDependentSummary = [
     "时柱会随出生时辰变化，因此子女、晚年、行动表现及部分格局判断不能当作定论。",
     "时柱变化也可能改变通根、十神分布、特殊格局条件与喜用候选；应比较全部候选，不可挑选最顺眼的一盘。",
@@ -89,6 +98,11 @@ export function analyzeBaziUnknownBirthTime(
       year: sameYear && !birthOnSolarBoundaryDate ? first.year.ganzhi : null,
       month: sameMonth && !birthOnSolarBoundaryDate ? first.month.ganzhi : null,
       day: sameDay ? first.day.ganzhi : null
+    },
+    comparison: {
+      strengthDistribution: [...strengthCounts.entries()].map(([conclusion, count]) => ({ conclusion, count })),
+      commonUsefulElements,
+      usefulDirections
     },
     hourDependentSummary,
     warnings
