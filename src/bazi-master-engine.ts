@@ -281,9 +281,9 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
 
   return {
     engineId:"zongshi-bazi-master",version:"0.8.0",profile:"traditional-synthesis-evidence-first-v1",
-    headline:"四柱已完成多层证据综合；喜忌与格局保留候选，不草率定论",
+    headline:"日主"+dm+"（"+dmElement+"），月令"+monthBranch+"；当前判断为"+strength+"，格局与喜用仍按证据保留候选。",
     beginnerSummary:{
-      overall:strength==="偏旺倾向"?"命盘扶助力量较明显，接下来重点看能力如何转化为成果，以及约束力量是否平衡。":strength==="偏弱倾向"?"命盘承载力量偏需要支持，接下来重点看资源、节奏与压力是否匹配。":"目前命盘支持与压力证据交错，不宜简单归类；先看具体生活领域和阶段变化。",
+      overall:"你的日主是"+dm+"（五行属"+dmElement+"），出生月令为"+monthBranch+"；目前综合判断为"+strength+"。"+(strength==="偏旺倾向"?"盘中扶助条件较集中，下一步重点看泄秀、财官是否有根有力。":strength==="偏弱倾向"?"盘中承载条件相对吃力，下一步重点看印比支持与压力来源。":"扶助与消耗证据尚未形成一致结论，因此暂不硬定身强身弱或唯一喜用。")+"以下分领域说明盘中实际出现的十神线索及其限制。",
       opportunities:unique(domains.flatMap(x=>x.potential)).slice(0,4),
       cautions:unique([...domains.flatMap(x=>x.pressure),...usefulElements.unresolved]).slice(0,4),
       nextSteps:unique(domains.flatMap(x=>x.practicalGuidance)).slice(0,4)
