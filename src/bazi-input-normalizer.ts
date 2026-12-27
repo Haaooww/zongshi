@@ -39,8 +39,8 @@ export function normalizeBirthTimeInput(raw:string):NormalizedBirthInput {
   if(["午夜","半夜","midnight"].includes(lower)) return {value:"00:00",valid:true};
   if(["中午","noon"].includes(lower)) return {value:"12:00",valid:true};
   let value=lower;
-  const isPm=/(下午|傍晚|晚上|pm)$/.test(value);
-  const isAm=/(凌晨|半夜|早上|上午|am)$/.test(value);
+  const isPm=/(下午|傍晚|晚上|pm)/.test(value);
+  const isAm=/(凌晨|半夜|早上|上午|am)/.test(value);
   const isLateNight=/^(晚上|半夜)12/.test(value);
   value=value.replace(/凌晨|半夜|早上|上午|下午|傍晚|晚上|am|pm/g,"").replace(/点半|时半/g,":30").replace(/点钟|点|时/g,":").replace(/分/g,"").replace(/:$/,"");
   value=value.replace(/[.：]/g,":");
