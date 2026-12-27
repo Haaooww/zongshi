@@ -3,7 +3,7 @@ import { type Stem, type Branch } from "./five-elements";
 
 export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星"|"太极贵人"|"福星贵人"|"天厨贵人"|"国印贵人"|"金舆"|"天德贵人"|"月德贵人"|"亡神"|"劫煞"|"灾煞"|"红鸾"|"天喜"|"孤辰"|"寡宿"|"魁罡"|"空亡";
 export interface BaziShenShaHit {name:BaziShenShaName;targetPillar:BaziPillarKey;targetBranch:Branch;basis:"日干"|"年支"|"日支";basisValue:string;note:string;}
-export interface BaziShenShaAudit {hits:BaziShenShaHit[];byPillar:Record<BaziPillarKey,BaziShenShaHit[]>;trace:string[];warnings:string[];ruleVersion:"bazi-shensha-common-profile-v1";}
+export interface BaziShenShaAudit {hits:BaziShenShaHit[];byPillar:Record<BaziPillarKey,BaziShenShaHit[]>;trace:string[];warnings:string[];ruleVersion:"bazi-shensha-common-profile-v1"|"bazi-shensha-expanded-common-profile-v2";}
 const LABELS:Record<BaziPillarKey,string>={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"};
 const TIAN_YI:Record<Stem,Branch[]>={甲:["丑","未"],乙:["子","申"],丙:["亥","酉"],丁:["亥","酉"],戊:["丑","未"],己:["子","申"],庚:["丑","未"],辛:["午","寅"],壬:["卯","巳"],癸:["卯","巳"]};
 const WEN_CHANG:Record<Stem,Branch>={甲:"巳",乙:"午",丙:"申",丁:"酉",戊:"申",己:"酉",庚:"亥",辛:"子",壬:"寅",癸:"卯"};
