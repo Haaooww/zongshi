@@ -84,6 +84,7 @@ export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
  else add("天德贵人",td as Branch,"月支",monthBranch,"按常用月支天德表查得；个别月份以天干查法，流派有异。");
  if(["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"].includes(td)) addStem("天德合",combine[td as Stem],"月支",monthBranch,"天德天干五合对应天德合；仅作辅助线索。");
  const findGroup=(b:Branch)=>groups.find(g=>(g.members as readonly string[]).includes(b))!;
+ const groupDay=findGroup(dayBranch);
  for(const [basis,b] of [["年支",yearBranch],["日支",dayBranch]] as const){
   const g=findGroup(b);
   add("亡神",g.wang,basis,b,"按"+basis+"所属三合局查亡神；仅作传统象义线索。");
