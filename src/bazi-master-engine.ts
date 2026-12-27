@@ -49,8 +49,8 @@ export interface BaziDomainReading {
 }
 export interface BaziMasterReading {
   engineId: "zongshi-bazi-master";
-  version: "0.8.0";
-  profile: "traditional-synthesis-evidence-first-v1";
+  version: "0.9.0";
+  profile: "traditional-synthesis-evidence-first-v2";
   headline: string;
   beginnerSummary: { overall:string; opportunities:string[]; cautions:string[]; nextSteps:string[] };
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
