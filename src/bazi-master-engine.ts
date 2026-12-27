@@ -177,13 +177,71 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
 
   const spouseGods:TenGod[]=options.sex==="男"?["正财","偏财"]:options.sex==="女"?["正官","七杀"]:["正财","偏财","正官","七杀"];
   const spouseLabel=options.sex==="男"?"传统男命常以财星观察伴侣象义":options.sex==="女"?"传统女命常以官杀观察伴侣象义":"未指定性别，暂并列财星与官杀两种传统观察口径";
+  const godTotal=(g:TenGod)=>dossier[g].visible+dossier[g].hidden;
+  const godNames=(gods:TenGod[])=>gods.filter(g=>godTotal(g)>0).map(g=>g+"（"+godTotal(g)+"处，其中透干"+dossier[g].visible+"处）");
+  const evidenceNotes=(gods:TenGod[])=>allEvidence.filter(x=>gods.includes(x.tenGod)).map(x=>x.note);
+  const outputCount=godTotal("食神")+godTotal("伤官");
+  const wealthCount=godTotal("正财")+godTotal("偏财");
+  const authorityCount=godTotal("正官")+godTotal("七杀");
+  const resourceCount=godTotal("正印")+godTotal("偏印");
+  const peerCount=godTotal("比肩")+godTotal("劫财");
+  const spouseCount=spouseGods.reduce((sum,g)=>sum+godTotal(g),0);
+  const dayBranchHidden=HIDDEN_STEMS[chart.day.branch].map(h=>h.stem+"（"+tenGod(dm,h.stem)+"）");
   const domains: BaziDomainReading[]=[
-    {domain:"事业",headline:"事业看能力输出、责任结构与机会来源",potential:unique([...outputGods,...authorityGods].filter(g=>dossier[g].visible+dossier[g].hidden>0).map(g=>GOD_MEANING[g])),pressure:unique([...authorityGods,...wealthGods].filter(g=>dossier[g].visible+dossier[g].hidden>0).map(g=>GOD_MEANING[g])),practicalGuidance:["把能力转化为可验证的成果，观察职位、制度与市场机会是否匹配。","重要转职或创业决定应结合现实现金流、合同与行业周期。"],evidence:allEvidence.filter(x=>[...outputGods,...authorityGods].includes(x.tenGod)).map(x=>x.note),boundary:"十神象义不是职业定论；不能据此断言必定升职、失业或创业成功。"},
-    {domain:"财务",headline:"财务看资源获取、稳定积累与风险管理",potential:wealthGods.filter(g=>dossier[g].visible+dossier[g].hidden>0).map(g=>GOD_MEANING[g]),pressure:["财星是否有根、是否受制、是否与日主承载能力匹配，仍需进一步审计。"],practicalGuidance:["区分收入能力、现金流和资产积累，不把偏财象义等同投机获利。","重大财务决策以预算、负债、合同和风险承受能力为准。"],evidence:allEvidence.filter(x=>wealthGods.includes(x.tenGod)).map(x=>x.note),boundary:"八字不能保证财富金额、投资回报或某笔交易结果。"},
-    {domain:"感情婚姻",headline:"关系看互动模式、承诺结构与沟通压力",potential:["观察命局中关系象义是否有支持与协调线索。"],pressure:["配偶星、日支及刑冲合害需结合性别口径、宫位和大运流年分别分析。"],practicalGuidance:["以沟通、尊重、边界与实际行动判断关系，不以单一十神给伴侣贴标签。"],evidence:allEvidence.filter(x=>spouseGods.includes(x.tenGod)).map(x=>x.note),boundary:"本层不判断必婚、离婚、出轨或伴侣身份；性别与配偶星取法存在流派差异。"},
-    {domain:"学习能力",headline:"学习看吸收、研究、表达与持续练习",potential:unique(["知识吸收与系统训练","独立研究与技能迁移"].filter((_,i)=>i===0?dossier["正印"].visible+dossier["正印"].hidden+dossier["偏印"].visible+dossier["偏印"].hidden>0:dossier["偏印"].visible+dossier["偏印"].hidden>0)),pressure:["印星多不等于成绩必然好，仍要看食伤输出、专注习惯与训练环境。"],practicalGuidance:["把学习拆成输入、练习、反馈和输出四步，按成果检验方法。"],evidence:allEvidence.filter(x=>["正印","偏印","食神","伤官"].includes(x.tenGod)).map(x=>x.note),boundary:"不预测考试分数或智力，不替代教育评估。"},
-    {domain:"家庭人际",headline:"人际看同辈互动、支持网络与资源边界",potential:["同类与印星可作为支持网络、协作及学习资源的传统观察角度。"],pressure:["比劫与财星关系需结合强弱、位置及实际互动，不作好坏人格标签。"],practicalGuidance:["明确合作分工、资金边界与责任归属，减少人情与账目混淆。"],evidence:allEvidence.filter(x=>["比肩","劫财","正印","偏印"].includes(x.tenGod)).map(x=>x.note),boundary:"不以八字给家人或朋友作固定性格判决。"},
-    {domain:"身心状态",headline:"只作生活节律与压力管理的传统象义提醒",potential:["可把命局象义转化为作息、运动、休息与压力管理的自我观察。"],pressure:["五行不平衡不是医学诊断，也不能推断具体疾病。"],practicalGuidance:["有症状应寻求合格医疗专业人员；规律作息与体检以医学建议为准。"],evidence:["本模块没有建立疾病诊断规则。"],boundary:"绝不根据五行或十神诊断疾病、怀孕、生死或寿命。"}
+    {
+      domain:"事业",
+      headline:outputCount&&authorityCount?"命局同时出现能力输出与规则责任两类线索，重点看两者能否配合。":outputCount?"能力输出类线索较明显，需观察能否转化为稳定成果。":authorityCount?"规则、责任与职位类线索较明显，需观察压力与执行资源是否匹配。":"事业相关十神线索较少，不能仅凭当前盘面作职业定向。",
+      potential:godNames([...outputGods,...authorityGods]).length?["盘中可观察到："+godNames([...outputGods,...authorityGods]).join("、")]:["当前盘面没有明显的食伤或官杀线索，职业方向应更多结合实际技能、经历与行业环境。"],
+      pressure:[authorityCount?"官杀线索："+godNames(authorityGods).join("、")+"；需分辨它体现为责任、制度要求还是竞争压力。":"官杀线索不明显，不代表没有工作压力。",outputCount?"食伤线索："+godNames(outputGods).join("、")+"；表达与突破也要考虑规则、协作和持续交付。":"食伤线索不明显，成果输出方式需结合现实经验判断。"],
+      practicalGuidance:["把优势落实为可交付成果、客户评价或专业资历。","转职、升迁或创业应以岗位需求、现金流、合同与市场验证为准。"],
+      evidence:evidenceNotes([...outputGods,...authorityGods]),
+      boundary:"十神只能提供传统象义观察角度，不能据此断定职业、职位或成功时间。"
+    },
+    {
+      domain:"财务",
+      headline:wealthCount?"命局出现财星线索，需同时判断财星位置、透藏与日主承载能力。":"财星线索不突出；不能据此判断没有赚钱能力或财富机会。",
+      potential:wealthCount?["财星分布："+godNames(wealthGods).join("、")+". 透干与藏支需区别看待。"]:["盘面未见明显财星，不代表现实收入或资产能力不足。"],
+      pressure:[strength==="偏弱倾向"?"若偏弱路线成立，面对较大资金、项目或责任时应优先评估资源与承载能力。":strength==="偏旺倾向"?"若偏旺路线成立，需进一步看财星是否有根、有力，以及能否形成有效制衡。":"当前旺衰仍有分歧，暂不把财星数量直接解释为财富高低。","正财与偏财都不是实际收入金额；还需结合大运流年、行业与个人决策。"],
+      practicalGuidance:["区分收入、利润、现金流与资产，不把机会象义等同实际获利。","大额投资与借贷先核查合同、负债和最坏情境。"],
+      evidence:evidenceNotes(wealthGods),
+      boundary:"八字不能保证财富金额、投资回报或某笔交易结果。"
+    },
+    {
+      domain:"感情婚姻",
+      headline:spouseCount?"按"+(options.sex==="男"?"传统男命财星":options.sex==="女"?"传统女命官杀":"财星与官杀并列")+"口径，盘中可见相关关系象义线索；仍须结合日支和岁运。":"按当前性别口径，相关配偶星线索不突出；这不代表无婚姻或感情机会。",
+      potential:spouseCount?["关系星线索："+godNames(spouseGods).join("、")+". 透干与藏干所代表的表现层次不同。"]:["配偶星不显不等于没有伴侣；现实互动与选择不能被单一符号替代。"],
+      pressure:["日支"+chart.day.branch+"为关系宫位观察点，藏干为"+dayBranchHidden.join("、")+"。","配偶星与日支需结合合冲刑害、全局强弱及大运流年判断；单一神煞或十神不作婚恋定论。"],
+      practicalGuidance:["以稳定沟通、尊重、边界和持续行动判断关系质量。","涉及婚姻决定时，优先讨论价值观、财务安排与家庭责任。"],
+      evidence:[...evidenceNotes(spouseGods),"日支"+chart.day.branch+"藏"+dayBranchHidden.join("、")],
+      boundary:"不判断必婚、离婚、出轨或伴侣身份；性别与配偶星取法存在流派差异。"
+    },
+    {
+      domain:"学习能力",
+      headline:resourceCount&&outputCount?"盘中同时有吸收积累与表达输出线索，重点在于能否把学习转成作品或成果。":resourceCount?"印星线索较明显，适合观察知识吸收、系统训练与复盘能力。":outputCount?"食伤线索较明显，适合观察动手实践、表达与成果呈现。":"学习相关十神线索较少，不能据此判断学习能力高低。",
+      potential:godNames(["正印","偏印","食神","伤官"]).length?["学习结构线索："+godNames(["正印","偏印","食神","伤官"]).join("、")]:["盘面没有明显印星或食伤线索，学习方式应结合真实表现判断。"],
+      pressure:[resourceCount&&outputCount?"输入与输出都有线索，但仍需检验是否形成持续练习与反馈闭环。":"需结合实际专注习惯、训练环境与持续投入，不以单一十神论成绩。"],
+      practicalGuidance:["把学习拆成输入、练习、反馈和输出四步，按可见成果检验方法。"],
+      evidence:evidenceNotes(["正印","偏印","食神","伤官"]),
+      boundary:"不预测考试分数或智力，不替代教育评估。"
+    },
+    {
+      domain:"家庭人际",
+      headline:peerCount&&resourceCount?"同辈互动与支持资源两类线索并存，重点观察合作边界与支持是否稳定。":peerCount?"同辈、竞争与协作线索较明显，需观察资源分配与责任边界。":resourceCount?"支持、学习与照应类线索较明显，需观察支持来源与独立性。":"家庭人际象义线索有限，应以真实关系和互动记录为准。",
+      potential:godNames(["比肩","劫财","正印","偏印"]).length?["相关线索："+godNames(["比肩","劫财","正印","偏印"]).join("、")]:["当前盘面缺少直接的人际十神线索。"],
+      pressure:["比劫不等于争斗，印星也不保证有人帮助；必须结合柱位、合冲与现实互动。"],
+      practicalGuidance:["合作前明确分工、资金边界与责任归属，避免人情和账目混淆。"],
+      evidence:evidenceNotes(["比肩","劫财","正印","偏印"]),
+      boundary:"不以八字给家人或朋友作固定性格判决。"
+    },
+    {
+      domain:"身心状态",
+      headline:"本领域只提供生活节律与压力管理的传统象义提醒，不作疾病判断。",
+      potential:["可把命局象义转化为作息、运动、休息与压力管理的自我观察。"],
+      pressure:["五行偏枯或十神组合不是医学诊断，也不能推断具体疾病。"],
+      practicalGuidance:["有症状应寻求合格医疗专业人员；规律作息与体检以医学建议为准。"],
+      evidence:["本模块没有建立疾病诊断规则。"],
+      boundary:"绝不根据五行或十神诊断疾病、怀孕、生死或寿命。"
+    }
   ];
   domains.find(x=>x.domain==="事业")!.evidence.push("月柱为"+chart.month.ganzhi+"，月干十神"+tenGod(dm,chart.month.stem)+"；月支藏干："+HIDDEN_STEMS[monthBranch].map(h=>h.stem+"（"+tenGod(dm,h.stem)+"）").join("、")+"。");
   domains.find(x=>x.domain==="财务")!.evidence.push("日主同类根气见于："+strengthAdjudication.dayMasterRootPillars.join("、")+"；须判断命主能否承载财星，而非只数财星多少。");
