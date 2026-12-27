@@ -2,7 +2,7 @@ import type { BaziAnalysisReport } from "./bazi-analysis";
 import type { BaziStrengthAdjudication } from "./bazi-strength-adjudication";
 import type { BaziClimateAudit } from "./bazi-climate-audit";
 import { HIDDEN_STEMS } from "./bazi-foundation";
-import { STEM_ELEMENT, type Element } from "./five-elements";
+import { STEM_ELEMENT, branchPairRelations, type Element } from "./five-elements";
 
 export interface BaziUsefulGodScore {
  element:Element; score:number; route:"扶身"|"泄秀"|"耗身"|"制身"|"调候"|"观察";
@@ -30,6 +30,13 @@ export function adjudicateBaziUsefulGod(
  options:{specialPatternUnresolved?:boolean}={}
 ):BaziUsefulGodDecision {
  const chart=report.chart, dm=STEM_ELEMENT[chart.day.stem];
+ const branchKeys=["year","month","day","hour"] as const;
+ const damagedBranches=new Set<string>();
+ for(let i=0;i<branchKeys.length;i++) for(let j=i+1;j<branchKeys.length;j++) {
+  const a=chart[branchKeys[i]].branch,b=chart[branchKeys[j]].branch;
+  const relations=branchPairRelations(a,b);
+  if(relations.some(x=>["六冲","六害","六破","相刑","自刑"].includes(x))) {damagedBranches.add(a);damagedBranches.add(b);}
+ }
  const pillars=[["year","年柱"],["month","月柱"],["day","日柱"],["hour","时柱"]] as const;
  const ledger=ELEMENTS.map(element=>{
   const visibleStems:string[]=[],roots:string[]=[];
@@ -40,11 +47,12 @@ export function adjudicateBaziUsefulGod(
    for(const hidden of HIDDEN_STEMS[p.branch]) if(hidden.element===element){
     const weight=hidden.role==="本气"?2.5:hidden.role==="中气"?1.5:0.75;
     const positional=key==="month"?1.0:key==="day"?0.5:0;
-    roots.push(label+p.branch+"藏"+hidden.stem+"（"+hidden.role+"）");
-    score+=weight+positional;
+    const damaged=damagedBranches.has(p.branch);
+    roots.push(label+p.branch+"藏"+hidden.stem+"（"+hidden.role+"）"+(damaged?"，该支另受冲害破刑":""));
+    score+=Math.max(0.25,weight+positional-(damaged?1.25:0));
    }
   }
-  return {element,visibleStems,roots,availability:visibleStems.length+roots.length>0,baseScore:score};
+  return {element,visibleStems,roots,availability:visibleStems.length>0||roots.some(x=>!x.includes("另受冲害破刑")),baseScore:score};
  });
  const isWeak=strength.verdict==="偏弱倾向",isStrong=strength.verdict==="偏旺倾向";
  const resource=ELEMENTS.find(e=>GENERATES[e]===dm)!;
@@ -84,7 +92,7 @@ export function adjudicateBaziUsefulGod(
  const usable=candidateRanked.slice(0,3).map(x=>x.element);
  const cautions=isWeak?[output,wealth,officer]:isStrong?[dm,resource]:[];
  const rationale=[
-  "候选排序同时参考天干透出、藏干本中余气、所在柱位、旺衰路线与调候线索；不是按五行数量简单投票。",
+  "候选排序同时参考天干透出、藏干本中余气、所在柱位、地支冲害破刑、旺衰路线与调候线索；不是按五行数量简单投票。",
   ...candidateRanked.slice(0,3).map(x=>x.element+"："+x.route+"候选，证据权重 "+x.score+"；"+x.reasons.join("")),
   "候选元素在原局无根或受制时，不能仅因理论生克关系就称为有力用神。"
  ];
