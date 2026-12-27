@@ -75,7 +75,7 @@ export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
  addStem("月德合",combine[yueDe[monthBranch]],"月支",monthBranch,"月德天干五合对应月德合；仅作辅助线索。");
  const tianDe:Record<Branch,Stem|Branch>={寅:"丁",卯:"申",辰:"壬",巳:"辛",午:"亥",未:"甲",申:"癸",酉:"寅",戌:"丙",亥:"乙",子:"巳",丑:"庚"};
  const td=tianDe[monthBranch];
- if(["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"].includes(td)) addStem("天德贵人",td as Stem,"月支",monthBranch,"按常用月支天德表查得；个别月份以地支查法，流派有异。");
+ if("甲乙丙丁戊己庚辛壬癸".includes(td)) addStem("天德贵人",td as Stem,"月支",monthBranch,"按常用月支天德表查得；个别月份以地支查法，流派有异。");
  else add("天德贵人",td as Branch,"月支",monthBranch,"按常用月支天德表查得；个别月份以天干查法，流派有异。");
  if(["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"].includes(td)) addStem("天德合",combine[td as Stem],"月支",monthBranch,"天德天干五合对应天德合；仅作辅助线索。");
  const findGroup=(b:Branch)=>groups.find(g=>(g.members as readonly string[]).includes(b))!;
