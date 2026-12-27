@@ -28,6 +28,8 @@ test("birth time normalizer accepts 24-hour, compact and spoken Chinese forms",(
   assert.equal(normalizeBirthTimeInput("12am").value,"00:00");
   assert.equal(normalizeBirthTimeInput("12pm").value,"12:00");
   assert.equal(normalizeBirthTimeInput("午夜").value,"00:00");
+  assert.equal(normalizeBirthTimeInput("晚上12点").value,"00:00");
+  assert.equal(normalizeBirthTimeInput("半夜12点半").value,"00:30");
   assert.equal(normalizeBirthTimeInput("中午").value,"12:00");
 });
 
