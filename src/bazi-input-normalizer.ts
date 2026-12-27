@@ -40,7 +40,8 @@ export function normalizeBirthTimeInput(raw:string):NormalizedBirthInput {
   if(["中午","noon"].includes(lower)) return {value:"12:00",valid:true};
   let value=lower;
   const isPm=/(下午|傍晚|晚上|pm)$/.test(value);
-  const isAm=/(凌晨|早上|上午|am)$/.test(value);
+  const isAm=/(凌晨|半夜|早上|上午|am)$/.test(value);
+  const isLateNight=/^(晚上|半夜)12/.test(value);
   value=value.replace(/凌晨|早上|上午|下午|傍晚|晚上|am|pm/g,"").replace(/点半|时半/g,":30").replace(/点钟|点|时/g,":").replace(/分/g,"").replace(/:$/,"");
   value=value.replace(/[.：]/g,":");
   let hour:number,minute=0;
@@ -50,7 +51,8 @@ export function normalizeBirthTimeInput(raw:string):NormalizedBirthInput {
   else if(/^\d{1,2}$/.test(value)){hour=Number(value);}
   else return {value:original,valid:false,message:"时间格式无法识别。可输入 08:30、0830、早上8点半或晚上8:30。"};
   if(minute>59) return {value:original,valid:false,message:"分钟必须在 00 至 59 之间。"};
-  if(isAm||isPm){
+  if(isLateNight&&hour===12){hour=0;}
+  else if(isAm||isPm){
     if(hour<1||hour>12) return {value:original,valid:false,message:"使用上午/下午或 AM/PM 时，小时请填写 1 至 12。"};
     if(isPm&&hour!==12) hour+=12;
     if(isAm&&hour===12) hour=0;
