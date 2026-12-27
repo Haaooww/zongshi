@@ -46,10 +46,10 @@ export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
  const keys:BaziPillarKey[]=["year","month","day","hour"];
  const hits=[...base.hits];
  const groups=[
-  {members:["申","子","辰"],wang:"亥",jie:"巳",zai:"午"},
-  {members:["寅","午","戌"],wang:"巳",jie:"亥",zai:"子"},
-  {members:["巳","酉","丑"],wang:"申",jie:"寅",zai:"卯"},
-  {members:["亥","卯","未"],wang:"寅",jie:"申",zai:"酉"}
+  {members:["申","子","辰"],taoHua:"酉",wang:"亥",jie:"巳",zai:"午"},
+  {members:["寅","午","戌"],taoHua:"卯",wang:"巳",jie:"亥",zai:"子"},
+  {members:["巳","酉","丑"],taoHua:"午",wang:"申",jie:"寅",zai:"卯"},
+  {members:["亥","卯","未"],taoHua:"子",wang:"寅",jie:"申",zai:"酉"}
  ] as const;
  const add=(name:BaziShenShaName,target:Branch,basis:BaziShenShaHit["basis"],basisValue:string,note:string)=>{
   for(const key of keys) if(c[key].branch===target && !hits.some(x=>x.name===name&&x.targetPillar===key&&x.basis===basis))
