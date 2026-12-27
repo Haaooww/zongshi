@@ -88,7 +88,7 @@ export function adjudicateBaziUsefulGod(
   ...candidateRanked.slice(0,3).map(x=>x.element+"："+x.route+"候选，证据权重 "+x.score+"；"+x.reasons.join("")),
   "候选元素在原局无根或受制时，不能仅因理论生克关系就称为有力用神。"
  ];
- if(special||strength.monthCommandUnresolved||strength.verdict==="证据交错，暂不定") {
+ if(special||strength.verdict==="证据交错，暂不定") {
   return {primaryDirection:climatePriority?"调候优先复核":"多路并存，暂不定",favourableCandidates:usable,cautionCandidates:[...new Set(cautions)],rationale,unresolved,scorecard,ruleVersion:"bazi-useful-god-evidence-score-v1"};
  }
  return {primaryDirection:direction,favourableCandidates:usable,cautionCandidates:[...new Set(cautions)],rationale,unresolved,scorecard,ruleVersion:"bazi-useful-god-evidence-score-v1"};
