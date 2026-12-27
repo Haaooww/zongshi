@@ -32,7 +32,7 @@ test("three harmonies, seasonal meetings, and punishment require complete groups
 test("self-punishment branches are identified",()=>{
  assert.deepEqual(branchPairRelations("辰","辰"),["自刑"]); assert.deepEqual(branchPairRelations("子","子"),[]);
 });
-test("rule version is explicit",()=>assert.equal(FIVE_ELEMENT_RULE_VERSION,"five-elements-branch-relations-v1"));
+test("rule version is explicit",()=>assert.equal(FIVE_ELEMENT_RULE_VERSION,"five-elements-branch-relations-v2"));
 
 test("all 25 five-element relations match the directional generation/control matrix",()=>{
  const elements:Element[]=["木","火","土","金","水"];
