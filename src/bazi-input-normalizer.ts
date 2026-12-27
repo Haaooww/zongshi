@@ -24,7 +24,7 @@ export function normalizeBirthDateInput(raw:string):NormalizedBirthInput {
     else {
       const digits=value.replace(/\D/g,"");
       if(digits.length!==8) return {value,valid:false,message:"日期格式无法识别。可输入 1990-01-25、25/01/1990 或 19900125。"};
-      if(/^(19|20|21)\d{6}$/.test(digits)){y=Number(digits.slice(0,4));m=Number(digits.slice(4,6));d=Number(digits.slice(6,8));}
+      if(/^(17|18|19|20|21)\d{6}$/.test(digits)){y=Number(digits.slice(0,4));m=Number(digits.slice(4,6));d=Number(digits.slice(6,8));}
       else {d=Number(digits.slice(0,2));m=Number(digits.slice(2,4));y=Number(digits.slice(4,8));}
     }
   }
