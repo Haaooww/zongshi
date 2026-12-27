@@ -20,6 +20,14 @@ export const BAZI_BIRTH_COUNTRIES:BaziBirthCountry[]=[
  {code:"MM",name:"缅甸",timeZone:"Asia/Yangon"},
  {code:"KH",name:"柬埔寨",timeZone:"Asia/Phnom_Penh"},
  {code:"LA",name:"老挝",timeZone:"Asia/Vientiane"},
+ {code:"BN",name:"文莱",timeZone:"Asia/Brunei"},
+ {code:"MN",name:"蒙古国",timeZone:"Asia/Ulaanbaatar"},
+ {code:"AF",name:"阿富汗",timeZone:"Asia/Kabul"},
+ {code:"KZ",name:"哈萨克斯坦（阿拉木图）",timeZone:"Asia/Almaty"},
+ {code:"UZ",name:"乌兹别克斯坦",timeZone:"Asia/Tashkent"},
+ {code:"IL",name:"以色列",timeZone:"Asia/Jerusalem"},
+ {code:"IR",name:"伊朗",timeZone:"Asia/Tehran"},
+ {code:"IQ",name:"伊拉克",timeZone:"Asia/Baghdad"},
  {code:"AU",name:"澳大利亚（悉尼）",timeZone:"Australia/Sydney"},
  {code:"NZ",name:"新西兰",timeZone:"Pacific/Auckland"},
  {code:"GB",name:"英国",timeZone:"Europe/London"},
@@ -28,6 +36,16 @@ export const BAZI_BIRTH_COUNTRIES:BaziBirthCountry[]=[
  {code:"NL",name:"荷兰",timeZone:"Europe/Amsterdam"},
  {code:"IT",name:"意大利",timeZone:"Europe/Rome"},
  {code:"ES",name:"西班牙",timeZone:"Europe/Madrid"},
+ {code:"SE",name:"瑞典",timeZone:"Europe/Stockholm"},
+ {code:"NO",name:"挪威",timeZone:"Europe/Oslo"},
+ {code:"FI",name:"芬兰",timeZone:"Europe/Helsinki"},
+ {code:"DK",name:"丹麦",timeZone:"Europe/Copenhagen"},
+ {code:"IE",name:"爱尔兰",timeZone:"Europe/Dublin"},
+ {code:"CH",name:"瑞士",timeZone:"Europe/Zurich"},
+ {code:"BE",name:"比利时",timeZone:"Europe/Brussels"},
+ {code:"PL",name:"波兰",timeZone:"Europe/Warsaw"},
+ {code:"GR",name:"希腊",timeZone:"Europe/Athens"},
+ {code:"UA",name:"乌克兰（基辅）",timeZone:"Europe/Kyiv"},
  {code:"RU",name:"俄罗斯（莫斯科）",timeZone:"Europe/Moscow"},
  {code:"TR",name:"土耳其",timeZone:"Europe/Istanbul"},
  {code:"AE",name:"阿联酋",timeZone:"Asia/Dubai"},
@@ -66,11 +84,11 @@ export function getCountryTimezoneOffsetMinutes(countryName:string,date:string,t
   if(offset>840||offset< -840||!Number.isFinite(offset)) throw new Error("Invalid timezone offset");
   return offset;
  } catch {
-  const fallback:Record<string,number>={"Asia/Kuala_Lumpur":480,"Asia/Singapore":480,"Asia/Shanghai":480,"Asia/Hong_Kong":480,"Asia/Taipei":480,"Asia/Macau":480,"Asia/Jakarta":420,"Asia/Bangkok":420,"Asia/Ho_Chi_Minh":420,"Asia/Manila":480,"Asia/Tokyo":540,"Asia/Seoul":540,"Asia/Kolkata":330,"Asia/Karachi":300,"Asia/Dhaka":360,"Asia/Kathmandu":345,"Asia/Colombo":330,"Asia/Yangon":390,"Asia/Phnom_Penh":420,"Asia/Vientiane":420,"Australia/Sydney":600,"Pacific/Auckland":720,"Europe/London":0,"Europe/Paris":60,"Europe/Berlin":60,"Europe/Amsterdam":60,"Europe/Rome":60,"Europe/Madrid":60,"Europe/Moscow":180,"Europe/Istanbul":180,"Asia/Dubai":240,"Asia/Riyadh":180,"Asia/Qatar":180,"Asia/Kuwait":180,"Asia/Muscat":240,"Africa/Johannesburg":120,"Africa/Cairo":120,"Africa/Lagos":60,"Africa/Nairobi":180,"America/New_York":-300,"America/Toronto":-300,"America/Mexico_City":-360,"America/Sao_Paulo":-180,"America/Argentina/Buenos_Aires":-180,"America/Santiago":-240};
+  const fallback:Record<string,number>={"Asia/Kuala_Lumpur":480,"Asia/Singapore":480,"Asia/Shanghai":480,"Asia/Hong_Kong":480,"Asia/Taipei":480,"Asia/Macau":480,"Asia/Jakarta":420,"Asia/Bangkok":420,"Asia/Ho_Chi_Minh":420,"Asia/Manila":480,"Asia/Tokyo":540,"Asia/Seoul":540,"Asia/Kolkata":330,"Asia/Karachi":300,"Asia/Dhaka":360,"Asia/Kathmandu":345,"Asia/Colombo":330,"Asia/Yangon":390,"Asia/Phnom_Penh":420,"Asia/Vientiane":420,"Asia/Brunei":480,"Asia/Ulaanbaatar":480,"Asia/Kabul":270,"Asia/Almaty":300,"Asia/Tashkent":300,"Asia/Jerusalem":120,"Asia/Tehran":210,"Asia/Baghdad":180,"Australia/Sydney":600,"Pacific/Auckland":720,"Europe/London":0,"Europe/Paris":60,"Europe/Berlin":60,"Europe/Amsterdam":60,"Europe/Rome":60,"Europe/Madrid":60,"Europe/Stockholm":60,"Europe/Oslo":60,"Europe/Helsinki":120,"Europe/Copenhagen":60,"Europe/Dublin":0,"Europe/Zurich":60,"Europe/Brussels":60,"Europe/Warsaw":60,"Europe/Athens":120,"Europe/Kyiv":120,"Europe/Moscow":180,"Europe/Istanbul":180,"Asia/Dubai":240,"Asia/Riyadh":180,"Asia/Qatar":180,"Asia/Kuwait":180,"Asia/Muscat":240,"Africa/Johannesburg":120,"Africa/Cairo":120,"Africa/Lagos":60,"Africa/Nairobi":180,"America/New_York":-300,"America/Toronto":-300,"America/Mexico_City":-360,"America/Sao_Paulo":-180,"America/Argentina/Buenos_Aires":-180,"America/Santiago":-240};
   return fallback[zone]??480;
  }
 }
 export function getBirthCountryTimezoneNote(countryName:string):string {
- const multi=["美国（纽约）","加拿大（多伦多）","澳大利亚（悉尼）","印度尼西亚（雅加达）","俄罗斯（莫斯科）","巴西（圣保罗）","墨西哥（墨西哥城）"];
- return multi.includes(countryName)?"该国家横跨多个时区，当前按所列主要城市时区计算；若出生地不在该时区，结果可能有偏差。":"已按该国家常用时区及出生日期对应的夏令时规则换算。";
+ const multi=["美国（纽约）","加拿大（多伦多）","澳大利亚（悉尼）","印度尼西亚（雅加达）","俄罗斯（莫斯科）","巴西（圣保罗）","墨西哥（墨西哥城）","哈萨克斯坦（阿拉木图）","乌克兰（基辅）"];
+ return multi.includes(countryName)?"该国家横跨多个时区，当前按所列主要城市时区计算；若出生地不在该时区，结果可能有偏差。":"系统按该国家常用时区及出生日期对应的时区规则换算；若出生地位于特殊地区，仍需核对当地历史时区。";
 }
