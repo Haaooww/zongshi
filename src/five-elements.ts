@@ -66,4 +66,4 @@ export function branchGroupRelations(branches: readonly Branch[]): { relation:"�
   for (const group of PUNISHMENTS) if (group.every(branch=>unique.has(branch))) result.push({relation:"三刑",group});
   return result;
 }
-export const FIVE_ELEMENT_RULE_VERSION = "five-elements-branch-relations-v1";
+export const FIVE_ELEMENT_RULE_VERSION = "five-elements-branch-relations-v2";
