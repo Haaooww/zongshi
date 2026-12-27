@@ -42,7 +42,7 @@ export function normalizeBirthTimeInput(raw:string):NormalizedBirthInput {
   const isPm=/(下午|傍晚|晚上|pm)$/.test(value);
   const isAm=/(凌晨|半夜|早上|上午|am)$/.test(value);
   const isLateNight=/^(晚上|半夜)12/.test(value);
-  value=value.replace(/凌晨|早上|上午|下午|傍晚|晚上|am|pm/g,"").replace(/点半|时半/g,":30").replace(/点钟|点|时/g,":").replace(/分/g,"").replace(/:$/,"");
+  value=value.replace(/凌晨|半夜|早上|上午|下午|傍晚|晚上|am|pm/g,"").replace(/点半|时半/g,":30").replace(/点钟|点|时/g,":").replace(/分/g,"").replace(/:$/,"");
   value=value.replace(/[.：]/g,":");
   let hour:number,minute=0;
   let match=/^(\d{1,2}):(\d{1,2})$/.exec(value);
