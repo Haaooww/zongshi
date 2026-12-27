@@ -3,7 +3,7 @@ import { type Stem, type Branch } from "./five-elements";
 
 export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星"|"太极贵人"|"福星贵人"|"天厨贵人"|"国印贵人"|"金舆"|"天德贵人"|"月德贵人"|"亡神"|"劫煞"|"灾煞"|"红鸾"|"天喜"|"孤辰"|"寡宿"|"魁罡"|"空亡";
 export interface BaziShenShaHit {name:BaziShenShaName;targetPillar:BaziPillarKey;targetBranch:Branch;basis:"日干"|"年支"|"日支";basisValue:string;note:string;}
-export interface BaziShenShaAudit {hits:BaziShenShaHit[];byPillar:Record<BaziPillarKey,BaziShenShaHit[]>;trace:string[];warnings:string[];ruleVersion:"bazi-shensha-common-profile-v1"|"bazi-shensha-expanded-common-profile-v2";}
+export interface BaziShenShaAudit {hits:BaziShenShaHit[];byPillar:Record<BaziPillarKey,BaziShenShaHit[]>;trace:string[];beginnerSummary?:string[];warnings:string[];ruleVersion:"bazi-shensha-common-profile-v1"|"bazi-shensha-expanded-common-profile-v2";}
 const LABELS:Record<BaziPillarKey,string>={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"};
 const TIAN_YI:Record<Stem,Branch[]>={甲:["丑","未"],乙:["子","申"],丙:["亥","酉"],丁:["亥","酉"],戊:["丑","未"],己:["子","申"],庚:["丑","未"],辛:["午","寅"],壬:["卯","巳"],癸:["卯","巳"]};
 const WEN_CHANG:Record<Stem,Branch>={甲:"巳",乙:"午",丙:"申",丁:"酉",戊:"申",己:"酉",庚:"亥",辛:"子",壬:"寅",癸:"卯"};
@@ -70,11 +70,14 @@ export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
  add("国印贵人",guoYin[dayStem],"日干",dayStem,"按日干查国印，传统取规则、信誉与管理象义。");
  add("金舆",jinYu[dayStem],"日干",dayStem,"按日干查金舆，传统取生活资源与出行条件象义。");
  const yueDe:Record<Branch,Stem>={寅:"丙",午:"丙",戌:"丙",申:"壬",子:"壬",辰:"壬",亥:"甲",卯:"甲",未:"甲",巳:"庚",酉:"庚",丑:"庚"};
+ const combine:Record<Stem,Stem>={甲:"己",乙:"庚",丙:"辛",丁:"壬",戊:"癸",己:"甲",庚:"乙",辛:"丙",壬:"丁",癸:"戊"};
  addStem("月德贵人",yueDe[monthBranch],"月支",monthBranch,"按月支所属三合季节查月德贵人。");
+ addStem("月德合",combine[yueDe[monthBranch]],"月支",monthBranch,"月德天干五合对应月德合；仅作辅助线索。");
  const tianDe:Record<Branch,Stem|Branch>={寅:"丁",卯:"申",辰:"壬",巳:"辛",午:"亥",未:"甲",申:"癸",酉:"寅",戌:"丙",亥:"乙",子:"巳",丑:"庚"};
  const td=tianDe[monthBranch];
  if(["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"].includes(td)) addStem("天德贵人",td as Stem,"月支",monthBranch,"按常用月支天德表查得；个别月份以地支查法，流派有异。");
  else add("天德贵人",td as Branch,"月支",monthBranch,"按常用月支天德表查得；个别月份以天干查法，流派有异。");
+ if(["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"].includes(td)) addStem("天德合",combine[td as Stem],"月支",monthBranch,"天德天干五合对应天德合；仅作辅助线索。");
  const findGroup=(b:Branch)=>groups.find(g=>(g.members as readonly string[]).includes(b))!;
  for(const [basis,b] of [["年支",yearBranch],["日支",dayBranch]] as const){
   const g=findGroup(b);
@@ -96,7 +99,9 @@ export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
  for(const v of [branches[(xun+10)%12],branches[(xun+11)%12]] as Branch[]) add("空亡",v,"日支",c.day.ganzhi,"按日柱所在旬查旬空；仅标记传统空亡位置，不等同现实失去或失败。");
  const unique=hits.filter((x,i,a)=>a.findIndex(y=>y.name===x.name&&y.targetPillar===x.targetPillar&&y.basis===x.basis)===i);
  const byPillar=Object.fromEntries(keys.map(k=>[k,unique.filter(x=>x.targetPillar===k)])) as BaziShenShaAudit["byPillar"];
- return {...base,hits:unique,byPillar,trace:unique.map(x=>({year:"年柱",month:"月柱",day:"日柱",hour:"时柱"} as Record<BaziPillarKey,string>)[x.targetPillar]+x.targetBranch+"见"+x.name+"（按"+x.basis+" "+x.basisValue+"）"),
+ const plain:Record<string,string>={"天乙贵人":"遇到支持与协助的机会较容易出现，仍要主动经营人际。","文昌贵人":"学习、表达、写作或整理信息方面可多投入。","太极贵人":"适合深度研究、思考和持续学习。","禄神":"适合建立稳定技能、收入来源与长期积累。","驿马":"人生阶段可能更常遇到出差、迁动或环境转换主题。","桃花":"人际吸引力与社交机会值得留意，不等于感情必顺。","华盖":"独立思考、专注钻研或艺术兴趣可能较突出。","将星":"适合承担责任、组织协调与带领团队。","红鸾":"关系、人际或喜庆主题可多留意。","天喜":"人际互动与喜庆氛围可多留意。","羊刃":"行动力与冲劲可能较强，重要决定宜避免急躁。","劫煞":"涉及金钱、合作和风险时宜多做核对。","灾煞":"提醒重视安全与风险管理，不代表一定发生灾祸。","亡神":"做事宜保持专注，重要事项做好记录与复核。","孤辰":"需要平衡独处空间与关系经营，不代表孤独终身。","寡宿":"关系中宜主动沟通，不代表婚姻不顺。","魁罡":"传统认为个性与行动较有主见，仍须结合全盘。","空亡":"某些事情可能有反复或落空感，不能单独断失败。"};
+ const beginnerSummary=unique.filter(x=>plain[x.name]).slice(0,5).map(x=>plain[x.name]);
+ return {...base,hits:unique,byPillar,beginnerSummary,trace:unique.map(x=>({year:"年柱",month:"月柱",day:"日柱",hour:"时柱"} as Record<BaziPillarKey,string>)[x.targetPillar]+x.targetBranch+"见"+x.name+"（按"+x.basis+" "+x.basisValue+"）"),
   warnings:[...base.warnings,"已扩展常用贵人、德合、福禄、红鸾天喜、亡劫灾、孤辰寡宿、魁罡与旬空等查法；神煞大全仍存在门派异表，未验证条目不会冒充已实现。","神煞仅为辅助象义，不得单独断婚姻、灾祸、财富或寿命。"],
   ruleVersion:"bazi-shensha-expanded-common-profile-v2"};
 }
