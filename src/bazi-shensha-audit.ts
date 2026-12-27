@@ -1,7 +1,7 @@
 import type { BaziAnalysisReport, BaziPillarKey } from "./bazi-analysis";
 import { type Stem, type Branch } from "./five-elements";
 
-export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星"|"太极贵人"|"福星贵人"|"天厨贵人"|"国印贵人"|"金舆"|"天德贵人"|"月德贵人"|"天德合"|"月德合"|"亡神"|"劫煞"|"灾煞"|"红鸾"|"天喜"|"孤辰"|"寡宿"|"魁罡"|"空亡";
+export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星"|"太极贵人"|"福星贵人"|"天厨贵人"|"国印贵人"|"金舆"|"天德贵人"|"月德贵人"|"天德合"|"月德合"|"亡神"|"劫煞"|"灾煞"|"红鸾"|"天喜"|"孤辰"|"寡宿"|"魁罡"|"空亡"|"咸池"|"天医"|"红艳煞"|"阴差阳错"|"十恶大败"|"四废"|"飞刃"|"流霞"|"孤鸾煞"|"天赦";
 export interface BaziShenShaHit {name:BaziShenShaName;targetPillar:BaziPillarKey;targetBranch:Branch;basis:"日干"|"年干"|"月支"|"年支"|"日支"|"日柱";basisValue:string;note:string;}
 export interface BaziShenShaAudit {hits:BaziShenShaHit[];byPillar:Record<BaziPillarKey,BaziShenShaHit[]>;trace:string[];beginnerSummary?:string[];warnings:string[];ruleVersion:"bazi-shensha-common-profile-v1"|"bazi-shensha-expanded-common-profile-v2";}
 const LABELS:Record<BaziPillarKey,string>={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"};
@@ -93,13 +93,37 @@ export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
  const gua:Record<Branch,Branch>={寅:"丑",卯:"丑",辰:"丑",巳:"辰",午:"辰",未:"辰",申:"未",酉:"未",戌:"未",亥:"戌",子:"戌",丑:"戌"};
  add("孤辰",gu[yearBranch],"年支",yearBranch,"按年支季节组查孤辰；不等于孤独或婚姻不顺。");
  add("寡宿",gua[yearBranch],"年支",yearBranch,"按年支季节组查寡宿；不等于孤独或婚姻不顺。");
+ add("咸池",groupDay.taoHua,"日支",dayBranch,"按日支三合局查咸池（桃花异名）；不直接等同感情结果。");
+ const monthOrder:Branch[]=["寅","卯","辰","巳","午","未","申","酉","戌","亥","子","丑"];
+ const monthIndex=monthOrder.indexOf(monthBranch);
+ add("天医",monthOrder[(monthIndex+11)%12],"月支",monthBranch,"按月令顺序查天医；只作传统养护意识象义，不能用于医学诊断。");
+ const redYan:Record<Stem,Branch>={甲:"午",乙:"申",丙:"寅",丁:"未",戊:"辰",己:"辰",庚:"戌",辛:"酉",壬:"子",癸:"申"};
+ add("红艳煞",redYan[dayStem],"日干",dayStem,"按日干查红艳；传统取人际吸引力象义，不作桃花吉凶定论。");
+ const flyingBlade:Record<Branch,Branch>={子:"午",丑:"未",寅:"申",卯:"酉",辰:"戌",巳:"亥",午:"子",未:"丑",申:"寅",酉:"卯",戌:"辰",亥:"巳"};
+ const yangRen:Record<Stem,Branch>={甲:"卯",乙:"寅",丙:"午",丁:"巳",戊:"午",己:"巳",庚:"酉",辛:"申",壬:"子",癸:"亥"};
+ add("飞刃",flyingBlade[yangRen[dayStem]],"日干",dayStem,"按羊刃对冲支查飞刃；仅提示谨慎与冲动管理，不预测伤害。");
+ const liuXia:Record<Stem,Branch>={甲:"酉",乙:"戌",丙:"未",丁:"申",戊:"巳",己:"午",庚:"辰",辛:"卯",壬:"亥",癸:"寅"};
+ add("流霞",liuXia[dayStem],"日干",dayStem,"按日干查流霞；古法象义有异，不作健康或事故预测。");
+ const yinYangBad=new Set(["丙子","丁丑","戊寅","辛卯","壬辰","癸巳","丙午","丁未","戊申","辛酉","壬戌","癸亥"]);
+ const tenEvil=new Set(["甲辰","乙巳","丙申","丁亥","戊戌","己丑","庚辰","辛巳","壬申","癸亥"]);
+ const lone=new Set(["乙巳","丁巳","辛亥","戊申","甲寅"]);
+ const direct=(name:BaziShenShaName,note:string)=>hits.push({name,targetPillar:"day",targetBranch:dayBranch,basis:"日柱",basisValue:c.day.ganzhi,note});
+ if(yinYangBad.has(c.day.ganzhi)) direct("阴差阳错","日柱属于常见阴差阳错日表；流派取象有差异，不据此断婚姻成败。");
+ if(tenEvil.has(c.day.ganzhi)) direct("十恶大败","日柱属于常见十恶大败日表；须结合全局与门派条件，不代表必然破财。");
+ if(lone.has(c.day.ganzhi)) direct("孤鸾煞","日柱属于常见孤鸾煞日表；不等于婚姻必败，需结合全盘关系结构。");
+ const seasonDay:Record<string,string[]>={春:["戊寅"],夏:["甲午"],秋:["戊申"],冬:["甲子"]};
+ const season=monthIndex<3?"春":monthIndex<6?"夏":monthIndex<9?"秋":"冬";
+ if(seasonDay[season].includes(c.day.ganzhi)) direct("天赦","按出生季节与日柱查常见天赦日；仅作传统宽解象义。");
+ const fourWastes:Record<string,string[]>={春:["庚申","辛酉"],夏:["壬子","癸亥"],秋:["甲寅","乙卯"],冬:["丙午","丁巳"]};
+ if(fourWastes[season].includes(c.day.ganzhi)) direct("四废","按出生季节与日柱查四废日；须结合全局，不作健康、寿命或成败断语。");
+
  if(["庚辰","庚戌","壬辰","戊戌"].includes(c.day.ganzhi)) hits.push({name:"魁罡",targetPillar:"day",targetBranch:dayBranch,basis:"日支",basisValue:c.day.ganzhi,note:"日柱属于常见魁罡四日；是否成格仍须结合全局，不单独断性格或吉凶。"});
  const stems=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"], branches=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
  const si=stems.indexOf(c.day.stem),bi=branches.indexOf(dayBranch),xun=(bi-si+12)%12;
  for(const v of [branches[(xun+10)%12],branches[(xun+11)%12]] as Branch[]) add("空亡",v,"日支",c.day.ganzhi,"按日柱所在旬查旬空；仅标记传统空亡位置，不等同现实失去或失败。");
  const unique=hits.filter((x,i,a)=>a.findIndex(y=>y.name===x.name&&y.targetPillar===x.targetPillar&&y.basis===x.basis)===i);
  const byPillar=Object.fromEntries(keys.map(k=>[k,unique.filter(x=>x.targetPillar===k)])) as BaziShenShaAudit["byPillar"];
- const plain:Record<string,string>={"天乙贵人":"遇到支持与协助的机会较容易出现，仍要主动经营人际。","文昌贵人":"学习、表达、写作或整理信息方面可多投入。","太极贵人":"适合深度研究、思考和持续学习。","禄神":"适合建立稳定技能、收入来源与长期积累。","驿马":"人生阶段可能更常遇到出差、迁动或环境转换主题。","桃花":"人际吸引力与社交机会值得留意，不等于感情必顺。","华盖":"独立思考、专注钻研或艺术兴趣可能较突出。","将星":"适合承担责任、组织协调与带领团队。","红鸾":"关系、人际或喜庆主题可多留意。","天喜":"人际互动与喜庆氛围可多留意。","羊刃":"行动力与冲劲可能较强，重要决定宜避免急躁。","劫煞":"涉及金钱、合作和风险时宜多做核对。","灾煞":"提醒重视安全与风险管理，不代表一定发生灾祸。","亡神":"做事宜保持专注，重要事项做好记录与复核。","孤辰":"需要平衡独处空间与关系经营，不代表孤独终身。","寡宿":"关系中宜主动沟通，不代表婚姻不顺。","魁罡":"传统认为个性与行动较有主见，仍须结合全盘。","空亡":"某些事情可能有反复或落空感，不能单独断失败。"};
+ const plain:Record<string,string>={"天乙贵人":"遇到支持与协助的机会较容易出现，仍要主动经营人际。","文昌贵人":"学习、表达、写作或整理信息方面可多投入。","太极贵人":"适合深度研究、思考和持续学习。","禄神":"适合建立稳定技能、收入来源与长期积累。","驿马":"人生阶段可能更常遇到出差、迁动或环境转换主题。","桃花":"人际吸引力与社交机会值得留意，不等于感情必顺。","华盖":"独立思考、专注钻研或艺术兴趣可能较突出。","将星":"适合承担责任、组织协调与带领团队。","红鸾":"关系、人际或喜庆主题可多留意。","天喜":"人际互动与喜庆氛围可多留意。","羊刃":"行动力与冲劲可能较强，重要决定宜避免急躁。","劫煞":"涉及金钱、合作和风险时宜多做核对。","灾煞":"提醒重视安全与风险管理，不代表一定发生灾祸。","亡神":"做事宜保持专注，重要事项做好记录与复核。","孤辰":"需要平衡独处空间与关系经营，不代表孤独终身。","寡宿":"关系中宜主动沟通，不代表婚姻不顺。","咸池":"社交吸引力与人际互动可多留意。","天医":"适合主动建立规律作息与健康管理习惯，不是医学判断。","红艳煞":"人际吸引力与表达方式可多留意。","阴差阳错":"关系沟通宜减少误会，重要决定多确认。","十恶大败":"财务安排宜谨慎规划，不代表一定破财。","四废":"做事宜先建立节奏与持续性，不代表能力不足。","飞刃":"重要行动避免冲动，注意安全规范。","流霞":"健康与安全以现实检查和专业意见为准。","孤鸾煞":"关系中宜主动沟通，不代表婚姻必败。","天赦":"适合把握修正、和解与重新整理的机会。","魁罡":"传统认为个性与行动较有主见，仍须结合全盘。","空亡":"某些事情可能有反复或落空感，不能单独断失败。"};
  const beginnerSummary=unique.filter(x=>plain[x.name]).slice(0,5).map(x=>plain[x.name]);
  return {...base,hits:unique,byPillar,beginnerSummary,trace:unique.map(x=>({year:"年柱",month:"月柱",day:"日柱",hour:"时柱"} as Record<BaziPillarKey,string>)[x.targetPillar]+x.targetBranch+"见"+x.name+"（按"+x.basis+" "+x.basisValue+"）"),
   warnings:[...base.warnings,"已扩展常用贵人、德合、福禄、红鸾天喜、亡劫灾、孤辰寡宿、魁罡与旬空等查法；神煞大全仍存在门派异表，未验证条目不会冒充已实现。","神煞仅为辅助象义，不得单独断婚姻、灾祸、财富或寿命。"],
