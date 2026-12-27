@@ -28,7 +28,7 @@ export function elementRelation(source: Element, target: Element): ElementRelati
   return "克我";
 }
 
-export type BranchRelation = "六合" | "六冲" | "六害" | "六破" | "自刑" | "三合" | "三会" | "三刑";
+export type BranchRelation = "六合" | "六冲" | "六害" | "六破" | "自刑" | "相刑" | "三合" | "三会" | "三刑";
 type Pair = readonly [Branch, Branch];
 const PAIRS: Readonly<Record<"六合"|"六冲"|"六害"|"六破", readonly Pair[]>> = {
   六合:[["子","丑"],["寅","亥"],["卯","戌"],["辰","酉"],["巳","申"],["午","未"]],
@@ -40,20 +40,20 @@ const GROUPS: Readonly<Record<"三合"|"三会", readonly (readonly Branch[])[]>
   三合:[["申","子","辰"],["亥","卯","未"],["寅","午","戌"],["巳","酉","丑"]],
   三会:[["寅","卯","辰"],["巳","午","未"],["申","酉","戌"],["亥","子","丑"]]
 };
-const PUNISHMENTS: readonly (readonly Branch[])[] = [["寅","巳","申"],["丑","戌","未"],["子","卯"]];
+const PUNISHMENTS: readonly (readonly Branch[])[] = [["寅","巳","申"],["丑","戌","未"]];
 const SELF_PUNISH: readonly Branch[] = ["辰","午","酉","亥"];
 
 function samePair(a: Branch,b: Branch,pair: Pair): boolean {
   return (pair[0]===a && pair[1]===b) || (pair[0]===b && pair[1]===a);
 }
-/** Pair-only relations; 子卯相刑 is a two-branch punishment and is included. */
+/** Pair-only relations; 子卯 is a two-branch punishment, not a complete 三刑 group. */
 export function branchPairRelations(a: Branch,b: Branch): BranchRelation[] {
   const result: BranchRelation[] = [];
   for (const relation of ["六合","六冲","六害","六破"] as const) {
     if (PAIRS[relation].some(pair=>samePair(a,b,pair))) result.push(relation);
   }
   if (a===b && SELF_PUNISH.includes(a)) result.push("自刑");
-  if (samePair(a,b,["子","卯"])) result.push("三刑");
+  if (samePair(a,b,["子","卯"])) result.push("相刑");
   return result;
 }
 /** Group relations require all members to be present; order and duplicates do not matter. */
