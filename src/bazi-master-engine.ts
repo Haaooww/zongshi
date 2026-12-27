@@ -52,7 +52,7 @@ export interface BaziMasterReading {
   version: "0.9.0";
   profile: "traditional-synthesis-evidence-first-v2";
   headline: string;
-  beginnerSummary: { overall:string; opportunities:string[]; cautions:string[]; nextSteps:string[] };
+  beginnerSummary: { overall:string; balanceDirection:string; opportunities:string[]; cautions:string[]; nextSteps:string[] };
   dayMaster: { stem: Stem; element: Element; plainDescription: string };
   sexContext: "男" | "女" | "未指定";
   strength: { conclusion: BaziStrengthConclusion; evidenceFor: string[]; evidenceAgainst: string[]; explanation: string };
@@ -281,14 +281,30 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
     "格局候选包括"+patternCandidates.map(x=>x.name).join("、")+"；月令透干与根气审查："+patternAdjudication.overall[1]+"；特殊格局筛查："+auditBaziSpecialPatterns(report).candidates.map(x=>x.name+"（"+x.status+"）").join("、")+"；尚未满足全部成格审查，暂不定格。"
   ];
 
+  const plainStrength=strength==="偏旺倾向"?"整体基础力量相对充足":strength==="偏弱倾向"?"整体基础力量相对不足":"目前不同线索尚未一致，暂不作单一强弱判断";
+  const plainOpportunities:string[]=[];
+  if(outputCount) plainOpportunities.push("表达、创意、专业技能或成果输出方面有可发展的线索。");
+  if(authorityCount) plainOpportunities.push("承担责任、按规则推进工作与建立专业信誉方面有可发挥空间。");
+  if(wealthCount) plainOpportunities.push("资源整合、经营机会与稳定积累方面值得关注。");
+  if(resourceCount) plainOpportunities.push("学习新知识、系统训练与吸收外部支持方面有可利用的条件。");
+  if(peerCount) plainOpportunities.push("自主行动、执行力与合作分工方面有值得发挥的空间。");
+  if(!plainOpportunities.length) plainOpportunities.push("命盘直接线索有限，建议结合真实经历、技能与环境判断优势。");
+  const plainCautions:string[]=[];
+  if(strength==="偏弱倾向") plainCautions.push("避免一次承担过多项目或资金责任，先确认资源与支持是否足够。");
+  else if(strength==="偏旺倾向") plainCautions.push("注意分配精力，避免过度扩张、急于求成或与人硬碰硬。");
+  else plainCautions.push("当前线索仍有分歧，不宜凭单一命理符号作重大决定。");
+  if(usefulElements.unresolved.length) plainCautions.push("五行平衡方向仍有待复核，不建议仅凭某个元素就刻意进补或购买饰品。");
+  const plainNextSteps=["把优势落实为可交付成果、专业资历或长期积累。","涉及资金、合作或转职时，先核对合同、现金流与现实条件。","关系问题以沟通、责任分配和长期行动为准。","健康问题以正规医疗意见为准，命理分析不作诊断。"];
+  const plainBalance=usefulElements.favourableCandidates.length?"目前可优先观察 "+usefulElements.favourableCandidates.join("、")+" 的平衡作用；这是候选方向，不代表必须通过饮食、饰品或其他方式刻意补入。":"目前证据不足，暂不指定唯一的五行平衡方向。";
   return {
     engineId:"zongshi-bazi-master",version:"0.9.0",profile:"traditional-synthesis-evidence-first-v2",
     headline:"日主"+dm+"（"+dmElement+"），月令"+monthBranch+"；当前判断为"+strength+"，格局与喜用仍按证据保留候选。",
     beginnerSummary:{
-      overall:"你的日主是"+dm+"（五行属"+dmElement+"），出生月令为"+monthBranch+"；目前综合判断为"+strength+"。"+(strength==="偏旺倾向"?"盘中扶助条件较集中，下一步重点看泄秀、财官是否有根有力。":strength==="偏弱倾向"?"盘中承载条件相对吃力，下一步重点看印比支持与压力来源。":"扶助与消耗证据尚未形成一致结论，因此暂不硬定身强身弱或唯一喜用。")+"以下分领域说明盘中实际出现的十神线索及其限制。",
-      opportunities:unique(domains.flatMap(x=>x.potential)).slice(0,4),
-      cautions:unique([...domains.flatMap(x=>x.pressure),...usefulElements.unresolved]).slice(0,4),
-      nextSteps:unique(domains.flatMap(x=>x.practicalGuidance)).slice(0,4)
+      overall:"根据出生资料，系统已完成传统命盘分析。"+plainStrength+"；"+(strength==="偏旺倾向"?"接下来重点是把优势转化为成果，同时避免过度消耗。":strength==="偏弱倾向"?"接下来重点是确认支持资源是否充足，并合理安排责任与压力。":"目前不同线索还不一致，因此先保留判断，不强行下结论。"),
+      balanceDirection:plainBalance,
+      opportunities:plainOpportunities.slice(0,4),
+      cautions:plainCautions.slice(0,4),
+      nextSteps:plainNextSteps
     },
     dayMaster:{stem:dm,element:dmElement,plainDescription:"日主为"+dm+"，五行属"+dmElement+"；它是传统八字分析的中心参照，并非单独的人格标签。"},
     sexContext:options.sex??"未指定",
