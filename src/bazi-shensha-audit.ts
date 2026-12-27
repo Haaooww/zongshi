@@ -1,7 +1,7 @@
 import type { BaziAnalysisReport, BaziPillarKey } from "./bazi-analysis";
 import { type Stem, type Branch } from "./five-elements";
 
-export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星";
+export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星"|"太极贵人"|"福星贵人"|"天厨贵人"|"国印贵人"|"金舆"|"天德贵人"|"月德贵人"|"亡神"|"劫煞"|"灾煞"|"红鸾"|"天喜"|"孤辰"|"寡宿"|"魁罡"|"空亡";
 export interface BaziShenShaHit {name:BaziShenShaName;targetPillar:BaziPillarKey;targetBranch:Branch;basis:"日干"|"年支"|"日支";basisValue:string;note:string;}
 export interface BaziShenShaAudit {hits:BaziShenShaHit[];byPillar:Record<BaziPillarKey,BaziShenShaHit[]>;trace:string[];warnings:string[];ruleVersion:"bazi-shensha-common-profile-v1";}
 const LABELS:Record<BaziPillarKey,string>={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"};
@@ -15,7 +15,7 @@ const GROUPS:{members:Branch[];yiMa:Branch;taoHua:Branch;huaGai:Branch;jiangXing
  {members:["巳","酉","丑"],yiMa:"亥",taoHua:"午",huaGai:"丑",jiangXing:"酉"},
  {members:["亥","卯","未"],yiMa:"巳",taoHua:"子",huaGai:"未",jiangXing:"卯"}
 ];
-export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
+function auditBaziShenShaBase(report:BaziAnalysisReport):BaziShenShaAudit {
  const c=report.chart,dayStem=c.day.stem,yearBranch=c.year.branch,dayBranch=c.day.branch;
  const keys:BaziPillarKey[]=["year","month","day","hour"],hits:BaziShenShaHit[]=[];
  const push=(name:BaziShenShaName,target:Branch,basis:"日干"|"年支"|"日支",basisValue:string,note:string)=>{
@@ -36,4 +36,67 @@ export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
  const unique=hits.filter((x,i,a)=>a.findIndex(y=>y.name===x.name&&y.targetPillar===x.targetPillar&&y.basis===x.basis)===i);
  const byPillar=Object.fromEntries(keys.map(key=>[key,unique.filter(x=>x.targetPillar===key)])) as BaziShenShaAudit["byPillar"];
  return {hits:unique,byPillar,trace:unique.map(x=>LABELS[x.targetPillar]+x.targetBranch+"见"+x.name+"（"+x.basis+" "+x.basisValue+"）"),warnings:["神煞采用常见表法，流派、查法（年支或日支）及取象权重可能不同；本模块将来源口径分别标明。","神煞只作为辅助象义，不得覆盖四柱结构、旺衰、格局、喜用及大运流年，也不得单凭一个神煞断吉凶。","此处不包含完整神煞系统，未列神煞不代表命局没有其他神煞。"],ruleVersion:"bazi-shensha-common-profile-v1"};
+}
+
+
+/** Expanded common-school supplement. Each lookup basis remains visible so users can distinguish different traditions. */
+export function auditBaziShenSha(report:BaziAnalysisReport):BaziShenShaAudit {
+ const base=auditBaziShenShaBase(report), c=report.chart;
+ const keys:BaziPillarKey[]=["year","month","day","hour"];
+ const hits=[...base.hits];
+ const groups=[
+  {members:["申","子","辰"],wang:"亥",jie:"巳",zai:"午"},
+  {members:["寅","午","戌"],wang:"巳",jie:"亥",zai:"子"},
+  {members:["巳","酉","丑"],wang:"申",jie:"寅",zai:"卯"},
+  {members:["亥","卯","未"],wang:"寅",jie:"申",zai:"酉"}
+ ] as const;
+ const add=(name:BaziShenShaName,target:Branch,basis:BaziShenShaHit["basis"],basisValue:string,note:string)=>{
+  for(const key of keys) if(c[key].branch===target && !hits.some(x=>x.name===name&&x.targetPillar===key&&x.basis===basis))
+   hits.push({name,targetPillar:key,targetBranch:target,basis,basisValue,note});
+ };
+ const addStem=(name:BaziShenShaName,target:Stem,basis:BaziShenShaHit["basis"],basisValue:string,note:string)=>{
+  for(const key of keys) if(c[key].stem===target && !hits.some(x=>x.name===name&&x.targetPillar===key&&x.basis===basis))
+   hits.push({name,targetPillar:key,targetBranch:c[key].branch,basis,basisValue,note});
+ };
+ const dayStem=c.day.stem as Stem, yearBranch=c.year.branch as Branch, dayBranch=c.day.branch as Branch, monthBranch=c.month.branch as Branch;
+ const taiJi:Record<Stem,Branch[]>={甲:["子","午"],乙:["子","午"],丙:["卯","酉"],丁:["卯","酉"],戊:["辰","戌","丑","未"],己:["辰","戌","丑","未"],庚:["寅","亥"],辛:["寅","亥"],壬:["巳","申"],癸:["巳","申"]};
+ const fuXing:Record<Stem,Branch>={甲:"寅",乙:"丑",丙:"子",丁:"亥",戊:"申",己:"未",庚:"午",辛:"巳",壬:"辰",癸:"卯"};
+ const tianChu:Record<Stem,Branch>={甲:"巳",乙:"午",丙:"巳",丁:"午",戊:"申",己:"酉",庚:"亥",辛:"子",壬:"寅",癸:"卯"};
+ const guoYin:Record<Stem,Branch>={甲:"戌",乙:"亥",丙:"丑",丁:"寅",戊:"丑",己:"寅",庚:"辰",辛:"巳",壬:"未",癸:"申"};
+ const jinYu:Record<Stem,Branch>={甲:"辰",乙:"巳",丙:"未",丁:"申",戊:"未",己:"申",庚:"戌",辛:"亥",壬:"丑",癸:"寅"};
+ for(const b of taiJi[dayStem]) add("太极贵人",b,"日干",dayStem,"按日干查太极贵人，传统取思辨、研究与领悟象义。");
+ add("福星贵人",fuXing[dayStem],"日干",dayStem,"按常用日干表查福星；不同传本有异表。");
+ add("天厨贵人",tianChu[dayStem],"日干",dayStem,"按日干查天厨，传统取饮食、照料与生活资源象义。");
+ add("国印贵人",guoYin[dayStem],"日干",dayStem,"按日干查国印，传统取规则、信誉与管理象义。");
+ add("金舆",jinYu[dayStem],"日干",dayStem,"按日干查金舆，传统取生活资源与出行条件象义。");
+ const yueDe:Record<Branch,Stem>={寅:"丙",午:"丙",戌:"丙",申:"壬",子:"壬",辰:"壬",亥:"甲",卯:"甲",未:"甲",巳:"庚",酉:"庚",丑:"庚"};
+ addStem("月德贵人",yueDe[monthBranch],"月支",monthBranch,"按月支所属三合季节查月德贵人。");
+ const tianDe:Record<Branch,Stem|Branch>={寅:"丁",卯:"申",辰:"壬",巳:"辛",午:"亥",未:"甲",申:"癸",酉:"寅",戌:"丙",亥:"乙",子:"巳",丑:"庚"};
+ const td=tianDe[monthBranch];
+ if(["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"].includes(td)) addStem("天德贵人",td as Stem,"月支",monthBranch,"按常用月支天德表查得；个别月份以地支查法，流派有异。");
+ else add("天德贵人",td as Branch,"月支",monthBranch,"按常用月支天德表查得；个别月份以天干查法，流派有异。");
+ const findGroup=(b:Branch)=>groups.find(g=>(g.members as readonly string[]).includes(b))!;
+ for(const [basis,b] of [["年支",yearBranch],["日支",dayBranch]] as const){
+  const g=findGroup(b);
+  add("亡神",g.wang,basis,b,"按"+basis+"所属三合局查亡神；仅作传统象义线索。");
+  add("劫煞",g.jie,basis,b,"按"+basis+"所属三合局查劫煞；不据此预测事故或破财。");
+  add("灾煞",g.zai,basis,b,"按"+basis+"所属三合局查灾煞；不据此断定灾祸。");
+ }
+ const red:Record<Branch,Branch>={子:"卯",丑:"寅",寅:"丑",卯:"子",辰:"亥",巳:"戌",午:"酉",未:"申",申:"未",酉:"午",戌:"巳",亥:"辰"};
+ const clash:Record<Branch,Branch>={子:"午",丑:"未",寅:"申",卯:"酉",辰:"戌",巳:"亥",午:"子",未:"丑",申:"寅",酉:"卯",戌:"辰",亥:"巳"};
+ add("红鸾",red[yearBranch],"年支",yearBranch,"按年支查红鸾，传统取喜庆与关系机会象义。");
+ add("天喜",clash[red[yearBranch]],"年支",yearBranch,"按红鸾对冲支查天喜，传统取喜庆氛围象义。");
+ const gu:Record<Branch,Branch>={寅:"巳",卯:"巳",辰:"巳",巳:"申",午:"申",未:"申",申:"亥",酉:"亥",戌:"亥",亥:"寅",子:"寅",丑:"寅"};
+ const gua:Record<Branch,Branch>={寅:"丑",卯:"丑",辰:"丑",巳:"辰",午:"辰",未:"辰",申:"未",酉:"未",戌:"未",亥:"戌",子:"戌",丑:"戌"};
+ add("孤辰",gu[yearBranch],"年支",yearBranch,"按年支季节组查孤辰；不等于孤独或婚姻不顺。");
+ add("寡宿",gua[yearBranch],"年支",yearBranch,"按年支季节组查寡宿；不等于孤独或婚姻不顺。");
+ if(["庚辰","庚戌","壬辰","戊戌"].includes(c.day.ganzhi)) hits.push({name:"魁罡",targetPillar:"day",targetBranch:dayBranch,basis:"日支",basisValue:c.day.ganzhi,note:"日柱属于常见魁罡四日；是否成格仍须结合全局，不单独断性格或吉凶。"});
+ const stems=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"], branches=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+ const si=stems.indexOf(c.day.stem),bi=branches.indexOf(dayBranch),xun=(bi-si+12)%12;
+ for(const v of [branches[(xun+10)%12],branches[(xun+11)%12]] as Branch[]) add("空亡",v,"日支",c.day.ganzhi,"按日柱所在旬查旬空；仅标记传统空亡位置，不等同现实失去或失败。");
+ const unique=hits.filter((x,i,a)=>a.findIndex(y=>y.name===x.name&&y.targetPillar===x.targetPillar&&y.basis===x.basis)===i);
+ const byPillar=Object.fromEntries(keys.map(k=>[k,unique.filter(x=>x.targetPillar===k)])) as BaziShenShaAudit["byPillar"];
+ return {...base,hits:unique,byPillar,trace:unique.map(x=>({year:"年柱",month:"月柱",day:"日柱",hour:"时柱"} as Record<BaziPillarKey,string>)[x.targetPillar]+x.targetBranch+"见"+x.name+"（按"+x.basis+" "+x.basisValue+"）"),
+  warnings:[...base.warnings,"已扩展常用贵人、德合、福禄、红鸾天喜、亡劫灾、孤辰寡宿、魁罡与旬空等查法；神煞大全仍存在门派异表，未验证条目不会冒充已实现。","神煞仅为辅助象义，不得单独断婚姻、灾祸、财富或寿命。"],
+  ruleVersion:"bazi-shensha-expanded-common-profile-v2"};
 }
