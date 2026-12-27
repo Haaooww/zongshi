@@ -33,7 +33,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport, commander?:Pic
   const labels={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"} as const;
   const monthRelation=commander?"司令"+commander.commanderStem+"（"+commander.commanderRole+"）为"+commander.commanderTenGod:report.strengthEvidence.monthSeasonRelation;
   const monthCommandUnresolved=HIDDEN_STEMS[c.month.branch as Branch].length>1&&!commander;
-  const monthSupport=commander?["比肩","劫财","正印","偏印"].includes(commander.commanderTenGod):!monthCommandUnresolved&&(monthRelation==="得令同气"||monthRelation==="月令生扶");
+  const monthSupport=commander?["比肩","劫财","正印","偏印"].includes(commander.commanderTenGod):(monthRelation==="得令同气"||monthRelation==="月令生扶");
   const dayMasterRootEvidence=keys.flatMap(key=>HIDDEN_STEMS[c[key].branch as Branch].filter(h=>h.element===dmElement).map(h=>({pillar:labels[key],branch:c[key].branch as Branch,stem:h.stem,role:h.role})));
   const dayMasterRootPillars=[...new Set(dayMasterRootEvidence.map(x=>x.pillar))];
   const strongRootPillars=[...new Set(dayMasterRootEvidence.filter(x=>x.role==="本气").map(x=>x.pillar))];
@@ -44,7 +44,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport, commander?:Pic
     const branch=c[key].branch as Branch;
     return HIDDEN_STEMS[branch].some(h=>h.element===dmElement||generates(h.element,dmElement));
   }).map(key=>labels[key]);
-  const resourceRootPillars=supportPillars.filter(x=>!dayMasterRootPillars.includes(x));
+  const resourceRootPillars=[...new Set(keys.flatMap(key=>HIDDEN_STEMS[c[key].branch as Branch].filter(h=>generates(h.element,dmElement)).map(()=>labels[key])))];
   const visibleSupportStems=keys.filter(key=>key!=="day").map(key=>c[key].stem as Stem).filter(stem=>{
     const god=tenGod(dm,stem);
     return ["比肩","劫财","正印","偏印"].includes(god);
@@ -72,10 +72,10 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport, commander?:Pic
   if(visibleSupportStems.length>=2) counterEvidence.push("天干扶助透出较明显，但仍须核查是否受合、冲、克制。");
   let verdict:BaziStrengthVerdict="证据交错，暂不定";
   let confidence:"较集中"|"有限"|"不足"="不足";
-  if(!monthCommandUnresolved&&monthSupport&&(strongRootPillars.length>=2||(strongRootPillars.length>=1&&middleRootPillars.length>=1)||(middleRootPillars.length>=2))&&visibleSupportStems.length>=1&&uniqueDrain.length<=1) {
-    verdict="偏旺倾向"; confidence="较集中";
-  } else if(!monthCommandUnresolved&&!monthSupport&&dayMasterRootEvidence.length===0&&supportPillars.length===0&&visibleSupportStems.length===0&&uniqueDrain.length>=2) {
-    verdict="偏弱倾向"; confidence="较集中";
+  if(monthSupport&&(strongRootPillars.length>=2||(strongRootPillars.length>=1&&middleRootPillars.length>=1)||(middleRootPillars.length>=2))&&visibleSupportStems.length>=1&&uniqueDrain.length<=1) {
+    verdict="偏旺倾向"; confidence=monthCommandUnresolved?"有限":"较集中";
+  } else if(!monthSupport&&dayMasterRootEvidence.length===0&&supportPillars.length===0&&visibleSupportStems.length===0&&uniqueDrain.length>=2) {
+    verdict="偏弱倾向"; confidence=monthCommandUnresolved?"有限":"较集中";
   } else if((monthSupport&&dayMasterRootEvidence.length>=1)||(!monthSupport&&dayMasterRootEvidence.length>=1&&visibleSupportStems.length>=1)) {
     confidence="有限";
   }
