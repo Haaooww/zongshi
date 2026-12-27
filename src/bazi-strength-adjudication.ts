@@ -67,7 +67,7 @@ export function adjudicateBaziStrength(report:BaziAnalysisReport, commander?:Pic
   else if(monthSupport) counterEvidence.push("月令扶助日主，不能仅因财官食伤出现便断身弱。");
   else counterEvidence.push("月令不扶日主，须提高对根气与透干扶助的审查。");
   if(dayMasterRootPillars.length>=2) counterEvidence.push("日主在多个地支有同类根气，不能轻率按无根论；其中本气/中气根为"+effectiveRootPillars.join("、")+"，余气根为"+residualRootPillars.join("、")+"。");
-  if(supportPillars.length>dayMasterRootPillars.length) counterEvidence.push("除同类根气外，另有印星根气分布于："+supportPillars.filter(x=>!dayMasterRootPillars.includes(x)).join("、")+"，不可忽略生扶。");
+  if(resourceRootPillars.length) counterEvidence.push("除日主同类根气外，印星根气另见于："+resourceRootPillars.join("、")+"，即使与日主根同在一柱也分别计入，不可遗漏生扶。");
   if(uniqueDrain.length>=2) counterEvidence.push("多项泄耗克制天干有根，可能削弱日主承载能力。");
   if(visibleSupportStems.length>=2) counterEvidence.push("天干扶助透出较明显，但仍须核查是否受合、冲、克制。");
   let verdict:BaziStrengthVerdict="证据交错，暂不定";
