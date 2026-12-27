@@ -9,6 +9,7 @@ import { adjudicateBaziPatterns, type BaziPatternAdjudication } from "./bazi-pat
 import { adjudicateBaziStrength, type BaziStrengthAdjudication } from "./bazi-strength-adjudication";
 import { auditBaziClimate, type BaziClimateAudit } from "./bazi-climate-audit";
 import { auditBaziIllnessMedicine, type BaziIllnessMedicineAudit } from "./bazi-illness-medicine-audit";
+import { adjudicateBaziUsefulGod } from "./bazi-useful-god-engine";
 import type { BaziAnalysisReport } from "./bazi-analysis";
 import { HIDDEN_STEMS, tenGod, type TenGod } from "./bazi-foundation";
 import { STEM_ELEMENT, type Stem, type Branch, type Element } from "./five-elements";
@@ -261,6 +262,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   }
   const elementCirculation=auditBaziElementCirculation(report);
   const illnessMedicine=auditBaziIllnessMedicine(report,strengthAdjudication,climateAudit,elementCirculation);
+  usefulElements=adjudicateBaziUsefulGod(report,strengthAdjudication,climateAudit,{specialPatternUnresolved:specialPatternSignals.length>0||adjudicatedSpecialSignals.length>0});
   const provisionalReading={patternAdjudication,strengthAdjudication,elementCirculation,illnessMedicine,domainAudit,naYin,shenSha,strength:{conclusion:strength,evidenceFor,evidenceAgainst,explanation:strengthExplanation},patternCandidates,specialPatterns,usefulElements,climate:{season,signals:climateSignals,notes:["月令季节只是调候入口；精确寒暖燥湿需参考交节时刻、出生地气候与传统调候规则。","五行数量不直接等于旺衰力量。"],audit:climateAudit}} as BaziMasterReading;
   const crossSchoolAudit=compareBaziSchools(provisionalReading);
   if((crossSchoolAudit.conflictingCandidates.length||crossSchoolAudit.disagreementDetails.length)&&usefulElements.primaryDirection!=="调候优先复核") {
@@ -280,7 +282,7 @@ export function buildBaziMasterReading(report:BaziAnalysisReport, options:{sex?:
   ];
 
   return {
-    engineId:"zongshi-bazi-master",version:"0.8.0",profile:"traditional-synthesis-evidence-first-v1",
+    engineId:"zongshi-bazi-master",version:"0.9.0",profile:"traditional-synthesis-evidence-first-v2",
     headline:"日主"+dm+"（"+dmElement+"），月令"+monthBranch+"；当前判断为"+strength+"，格局与喜用仍按证据保留候选。",
     beginnerSummary:{
       overall:"你的日主是"+dm+"（五行属"+dmElement+"），出生月令为"+monthBranch+"；目前综合判断为"+strength+"。"+(strength==="偏旺倾向"?"盘中扶助条件较集中，下一步重点看泄秀、财官是否有根有力。":strength==="偏弱倾向"?"盘中承载条件相对吃力，下一步重点看印比支持与压力来源。":"扶助与消耗证据尚未形成一致结论，因此暂不硬定身强身弱或唯一喜用。")+"以下分领域说明盘中实际出现的十神线索及其限制。",
