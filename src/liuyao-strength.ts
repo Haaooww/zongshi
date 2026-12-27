@@ -52,7 +52,7 @@ export function analyzeLiuYaoStrength(lines:readonly LiuYaoStrengthInput[], mont
         if(relations.includes("六合")) notes.push(label+"合爻");
         if(relations.includes("六害")) notes.push(label+"害爻");
         if(relations.includes("六破")) notes.push(label+"破爻");
-        if(relations.includes("三刑")) notes.push(label+"与爻构成子卯相刑");
+        if(relations.includes("相刑")||relations.includes("三刑")) notes.push(label+"与爻构成子卯相刑");
         if(relations.includes("自刑")) notes.push(label+"与爻同支自刑");
       };
       addBranchNotes("月建",monthBranchRelations);
