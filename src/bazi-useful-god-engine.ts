@@ -80,7 +80,8 @@ export function adjudicateBaziUsefulGod(
  if(climateFire||climateWater||dryAutumn) unresolved.push("调候候选已单独加权，但仍须核对全局寒暖燥湿、根气与制化。");
  const climatePriority=climateFire||climateWater||dryAutumn;
  const direction:BaziUsefulGodDecision["primaryDirection"]=climatePriority?"调候优先复核":isWeak?"扶抑候选":isStrong?"泄秀制衡候选":"多路并存，暂不定";
- const candidateRanked=scorecard.filter(x=>x.route!=="观察"&&x.score>0);\n const usable=candidateRanked.slice(0,3).map(x=>x.element);
+ const candidateRanked=scorecard.filter(x=>x.route!=="观察"&&x.score>0);
+ const usable=candidateRanked.slice(0,3).map(x=>x.element);
  const cautions=isWeak?[output,wealth,officer]:isStrong?[dm,resource]:[];
  const rationale=[
   "候选排序同时参考天干透出、藏干本中余气、所在柱位、旺衰路线与调候线索；不是按五行数量简单投票。",
