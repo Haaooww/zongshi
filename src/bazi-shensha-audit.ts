@@ -2,7 +2,7 @@ import type { BaziAnalysisReport, BaziPillarKey } from "./bazi-analysis";
 import { type Stem, type Branch } from "./five-elements";
 import { analyzeBaziNaYin } from "./bazi-nayin";
 
-export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星"|"太极贵人"|"福星贵人"|"天厨贵人"|"国印贵人"|"金舆"|"天德贵人"|"月德贵人"|"天德合"|"月德合"|"亡神"|"劫煞"|"灾煞"|"红鸾"|"天喜"|"孤辰"|"寡宿"|"魁罡"|"空亡"|"咸池"|"天医"|"红艳煞"|"阴差阳错"|"十恶大败"|"四废"|"飞刃"|"流霞"|"孤鸾煞"|"天赦";
+export type BaziShenShaName="天乙贵人"|"文昌贵人"|"禄神"|"羊刃"|"驿马"|"桃花"|"华盖"|"将星"|"太极贵人"|"福星贵人"|"天厨贵人"|"国印贵人"|"金舆"|"天德贵人"|"月德贵人"|"天德合"|"月德合"|"亡神"|"劫煞"|"灾煞"|"红鸾"|"天喜"|"孤辰"|"寡宿"|"魁罡"|"空亡"|"咸池"|"天医"|"红艳煞"|"阴差阳错"|"十恶大败"|"四废"|"飞刃"|"流霞"|"孤鸾煞"|"天赦"|"学堂"|"词馆"|"金神";
 export interface BaziShenShaHit {name:BaziShenShaName;targetPillar:BaziPillarKey;targetBranch:Branch;basis:"日干"|"年干"|"月支"|"年支"|"日支"|"日柱"|"年柱";basisValue:string;note:string;}
 export interface BaziShenShaAudit {hits:BaziShenShaHit[];byPillar:Record<BaziPillarKey,BaziShenShaHit[]>;trace:string[];beginnerSummary?:string[];warnings:string[];ruleVersion:"bazi-shensha-common-profile-v1"|"bazi-shensha-expanded-common-profile-v2";}
 const LABELS:Record<BaziPillarKey,string>={year:"年柱",month:"月柱",day:"日柱",hour:"时柱"};
