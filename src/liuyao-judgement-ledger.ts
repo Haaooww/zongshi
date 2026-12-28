@@ -54,7 +54,7 @@ export interface LiuYaoJudgementLedgerReport {
   advancedMovement: Array<{position:number;kind:string;originalBranch:string;changedBranch:string}>;
   extendedLineDynamics: Array<{position:number;staticDayClash:string;transformation?:string;notes:string[]}>;
   hiddenEmergence: Array<{position:number;hiddenBranch:string;flyingBranch:string;status:string;signals:string[];evidence:string[]}>;
-  formations: Array<{kind:string;branches:string[];status:string;members:string[]}>;
+  formations: Array<{frame:"本卦层"|"变卦层";kind:string;branches:string[];status:string;members:string[]}>;
   globalEvidence: string[];
   unresolved: string[];
   policy: string[];
@@ -171,7 +171,7 @@ export function buildLiuYaoJudgementLedger(input: {
   const advancedMovement = input.advanceRetreat.entries.map(x => ({position:x.position,kind:x.kind,originalBranch:x.originalBranch,changedBranch:x.changedBranch}));
   const extendedLineDynamics = input.extendedDynamics.lines.map(x => ({position:x.position,staticDayClash:x.staticDayClash,...(x.transformation?{transformation:x.transformation}:{}),notes:x.notes}));
   const hiddenEmergence = input.fuShenEmergence.entries.map(x => ({position:x.position,hiddenBranch:x.hiddenBranch,flyingBranch:x.flyingBranch,status:x.status,signals:x.signals,evidence:x.evidence}));
-  const formations = input.branchFormations.formations.map(x => ({kind:x.kind,branches:x.branches.map(String),status:x.status,members:x.members.map(m=>m.branch+(m.position?"（"+m.position+"爻）":"（"+m.source+"）"))}));
+  const formations = input.branchFormations.formations.map(x => ({frame:x.frame,kind:x.kind,branches:x.branches.map(String),status:x.status,members:x.members.map(m=>m.branch+(m.position?"（"+m.position+"爻）":"（"+m.source+"）"))}));
   const globalEvidence: string[] = [];
   if (lines.some(x => x.supportSignals.length)) globalEvidence.push("盘内存在生扶、旺相或回头生等支持性证据，须确认是否作用于主用神。");
   if (lines.some(x => x.pressureSignals.length)) globalEvidence.push("盘内存在五行克制或动变化制等压力性证据，须区分作用对象及是否成立。");
