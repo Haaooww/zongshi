@@ -5,6 +5,7 @@ export type LiuYaoFormationKind = "三合局" | "半合候选" | "三会局" | "
 export interface LiuYaoFormationMember { source: "本卦" | "变卦" | "月建" | "日辰"; position?: number; branch: Branch; moving?: boolean; void?: boolean; }
 export interface LiuYaoFormationEntry {
   kind: LiuYaoFormationKind;
+  frame: "本卦层" | "变卦层";
   branches: Branch[];
   members: LiuYaoFormationMember[];
   element?: "木" | "火" | "土" | "金" | "水";
@@ -35,28 +36,45 @@ export function auditLiuYaoBranchFormations(
   includeChanged = true
 ): LiuYaoFormationReport {
   if (!validBranch(monthInput) || !validBranch(dayInput)) throw new Error("月建或日辰地支无效");
-  const members: LiuYaoFormationMember[] = [
-    ...chart.lines.map(line => ({ source:"本卦" as const, position:line.position, branch:line.branch as Branch, moving:line.changing, void:line.void===true })),
-    ...(includeChanged ? chart.lines.filter(line=>line.changing && line.changedBranch && validBranch(line.changedBranch)).map(line=>({source:"变卦" as const,position:line.position,branch:line.changedBranch as Branch,moving:true,void:false})) : []),
+  const monthDayMembers: LiuYaoFormationMember[] = [
     { source:"月建", branch:monthInput }, { source:"日辰", branch:dayInput }
   ];
+  const originalMembers: LiuYaoFormationMember[] = chart.lines.map(line => ({
+    source:"本卦", position:line.position, branch:line.branch as Branch,
+    moving:line.changing, void:line.void===true
+  }));
+  // The changed hexagram is a separate six-line frame. Unchanged positions
+  // retain their original branch; moving positions use their changed branch.
+  const changedMembers: LiuYaoFormationMember[] = chart.lines.map(line => ({
+    source:"变卦", position:line.position,
+    branch:(line.changedBranch && validBranch(line.changedBranch) ? line.changedBranch : line.branch) as Branch,
+    moving:line.changing, void:false
+  }));
+  const frames: Array<{frame:"本卦层"|"变卦层";members:LiuYaoFormationMember[]}> = [
+    {frame:"本卦层",members:[...originalMembers,...monthDayMembers]},
+    ...(includeChanged && chart.lines.some(line=>line.changing)
+      ? [{frame:"变卦层" as const,members:[...changedMembers,...monthDayMembers]}]
+      : [])
+  ];
   const output: LiuYaoFormationEntry[] = [];
-  const addGroup = (kind:LiuYaoFormationKind, group:Branch[], element?:"木"|"火"|"土"|"金"|"水") => {
+  const addGroup = (frame:"本卦层"|"变卦层", members:LiuYaoFormationMember[], kind:LiuYaoFormationKind, group:Branch[], element?:"木"|"火"|"土"|"金"|"水") => {
     const matched = members.filter(member=>group.includes(member.branch));
     const distinct = new Set(matched.map(member=>member.branch));
     if (distinct.size >= (kind==="半合候选" ? 2 : 3)) {
       output.push({
-        kind, branches:group, members:matched, ...(element?{element}:{}),
+        kind, frame, branches:group, members:matched, ...(element?{element}:{}),
         status: kind==="半合候选" ? "候选待审" : "完整组合",
         evidence: ["参与地支："+matched.map(m=>m.branch+(m.position?"（"+m.position+"爻）":"（"+m.source+"）")).join("、")],
-        cautions: ["组合出现不等于合化成立；须审查月令、动静、空破、化神得令及流派条件。","本卦、变卦、月建、日辰来源必须分层解读，不能把变爻重复当作独立本卦成员。"]
+        cautions: ["组合出现不等于合化成立；须审查月令、动静、空破、化神得令及流派条件。","本卦层与变卦层分开计算；月建、日辰只作为各层外部条件，不允许用本卦爻支与变卦爻支拼成一组。"]
       });
     }
   };
-  for (const item of TRIADS) addGroup("三合局",item.branches,item.element);
-  for (const item of MEETINGS) addGroup("三会局",item.branches,item.element);
-  for (const item of PUNISHMENTS) addGroup("三刑",item);
-  for (const pair of HALF_PAIRS) addGroup("半合候选",pair);
+  for (const frame of frames) {
+    for (const item of TRIADS) addGroup(frame.frame,frame.members,"三合局",item.branches,item.element);
+    for (const item of MEETINGS) addGroup(frame.frame,frame.members,"三会局",item.branches,item.element);
+    for (const item of PUNISHMENTS) addGroup(frame.frame,frame.members,"三刑",item);
+    for (const pair of HALF_PAIRS) addGroup(frame.frame,frame.members,"半合候选",pair);
+  }
   return {
     ruleVersion:"liuyao-branch-formations-v1", formations:output,
     limitations:[
