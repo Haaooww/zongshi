@@ -100,6 +100,10 @@ export function interpretLiuYaoAutomatically(input: {
     support: reading.supportiveEvidence,
     pressure: reading.opposingEvidence
   }));
+  const hexagramContext = "本卦《" + input.chart.hexagram.name + "》" +
+    (input.changedHexagramName && input.changedHexagramName !== input.chart.hexagram.name
+      ? "变为《" + input.changedHexagramName + "》；"
+      : "未变；");
   const verdictText = verdict === "偏向有利" ? "多个候选的判断方向暂时一致，整体偏向有利，但仍须逐项核实。" :
     verdict === "偏向受阻" ? "多个候选的判断方向暂时一致，整体偏向受阻，但不代表事情必然失败。" :
     verdict === "吉凶参半" ? "不同候选给出的方向并不一致，说明事情可能同时存在机会与阻力，不能只取其中有利的一面。" :
@@ -112,11 +116,12 @@ export function interpretLiuYaoAutomatically(input: {
     category: input.category,
     headline: "宗师已自动比较全部相关线索",
     verdict,
-    plainAnswer: "这件事在卦中出现了多个可能对应关键对象的线索。系统没有随便挑第一条，而是把每一条分别推演。 " +
+    plainAnswer: hexagramContext + "这件事在卦中出现了多个可能对应关键对象的线索。系统没有随便挑第一条，而是把每一条分别推演。 " +
       verdictText + " " +
       candidateReadings.map((x, i) => "候选" + (i + 1) + "（第" + x.position + "爻）：" + x.summary).join(" ") +
       "这些是并行条件分析，不代表现实中一定存在多个对象；你不需要选择，系统已保留所有可能性。",
     why: [
+      hexagramContext,
       "事项类别自动采用常见主用神：" + primaryKin + "；这只是传统取象起点，不是单一吉凶依据。",
       ...candidateReadings.map((x, i) => "候选" + (i + 1) + "：第" + x.position + "爻，" + x.branch + "；独立判断为" + x.verdict + "。"),
       "候选之间的结论" + (verdicts.size === 1 ? "方向一致" : "存在分歧") + "，已保留分歧，没有强行合并成单一断语。"
