@@ -213,8 +213,8 @@ export function interpretLiuYaoForUser(input: {
   }).slice(0, 2);
   const originals = analysis.roleEvidence?.entries.filter(entry => entry.role === "原神") ?? [];
   const taboos = analysis.roleEvidence?.entries.filter(entry => entry.role === "忌神") ?? [];
-  const advanceAt = (position: number) => analysis.advanceRetreat.entries.find(entry => entry.position === position);
-  const usefulAdvance = useful ? advanceAt(useful.position) : undefined;
+  const advanceAt = (position: number, source: "明爻" | "伏神" = "明爻") => source === "明爻" ? analysis.advanceRetreat.entries.find(entry => entry.position === position) : undefined;
+  const usefulAdvance = useful && selectedCandidate?.source === "明爻" ? advanceAt(useful.position) : undefined;
   const roleSummary = (label: string, entries: typeof originals) => entries.map(entry =>
     label + "（" + entry.source + "）第" + entry.position + "爻（" + entry.branch + "），" +
     "季令" + entry.seasonalStrength + "；" +
@@ -231,7 +231,7 @@ export function interpretLiuYaoForUser(input: {
   const roleSupports = originals.flatMap(entry => [
     ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["原神第" + entry.position + "爻得令（" + entry.seasonalStrength + "）"] : []),
     ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "原神第" + entry.position + "爻：" + x),
-    ...(advanceAt(entry.position)?.kind === "进神" ? ["原神第" + entry.position + "爻动化进神"] : [])
+    ...(advanceAt(entry.position, entry.source)?.kind === "进神" ? ["原神第" + entry.position + "爻动化进神"] : [])
   ]);
   const rolePressures = taboos.flatMap(entry => [
     ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["忌神第" + entry.position + "爻得令（" + entry.seasonalStrength + "）"] : []),
