@@ -108,3 +108,17 @@ test("timing evidence names only the day or month branch that actually clashes o
   assert.match(combine?.evidence.join("、") ?? "", /月建/);
   assert.match(clash?.evidence.join("、") ?? "", /日辰/);
 });
+
+
+test("response timing distinguishes a moving line that transforms into the useful-god branch", () => {
+  const report = auditLiuYaoTimingCandidates({
+    usefulGodBranch: "子",
+    monthBranch: "寅",
+    dayBranch: "卯",
+    voidBranches: [],
+    movingLines: [{ position: 2, branch: "午", changedBranch: "子" }]
+  });
+  const transformed = report.signals.find(item => item.signal === "动爻化用神候选");
+  assert.deepEqual(transformed?.linePositions, [2]);
+  assert.match(transformed?.evidence.join("、") ?? "", /变化结果触及用神/);
+});
