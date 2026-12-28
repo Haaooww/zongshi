@@ -135,6 +135,7 @@ export function interpretLiuYaoAutomatically(input: {
       ...[...new Set(readings.flatMap(x => x.reading.practicalGuidance))].slice(0, 3)
     ],
     timingGuidance: [...new Set(readings.flatMap(x => x.reading.timingGuidance))].slice(0, 4),
+    topicEvidence: [...new Set(readings.flatMap(x => x.reading.topicEvidence))],
     limitations: [
       "多个同类候选已分别推演，未自动指定其中一条为唯一主用神。",
       "候选方向一致只能说明当前规则证据趋同，不等于统计概率或现实保证。",
