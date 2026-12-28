@@ -101,7 +101,7 @@ export function analyzeLiuYao(input: LiuYaoAnalysisInput): LiuYaoAnalysisReport 
     monthBranch,
     dayBranch,
     voidBranches: validVoidBranches,
-    movingLines: input.chart.lines.filter(line => line.changing).map(line => ({ position: line.position, branch: line.branch as Branch }))
+    movingLines: input.chart.lines.filter(line => line.changing).map(line => ({ position: line.position, branch: line.branch as Branch, ...(line.changedBranch ? { changedBranch: line.changedBranch as Branch } : {}) }))
   }) : undefined;
   const synthesis = buildLiuYaoEvidenceDossier({ chart: input.chart, strength, usefulGod, environment, interactions, dynamics, advanceRetreat, fuShen, extendedDynamics });
   const branchFormations = auditLiuYaoBranchFormations(input.chart, input.monthBranch, input.dayBranch, input.includeChangedBranches ?? true);
