@@ -357,3 +357,44 @@ test("useful-god retreat is treated as adverse directional evidence, not an abso
   assert.equal(reading.verdict, "偏向受阻");
   assert.match(reading.opposingEvidence.join("、"), /发展趋势有退缩或减弱迹象/);
 });
+
+
+test("a hidden useful god does not inherit the visible flying line's advance-retreat label", () => {
+  const bits: Record<string,string> = {"乾":"111","兑":"110","离":"101","震":"100","巽":"011","坎":"010","艮":"001","坤":"000"};
+  const chart = allHexagrams()
+    .map(hex => buildLiuYaoChart(bits[hex.lower] + bits[hex.upper], bits[hex.lower] + bits[hex.upper], "甲", 0))
+    .find(item => item.hiddenLines.length > 0);
+  assert.ok(chart);
+  const hidden = chart.hiddenLines[0];
+  const analysis = analyzeLiuYao({
+    chart,
+    monthBranch: "寅",
+    dayBranch: "子",
+    selectedKin: hidden.kin,
+    selectedCandidate: { source: "伏神", position: hidden.position }
+  });
+  const selectedHidden = analysis.roleEvidence?.entries.find(entry =>
+    entry.source === "伏神" && entry.position === hidden.position && entry.role === "用神"
+  );
+  assert.ok(selectedHidden);
+  selectedHidden.seasonalStrength = "休";
+  selectedHidden.voidState = "不空";
+  selectedHidden.monthDayEvidence = [];
+  selectedHidden.movementEvidence = [];
+  selectedHidden.hiddenFlyingEvidence = [];
+  selectedHidden.unresolved = [];
+  analysis.roleEvidence!.entries = [selectedHidden];
+  analysis.advanceRetreat.entries = [{
+    position: hidden.position,
+    originalBranch: "申",
+    changedBranch: "酉",
+    kind: "进神"
+  }];
+  const reading = interpretLiuYaoForUser({
+    question: "这件事是否有机会？",
+    category: "其他",
+    analysis
+  });
+  assert.equal(reading.verdict, "暂不能定");
+  assert.doesNotMatch(reading.supportiveEvidence.join("、"), /发展趋势向前推进/);
+});
