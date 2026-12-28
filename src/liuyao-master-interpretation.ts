@@ -188,7 +188,8 @@ export function interpretLiuYaoForUser(input: {
     "其他": { "兄弟":"相关人员或竞争因素", "子孙":"进展与缓解因素", "妻财":"资源与实际成本", "官鬼":"责任与压力" }
   };
   const secondaryEntries = (analysis.roleEvidence?.entries ?? [])
-    .filter(entry => profile.secondaryKin.includes(entry.kin as typeof profile.primaryKin));
+    .filter(entry => profile.secondaryKin.includes(entry.kin as typeof profile.primaryKin))
+    .sort((a, b) => profile.secondaryKin.indexOf(a.kin as typeof profile.primaryKin) - profile.secondaryKin.indexOf(b.kin as typeof profile.primaryKin));
   const topicEvidence = secondaryEntries.flatMap(entry => {
     const meaning = topicMeaning[input.category]?.[entry.kin];
     if (!meaning) return [];
@@ -435,7 +436,7 @@ export function interpretLiuYaoForUser(input: {
       ? "双方地支另有" + analysis.shiYing.branchRelations.join("、") + "关系，须结合双方力量和事情变化判断。"
       : "") +
     "世应关系只作辅助，不单独决定成败。";
-  const completePlainAnswer = hexagramContext + shiYingText + plainAnswer;
+  const completePlainAnswer = hexagramContext + plainAnswer + shiYingText;
 
   return {
     ...base, status: verdict === "暂不能定" ? "NEEDS_MORE_EVIDENCE" : "READY",
