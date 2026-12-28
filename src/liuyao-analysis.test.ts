@@ -1,5 +1,6 @@
 import test from "node:test";
 import { auditLiuYaoBranchFormations } from "./liuyao-branch-formations";
+import { auditLiuYaoTimingCandidates } from "./liuyao-timing-audit";
 import assert from "node:assert/strict";
 import { analyzeLiuYao } from "./liuyao-analysis";
 import { buildLiuYaoChart, type LiuYaoChart } from "./liuyao";
@@ -89,4 +90,21 @@ test("does not assemble a false formation by mixing original and changed line br
   assert.equal(report.formations.some(item =>
     item.kind === "三合局" && item.branches.includes("申") && item.branches.includes("子") && item.branches.includes("辰")
   ), false);
+});
+
+
+test("timing evidence names only the day or month branch that actually clashes or combines with the useful god", () => {
+  const report = auditLiuYaoTimingCandidates({
+    usefulGodBranch: "子",
+    monthBranch: "丑",
+    dayBranch: "午",
+    voidBranches: [],
+    movingLines: []
+  });
+  const combine = report.signals.find(item => item.signal === "用神逢合候选");
+  const clash = report.signals.find(item => item.signal === "用神逢冲候选");
+  assert.deepEqual(combine?.branches, ["子", "丑"]);
+  assert.deepEqual(clash?.branches, ["子", "午"]);
+  assert.match(combine?.evidence.join("、") ?? "", /月建/);
+  assert.match(clash?.evidence.join("、") ?? "", /日辰/);
 });
