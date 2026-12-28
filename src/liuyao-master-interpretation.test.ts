@@ -310,3 +310,50 @@ test("job reading uses the actual document-line movement as topic-specific secon
   assert.match(reading.plainAnswer, /第3爻/);
   assert.ok(reading.why.some(line => /辅助观察简历、资格、通知与聘用文件/.test(line)));
 });
+
+
+test("useful-god advance is treated as favorable directional evidence, not a standalone guarantee", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅",
+    dayBranch: "子",
+    selectedKin: "兄弟",
+    selectedCandidate: { source: "明爻", position: 5 }
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "休";
+  usefulLine.supportSignals = [];
+  usefulLine.pressureSignals = [];
+  usefulLine.movementSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  analysis.roleEvidence!.entries = [];
+  analysis.advanceRetreat.entries = [{ position: 5, originalBranch: "申", changedBranch: "酉", kind: "进神" }];
+  const reading = interpretLiuYaoForUser({ question: "这件事后续能否推进？", category: "求职", analysis });
+  assert.equal(reading.verdict, "偏向有利");
+  assert.match(reading.supportiveEvidence.join("、"), /发展趋势向前推进/);
+});
+
+test("useful-god retreat is treated as adverse directional evidence, not an absolute failure", () => {
+  const analysis = analyzeLiuYao({
+    chart: buildLiuYaoChart("111111"),
+    monthBranch: "寅",
+    dayBranch: "子",
+    selectedKin: "官鬼",
+    selectedCandidate: { source: "明爻", position: 4 }
+  });
+  const usefulLine = analysis.judgementLedger.lines.find(line => line.usefulRole === "用神");
+  assert.ok(usefulLine);
+  usefulLine.seasonalStrength = "休";
+  usefulLine.supportSignals = [];
+  usefulLine.pressureSignals = [];
+  usefulLine.movementSignals = [];
+  usefulLine.conditionalSignals = [];
+  usefulLine.voidState = "不空";
+  analysis.roleEvidence!.entries = [];
+  analysis.advanceRetreat.entries = [{ position: 4, originalBranch: "午", changedBranch: "巳", kind: "退神" }];
+  const reading = interpretLiuYaoForUser({ question: "这次岗位能否落实？", category: "求职", analysis });
+  assert.equal(reading.verdict, "偏向受阻");
+  assert.match(reading.opposingEvidence.join("、"), /发展趋势有退缩或减弱迹象/);
+});
