@@ -28,6 +28,7 @@ export function interpretLiuYaoAutomatically(input: {
   category: LiuYaoQuestionCategory;
   /** Explicit user-selected 六亲 overrides the topic default. */
   selectedKin?: SixKin;
+  changedHexagramName?: string;
   chart: LiuYaoChart;
   monthBranch: string;
   dayBranch: string;
@@ -44,7 +45,7 @@ export function interpretLiuYaoAutomatically(input: {
       ...(candidate ? { selectedCandidate: candidate } : {}),
       includeChangedBranches: true
     });
-    return interpretLiuYaoForUser({ question: input.question, category: input.category, analysis });
+    return interpretLiuYaoForUser({ question: input.question, category: input.category, analysis, hexagramName: input.chart.hexagram.name, changedHexagramName: input.changedHexagramName });
   };
 
   if (input.selectedCandidate) {
