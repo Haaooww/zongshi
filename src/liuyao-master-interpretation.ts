@@ -283,14 +283,19 @@ export function interpretLiuYaoForUser(input: {
     .replace(/月令/g, "当月环境").replace(/日辰/g, "当天状况").replace(/我生/g, "得到帮助").replace(/同我/g, "得到支持").replace(/我克/g, "受到压制")
     .replace(/回头生/g, "变化后反而得到帮助").replace(/回头克/g, "变化后反而受到压制").replace(/化泄/g, "变化后力量减弱").replace(/化制/g, "变化后受到牵制")
     .replace(/旬空|静空|动空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击")
+    .replace(/得令/g, "处于有利时令").replace(/季节强度/g, "季节环境力量")
     .replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱");
   const plainEvidence = (items: string[], empty: string) => items.length
     ? items.slice(0, 2).map(toBeginnerLanguage)
     : [empty];
   const helpfulText = plainEvidence(support, "目前没有看到明确、直接的助力信号。").slice(0, 2).join("；");
   const obstacleText = plainEvidence(pressure, "目前没有看到明确、直接的阻碍信号。").slice(0, 2).join("；");
-  const unresolvedText = unresolved.length
-    ? "仍需留意：" + unresolved.slice(0, 2).map(toBeginnerLanguage).join("；") + "。"
+  const userFacingUnresolved = unique([
+    ...useful.unresolved,
+    ...useful.conditionalSignals.filter(signal => /旬空|静空|动空|月破|日冲|入墓|墓库|伏神|飞神/.test(signal))
+  ]);
+  const unresolvedText = userFacingUnresolved.length
+    ? "仍需留意：" + userFacingUnresolved.slice(0, 2).map(toBeginnerLanguage).join("；") + "。"
     : "";
   const usefulLine = ledger.lines.find(line => line.usefulRole === "用神");
   const lineContext = usefulLine
@@ -309,7 +314,7 @@ export function interpretLiuYaoForUser(input: {
   });
   const movementText = movingSummary.length
     ? "另外，卦中具体变化为：" + movingSummary.join("；") + "。"
-    : "本卦没有动爻，判断重点放在用神、世应及月日条件能否持续。";
+    : "目前没有明显发动的爻，判断重点放在关键事项、双方关系及当下条件能否持续。";
   const plainAnswer = verdict === "偏向有利"
     ? subject + "目前偏向有利。卦中较明确的帮助是：" + helpfulText + "。 " + lineContext + movementText + "这代表事情具备推进条件，但还不等于结果已经落实；仍要核实对方回应、资源和实际安排。"
     : verdict === "偏向受阻"
@@ -372,7 +377,7 @@ export function interpretLiuYaoForUser(input: {
     "爻，外部或对方落在第" + analysis.shiYing.ying.position + "爻。" +
     (shiYingRelationText[analysis.shiYing.elementRelation] ?? "双方关系仍需结合具体事项判断") +
     (analysis.shiYing.branchRelations.length
-      ? "双方地支另有" + analysis.shiYing.branchRelations.join("、") + "关系，须结合旺衰与动静判断。"
+      ? "双方地支另有" + analysis.shiYing.branchRelations.join("、") + "关系，须结合双方力量和事情变化判断。"
       : "") +
     "世应关系只作辅助，不单独决定成败。";
   const completePlainAnswer = hexagramContext + shiYingText + plainAnswer;
