@@ -361,12 +361,26 @@ export function interpretLiuYaoForUser(input: {
         ? "变为《" + input.changedHexagramName + "》；"
         : "未变；")
     : "";
-  const completePlainAnswer = hexagramContext + plainAnswer;
+  const shiYingRelationText: Record<string, string> = {
+    "同我": "你这一方与外部条件呈同类关系，双方力量较接近。",
+    "我生": "你这一方对外部条件有付出或推动，需留意投入是否过多。",
+    "生我": "外部条件对你这一方有生扶，属于可利用的助力线索。",
+    "我克": "你这一方对外部条件有主动掌控或制约的迹象。",
+    "克我": "外部条件对你这一方形成压力，需要观察能否承受或化解。"
+  };
+  const shiYingText = "你这一方落在第" + analysis.shiYing.shi.position +
+    "爻，外部或对方落在第" + analysis.shiYing.ying.position + "爻。" +
+    (shiYingRelationText[analysis.shiYing.elementRelation] ?? "双方关系仍需结合具体事项判断") +
+    (analysis.shiYing.branchRelations.length
+      ? "双方地支另有" + analysis.shiYing.branchRelations.join("、") + "关系，须结合旺衰与动静判断。"
+      : "") +
+    "世应关系只作辅助，不单独决定成败。";
+  const completePlainAnswer = hexagramContext + shiYingText + plainAnswer;
 
   return {
     ...base, status: verdict === "暂不能定" ? "NEEDS_MORE_EVIDENCE" : "READY",
     headline: verdict === "偏向有利" ? "整体趋势偏顺" : verdict === "偏向受阻" ? "目前阻力较明显" : verdict === "吉凶参半" ? "有机会，也有需要处理的阻碍" : "暂时无法定成败，但可以看清当前线索",
-    verdict, plainAnswer: completePlainAnswer, why: [ ...(hexagramContext ? [hexagramContext] : []), ...why ], supportiveEvidence: plainEvidence(support, "目前没有明显的有利迹象。"), opposingEvidence: plainEvidence(pressure, "目前没有明显的阻碍迹象。"),
+    verdict, plainAnswer: completePlainAnswer, why: [ ...(hexagramContext ? [hexagramContext] : []), shiYingText, ...why ], supportiveEvidence: plainEvidence(support, "目前没有明显的有利迹象。"), opposingEvidence: plainEvidence(pressure, "目前没有明显的阻碍迹象。"),
     movingLineMeaning: movingLineMeaning.length ? movingLineMeaning : ["本卦没有动爻，重点观察静卦用神、世应及月日作用。"],
     practicalGuidance, timingGuidance, limitations
   };
