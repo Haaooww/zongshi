@@ -2,7 +2,7 @@ import test from "node:test";
 import { auditLiuYaoBranchFormations } from "./liuyao-branch-formations";
 import assert from "node:assert/strict";
 import { analyzeLiuYao } from "./liuyao-analysis";
-import { buildLiuYaoChart } from "./liuyao";
+import { buildLiuYaoChart, type LiuYaoChart } from "./liuyao";
 
 test("integrated Liuyao report exposes separate auditable layers without inventing a verdict", () => {
   const chart = buildLiuYaoChart("111111", "011111", "甲", 0);
@@ -75,7 +75,7 @@ test("integrated report includes conservative hidden-movement and return-chantin
 
 
 test("does not assemble a false formation by mixing original and changed line branches", () => {
-  const chart = {
+  const chart: Pick<LiuYaoChart, "lines"> = {
     lines: [
       { position: 1, stem: "庚", branch: "申", element: "金", kin: "兄弟", shi: false, ying: false, changing: false, void: false },
       { position: 2, stem: "壬", branch: "子", element: "水", kin: "子孙", shi: false, ying: false, changing: true, changedBranch: "午", void: false },
