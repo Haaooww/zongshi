@@ -1,9 +1,11 @@
 import { controls, generates, type Element } from "./five-elements";
 import type { LiuYaoChart, SixKin } from "./liuyao";
 
+export type UsefulGodSource = "明爻" | "伏神";
+export interface UsefulGodCandidateSelection { source: UsefulGodSource; position: number; }
 export type UsefulGodRole = "用神" | "用神候选" | "原神" | "忌神" | "仇神" | "其他";
 export interface UsefulGodEntry {
-  source: "明爻" | "伏神";
+  source: UsefulGodSource;
   position: number;
   kin: SixKin;
   branch: string;
@@ -13,60 +15,77 @@ export interface UsefulGodEntry {
 }
 export interface UsefulGodReport {
   selectedKin: SixKin;
+  selectedCandidate?: UsefulGodCandidateSelection;
   usefulElement: Element | null;
   originalElement: Element | null;
   tabooElement: Element | null;
   enemyElement: Element | null;
-  status: "READY" | "MISSING_USEFUL_GOD" | "MULTIPLE_USEFUL_GOD";
-  usefulCandidates: Array<{ source: "明爻" | "伏神"; position: number; branch: string; element: Element; changing: boolean }>;
+  status: "READY" | "MISSING_USEFUL_GOD" | "MULTIPLE_USEFUL_GOD" | "INVALID_USEFUL_GOD_SELECTION";
+  usefulCandidates: Array<{ source: UsefulGodSource; position: number; branch: string; element: Element; changing: boolean }>;
   entries: UsefulGodEntry[];
-  ruleVersion: "liuyao-useful-god-relations-v1";
-  notes: string[];
+  ruleVersion: "liuyao-useful-god-relations-v2";
 }
 
-/**
- * Relationship layer only: selects a six-kin category and traces its
- * generating/controlling elements. It deliberately does not judge strength,
- * auspiciousness, or timing.
- */
-export function analyzeUsefulGod(chart: Pick<LiuYaoChart, "lines" | "hiddenLines">, selectedKin: SixKin): UsefulGodReport {
+/** Resolves a six-kin candidate explicitly; multiple candidates are never silently reduced to the first. */
+export function analyzeUsefulGod(
+  chart: Pick<LiuYaoChart, "lines" | "hiddenLines">,
+  selectedKin: SixKin,
+  selectedCandidate?: UsefulGodCandidateSelection
+): UsefulGodReport {
   const visible = chart.lines.map(line => ({ source: "明爻" as const, position: line.position, kin: line.kin, branch: line.branch, element: line.element, changing: line.changing }));
   const hidden = chart.hiddenLines.map(line => ({ source: "伏神" as const, position: line.position, kin: line.kin, branch: line.branch, element: line.element, changing: false }));
   const all = [...visible, ...hidden];
   const candidates = all.filter(line => line.kin === selectedKin);
-  const usefulCandidates = candidates.map(({source,position,branch,element,changing})=>({source,position,branch,element,changing}));
-  if (candidates.length > 1) {
-    return {
-      selectedKin, usefulElement:null, originalElement:null, tabooElement:null, enemyElement:null,
-      status:"MULTIPLE_USEFUL_GOD", usefulCandidates,
-      entries:all.map(line=>({...line,role:(line.kin===selectedKin?"用神候选":"其他") as UsefulGodRole})),
-      ruleVersion:"liuyao-useful-god-relations-v1",
-      notes:["发现多个同类六亲候选；系统不会擅自选择第一爻。","请结合占问事项、世应、动静、旺衰及所采用门派规则确认主用神；确认前不建立原神、忌神、仇神关系。"]
-    };
-  }
-  const useful = candidates[0];
-  if (!useful) {
+  const usefulCandidates = candidates.map(({ source, position, branch, element, changing }) => ({ source, position, branch, element, changing }));
+  const candidateEntries = () => all.map(line => ({ ...line, role: line.kin === selectedKin ? "用神候选" as const : "其他" as const }));
+
+  if (!candidates.length) {
     return {
       selectedKin, usefulElement: null, originalElement: null, tabooElement: null, enemyElement: null,
       status: "MISSING_USEFUL_GOD", usefulCandidates, entries: all.map(line => ({ ...line, role: "其他" })),
-      ruleVersion: "liuyao-useful-god-relations-v1",
-      notes: ["本卦明爻与当前伏神资料均未找到所选六亲；需检查伏神取法或重新确认用神。", "本模块不自动替用户决定事项用神。"]
+      ruleVersion: "liuyao-useful-god-relations-v2"
     };
   }
+
+  let useful = candidates[0];
+  if (selectedCandidate) {
+    const matches = candidates.filter(candidate =>
+      candidate.source === selectedCandidate.source && candidate.position === selectedCandidate.position
+    );
+    if (matches.length !== 1) {
+      return {
+        selectedKin, usefulElement: null, originalElement: null, tabooElement: null, enemyElement: null,
+        status: "INVALID_USEFUL_GOD_SELECTION", usefulCandidates, entries: candidateEntries(),
+        ruleVersion: "liuyao-useful-god-relations-v2"
+      };
+    }
+    useful = matches[0];
+  } else if (candidates.length > 1) {
+    return {
+      selectedKin, usefulElement: null, originalElement: null, tabooElement: null, enemyElement: null,
+      status: "MULTIPLE_USEFUL_GOD", usefulCandidates, entries: candidateEntries(),
+      ruleVersion: "liuyao-useful-god-relations-v2"
+    };
+  }
+
   const usefulElement = useful.element;
-  const originalElement = (["木","火","土","金","水"] as Element[]).find(element => generates(element, usefulElement))!;
-  const tabooElement = (["木","火","土","金","水"] as Element[]).find(element => controls(element, usefulElement))!;
-  const enemyElement = (["木","火","土","金","水"] as Element[]).find(element => controls(element, originalElement))!;
+  const originalElement = (["木", "火", "土", "金", "水"] as Element[]).find(element => generates(element, usefulElement))!;
+  const tabooElement = (["木", "火", "土", "金", "水"] as Element[]).find(element => controls(element, usefulElement))!;
+  const enemyElement = (["木", "火", "土", "金", "水"] as Element[]).find(element => controls(element, originalElement))!;
   const entries: UsefulGodEntry[] = all.map(line => {
-    const role: UsefulGodRole = line.kin === selectedKin ? "用神"
+    const isSelected = line.source === useful.source && line.position === useful.position && line.kin === selectedKin;
+    const role: UsefulGodRole = isSelected ? "用神"
+      : line.kin === selectedKin ? "用神候选"
       : line.element === originalElement ? "原神"
       : line.element === tabooElement ? "忌神"
       : line.element === enemyElement ? "仇神" : "其他";
     return { ...line, role };
   });
   return {
-    selectedKin, usefulElement, originalElement, tabooElement, enemyElement, status: "READY", usefulCandidates, entries,
-    ruleVersion: "liuyao-useful-god-relations-v1",
-    notes: ["此处只按五行生克建立角色关系，不把关系直接等同旺衰或吉凶。", "用神由使用者按占问事项选择；多现、伏藏、动变及日月影响需结合后续规则复核。"]
+    selectedKin,
+    selectedCandidate: { source: useful.source, position: useful.position },
+    usefulElement, originalElement, tabooElement, enemyElement,
+    status: "READY", usefulCandidates, entries,
+    ruleVersion: "liuyao-useful-god-relations-v2"
   };
 }

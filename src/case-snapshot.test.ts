@@ -27,3 +27,12 @@ test("rejects invalid month/day branches and inconsistent day ganzhi",()=>{
  assert.throws(()=>createCaseSnapshot({...base,dayGanzhi:"甲子",dayBranch:"午"}),/日干支与日支不一致/);
  assert.throws(()=>createCaseSnapshot({...base,dayGanzhi:"甲春"}),/有效的干支组合/);
 });
+
+test("case snapshot preserves and validates local time rollover convention",()=>{
+ const base={originalBits:"000000",changedBits:"000000",lineValues:[8,8,8,8,8,8],movingLines:[],castDate:"2026-12-24",strengthRuleVersion:"v1"};
+ const snapshot=createCaseSnapshot({...base,castTime:"23:15",dayBoundary:"zi-hour"});
+ assert.equal(snapshot.castTime,"23:15");
+ assert.equal(snapshot.dayBoundary,"zi-hour");
+ assert.throws(()=>createCaseSnapshot({...base,castTime:"24:00"}),/HH:mm/);
+ assert.throws(()=>createCaseSnapshot({...base,dayBoundary:"solar" as never}),/日界规则无效/);
+});

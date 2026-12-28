@@ -17,6 +17,8 @@ export interface BaziInput {
   lichunAt: string;
   /** Exact Jie boundaries spanning the birth instant; supply from a verified almanac/ephemeris. */
   jieBoundaries: readonly JieBoundary[];
+  /** Optional original civil timestamp used for solar-term and Lichun comparison when true-solar time adjusts date/time. */
+  solarTermComparisonAt?: string;
   /** Traditional day-boundary convention. zi-hour changes the day at 23:00; midnight changes at 00:00. */
   dayBoundary?: "midnight" | "zi-hour";
 }
@@ -29,7 +31,7 @@ export interface BaziChart {
   dayGanzhi: DayGanzhi;
   effectiveDayDate: string;
   monthJie: JieBoundary;
-  convention: { dayBoundary: "midnight" | "zi-hour"; solarTerms: "caller-supplied-verified-local-instants" };
+  convention: { dayBoundary: "midnight" | "zi-hour"; solarTerms: "local-civil-jie-instants" };
   ruleVersion: "bazi-four-pillars-explicit-jie-v1";
 }
 
@@ -74,19 +76,22 @@ function addCivilDay(date:string):string {
  */
 export function calculateBaziFourPillars(input:BaziInput):BaziChart {
   if (!input || typeof input !== "object") throw new Error("八字输入必须是有效对象");
-  const {year}=parseDate(input.date);
+  parseDate(input.date);
   const {hour,minute}=parseTime(input.time);
   const boundary=input.dayBoundary??"midnight";
   if(boundary!=="midnight"&&boundary!=="zi-hour") throw new Error("日界规则只能是 midnight 或 zi-hour");
   if(!validLocalDateTime(input.lichunAt)) throw new Error("立春时间必须为有效的 YYYY-MM-DDTHH:mm");
-  if(input.lichunAt.slice(0,4)!==String(year)) throw new Error("立春时间必须对应出生公历年份；请提供该出生年份的立春交节时刻");
+  const solarTermComparisonAt=input.solarTermComparisonAt??(input.date+"T"+input.time);
+  if(!validLocalDateTime(solarTermComparisonAt)) throw new Error("节气比较用民用出生时刻格式无效");
+  const calendarYear=Number(solarTermComparisonAt.slice(0,4));
+  if(input.lichunAt.slice(0,4)!==String(calendarYear)) throw new Error("立春时间必须对应出生民用年份；请提供该出生年份的立春交节时刻");
   if(!Array.isArray(input.jieBoundaries)) throw new Error("节气交节边界必须是数组");
   if(input.jieBoundaries.length===0) throw new Error("必须提供覆盖出生时刻的节（Jie）交节时间");
   for(const jie of input.jieBoundaries) {
     if(!jie || typeof jie!=="object" || !validLocalDateTime(jie.at)) throw new Error("节气交节时间格式无效");
     if(!EARTHLY_BRANCHES.includes(jie.monthBranch)) throw new Error("节月地支无效");
   }
-  const birthAt=input.date+"T"+input.time;
+  const birthAt=solarTermComparisonAt;
   const ordered=[...input.jieBoundaries].sort((a,b)=>a.at.localeCompare(b.at));
   for(let i=1;i<ordered.length;i++) {
     if(ordered[i-1].at===ordered[i].at) throw new Error("节气交节时间不能重复");
@@ -96,7 +101,7 @@ export function calculateBaziFourPillars(input:BaziInput):BaziChart {
   }
   const monthJie=[...ordered].reverse().find(j=>j.at<=birthAt);
   if(!monthJie) throw new Error("所提供的节气边界未覆盖出生时刻；需补充出生时刻之前最近一次交节");
-  const yearNumber=year-(birthAt<input.lichunAt?1:0);
+  const yearNumber=calendarYear-(birthAt<input.lichunAt?1:0);
   const yearCycle=((yearNumber-4)%60+60)%60;
   const yearPillar=pillar(yearCycle%10,yearCycle%12);
   const monthBranchIndex=EARTHLY_BRANCHES.indexOf(monthJie.monthBranch);
@@ -115,7 +120,7 @@ export function calculateBaziFourPillars(input:BaziInput):BaziChart {
   return {
     year:yearPillar, month:monthPillar, day:pillar(dayCycle%10,dayCycle%12),
     hour:pillar(hourStem,hourBranchIndex), dayGanzhi, effectiveDayDate, monthJie,
-    convention:{dayBoundary:boundary,solarTerms:"caller-supplied-verified-local-instants"},
+    convention:{dayBoundary:boundary,solarTerms:"local-civil-jie-instants"},
     ruleVersion:"bazi-four-pillars-explicit-jie-v1"
   };
 }
