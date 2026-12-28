@@ -169,6 +169,11 @@ export function interpretLiuYaoForUser(input: {
     .replace(/旬空|静空|动空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击")
     .replace(/得令/g, "处于有利时令").replace(/季节强度/g, "季节环境力量")
     .replace(/进神/g, "发展趋势向前推进").replace(/退神/g, "发展趋势有退缩或减弱迹象")
+    .replace(/旺衰/g, "力量强弱").replace(/动静/g, "是否发动").replace(/候选/g, "可能迹象")
+    .replace(/冲散/g, "冲击而减弱").replace(/冲开/g, "冲击而显现").replace(/暗动/g, "表面安静但可能暗中变化")
+    .replace(/入墓|墓库/g, "受到限制或暂时受困").replace(/飞伏关系/g, "隐藏线索与表面线索的关系")
+    .replace(/伏神/g, "隐藏的线索").replace(/飞神/g, "表面对应的线索")
+    .replace(/六冲/g, "明显冲突").replace(/六合/g, "相互牵连").replace(/六害/g, "暗中不利").replace(/六破/g, "破损或不稳定").replace(/自刑/g, "内部反复或自我牵制").replace(/相刑/g, "彼此牵制")
     .replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱");
   const topicMeaning: Partial<Record<LiuYaoQuestionCategory, Partial<Record<string, string>>>> = {
     "求财": { "子孙":"收入来源与业务机会", "兄弟":"竞争、分利与资金消耗", "父母":"合同、单据与经营成本" },
