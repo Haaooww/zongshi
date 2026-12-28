@@ -1,11 +1,11 @@
 import { BRANCHES, branchPairRelations, type Branch } from "./five-elements";
-export type LiuYaoTimingSignal="用神值日候选"|"用神值月候选"|"动爻值用神候选"|"用神逢合候选"|"用神逢冲候选"|"旬空填实候选"|"旬空冲空候选";
+export type LiuYaoTimingSignal="用神值日候选"|"用神值月候选"|"动爻值用神候选"|"动爻化用神候选"|"用神逢合候选"|"用神逢冲候选"|"旬空填实候选"|"旬空冲空候选";
 export interface LiuYaoTimingSignalEntry {
  signal:LiuYaoTimingSignal;branches:Branch[];linePositions:number[];evidence:string[];status:"候选待裁定";
 }
 export interface LiuYaoTimingAuditInput {
  usefulGodBranch:Branch;monthBranch:Branch;dayBranch:Branch;voidBranches:readonly Branch[];
- movingLines:readonly {position:number;branch:Branch}[];
+ movingLines:readonly {position:number;branch:Branch;changedBranch?:Branch}[];
 }
 export interface LiuYaoTimingAuditReport {
  ruleVersion:"liuyao-response-timing-candidates-v1";
@@ -16,13 +16,15 @@ export function auditLiuYaoTimingCandidates(input:LiuYaoTimingAuditInput):LiuYao
  const valid=(b:string)=> (BRANCHES as readonly string[]).includes(b);
  for(const [label,value] of [["用神",input.usefulGodBranch],["月建",input.monthBranch],["日辰",input.dayBranch]] as const)if(!valid(value))throw new Error(label+"地支无效");
  for(const b of input.voidBranches)if(!valid(b))throw new Error("旬空地支无效");
- for(const line of input.movingLines)if(!Number.isInteger(line.position)||line.position<1||line.position>6||!valid(line.branch))throw new Error("动爻资料无效");
+ for(const line of input.movingLines)if(!Number.isInteger(line.position)||line.position<1||line.position>6||!valid(line.branch)||(line.changedBranch!==undefined&&!valid(line.changedBranch)))throw new Error("动爻资料无效");
  const useful=input.usefulGodBranch,signals:LiuYaoTimingSignalEntry[]=[];
  const add=(signal:LiuYaoTimingSignal,branches:Branch[],linePositions:number[],evidence:string[])=>signals.push({signal,branches,linePositions,evidence,status:"候选待裁定"});
  if(input.dayBranch===useful)add("用神值日候选",[useful],[],["日辰与用神地支相同，记录值日应期候选。"]);
  if(input.monthBranch===useful)add("用神值月候选",[useful],[],["月建与用神地支相同，记录值月应期候选。"]);
  const same=input.movingLines.filter(line=>line.branch===useful);
- if(same.length)add("动爻值用神候选",[useful],same.map(x=>x.position),["动爻地支与用神地支相同。"]);
+ if(same.length)add("动爻值用神候选",[useful],same.map(x=>x.position),["动爻原地支与用神地支相同。"]);
+ const transformsToUseful=input.movingLines.filter(line=>line.changedBranch===useful);
+ if(transformsToUseful.length)add("动爻化用神候选",[useful],transformsToUseful.map(x=>x.position),["动爻变出地支与用神地支相同，说明变化结果触及用神；仍须审查动变是否有力及空破。"]);
  const combiningBranches=[input.dayBranch,input.monthBranch].filter(branch=>branchPairRelations(useful,branch).includes("六合"));
  if(combiningBranches.length)add("用神逢合候选",[useful,...combiningBranches].filter((b,i,a)=>a.indexOf(b)===i),[],["用神与"+combiningBranches.map(branch=>(branch===input.dayBranch?"日辰":"月建")+"（"+branch+"）").join("、")+"出现六合关系，需辨合住、合起或合绊。"]);
  const clashingBranches=[input.dayBranch,input.monthBranch].filter(branch=>branchPairRelations(useful,branch).includes("六冲"));
