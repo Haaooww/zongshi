@@ -188,25 +188,33 @@ export function interpretLiuYaoForUser(input: {
     "其他": { "兄弟":"相关人员或竞争因素", "子孙":"进展与缓解因素", "妻财":"资源与实际成本", "官鬼":"责任与压力" }
   };
   const secondaryEntries = (analysis.roleEvidence?.entries ?? [])
-    .filter(entry => entry.source === "明爻" && profile.secondaryKin.includes(entry.kin as typeof profile.primaryKin));
+    .filter(entry => profile.secondaryKin.includes(entry.kin as typeof profile.primaryKin));
   const topicEvidence = secondaryEntries.flatMap(entry => {
     const meaning = topicMeaning[input.category]?.[entry.kin];
     if (!meaning) return [];
-    const line = analysis.judgementLedger.lines.find(item => item.position === entry.position);
-    if (!line) return [];
+    const line = entry.source === "明爻"
+      ? analysis.judgementLedger.lines.find(item => item.position === entry.position)
+      : undefined;
     const signs = [
-      ...(line.moving ? ["该位置正在变化"] : []),
-      ...(line.seasonalStrength === "旺" || line.seasonalStrength === "相" ? ["当下环境对这条线索较有利"] : []),
-      ...(line.seasonalStrength === "囚" || line.seasonalStrength === "死" ? ["当下环境对这条线索较不利"] : []),
-      ...line.movementSignals.filter(signal => /回头生|回头克|化泄|化制|进神|退神/.test(signal)).map(toBeginnerLanguage)
+      ...(line?.moving ? ["该位置正在变化"] : []),
+      ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["当下环境对这条线索较有利"] : []),
+      ...(entry.seasonalStrength === "囚" || entry.seasonalStrength === "死" ? ["当下环境对这条线索较不利"] : []),
+      ...(line?.monthElementRelation === "我生" || line?.monthElementRelation === "同我" ? ["当月环境有助力"] : []),
+      ...(line?.monthElementRelation === "我克" ? ["当月环境形成压制"] : []),
+      ...(line?.dayElementRelation === "我生" || line?.dayElementRelation === "同我" ? ["当天状况有助力"] : []),
+      ...(line?.dayElementRelation === "我克" ? ["当天状况形成压制"] : []),
+      ...(line && line.voidState !== "不空" && line.voidState !== "未知" ? ["目前存在暂未落实的因素"] : []),
+      ...(line?.movementSignals.filter(signal => /回头生|回头克|化泄|化制|进神|退神/.test(signal)).map(toBeginnerLanguage) ?? []),
+      ...(entry.source === "伏神" ? entry.hiddenFlyingEvidence.filter(signal => /飞神|伏神|出伏|回头生|回头克|月建|日辰/.test(signal)).map(toBeginnerLanguage) : [])
     ];
     if (!signs.length) return [];
-    return ["辅助观察" + meaning + "：第" + entry.position + "爻" + signs.join("，") + "。"];
+    const sourceText = entry.source === "伏神" ? "伏藏的" : "";
+    return ["辅助观察" + meaning + "：" + sourceText + "第" + entry.position + "爻" + signs.join("，") + "。"];
   }).slice(0, 2);
   const originals = analysis.roleEvidence?.entries.filter(entry => entry.role === "原神") ?? [];
   const taboos = analysis.roleEvidence?.entries.filter(entry => entry.role === "忌神") ?? [];
   const advanceAt = (position: number) => analysis.advanceRetreat.entries.find(entry => entry.position === position);
-  const usefulAdvance = advanceAt(useful.position);
+  const usefulAdvance = useful ? advanceAt(useful.position) : undefined;
   const roleSummary = (label: string, entries: typeof originals) => entries.map(entry =>
     label + "（" + entry.source + "）第" + entry.position + "爻（" + entry.branch + "），" +
     "季令" + entry.seasonalStrength + "；" +
