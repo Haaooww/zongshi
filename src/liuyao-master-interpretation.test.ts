@@ -4,6 +4,7 @@ import { analyzeLiuYao } from "./liuyao-analysis";
 import { buildLiuYaoChart } from "./liuyao";
 import { allHexagrams } from "./hexagrams";
 import { interpretLiuYaoForUser } from "./liuyao-master-interpretation";
+import { analyzeUsefulGod } from "./liuyao-useful-god";
 
 test("master interpretation explains why it refuses to judge an ambiguous useful god", () => {
   const analysis = analyzeLiuYao({
@@ -265,4 +266,26 @@ test("uncertain verdict still explains the actual helpful and adverse signals in
   assert.match(reading.plainAnswer,/目前没有明显发动的爻/);
   assert.doesNotMatch(reading.plainAnswer,/用神|月令|日辰|旬空/);
   assert.match(reading.headline,/暂时无法定成败/);
+});
+
+
+test("plain answer names the actual moving line and transformation instead of a generic change phrase", () => {
+  const chart = buildLiuYaoChart("111111", "011111");
+  const candidate = analyzeUsefulGod(chart, "妻财").usefulCandidates[0];
+  assert.ok(candidate);
+  const analysis = analyzeLiuYao({
+    chart,
+    monthBranch: "寅",
+    dayBranch: "子",
+    selectedKin: "妻财",
+    selectedCandidate: { source: candidate.source, position: candidate.position }
+  });
+  const reading = interpretLiuYaoForUser({
+    question: "这笔交易能否推进？",
+    category: "买卖交易",
+    analysis
+  });
+  assert.ok(reading.movingLineMeaning.some(line => /发动/.test(line)));
+  assert.match(reading.plainAnswer, /具体变化为/);
+  assert.match(reading.plainAnswer, /第[1-6]爻/);
 });
