@@ -161,6 +161,13 @@ export function interpretLiuYaoForUser(input: {
   const useful = ledger.lines.find(line => line.usefulRole === "用神")
     ?? hiddenUseful
     ?? ledger.lines.find(line => line.position === selectedCandidate?.position && line.kin === analysis.input.selectedKin);
+  const toBeginnerLanguage = (item: string) => item
+    .replace(/用神/g, "这件事的关键").replace(/原神/g, "帮助这件事的力量").replace(/忌神/g, "造成阻碍的因素").replace(/仇神/g, "间接阻力")
+    .replace(/月令/g, "当月环境").replace(/日辰/g, "当天状况").replace(/我生/g, "得到帮助").replace(/同我/g, "得到支持").replace(/我克/g, "受到压制")
+    .replace(/回头生/g, "变化后反而得到帮助").replace(/回头克/g, "变化后反而受到压制").replace(/化泄/g, "变化后力量减弱").replace(/化制/g, "变化后受到牵制")
+    .replace(/旬空|静空|动空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击")
+    .replace(/得令/g, "处于有利时令").replace(/季节强度/g, "季节环境力量")
+    .replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱");
   const topicMeaning: Partial<Record<LiuYaoQuestionCategory, Partial<Record<string, string>>>> = {
     "求财": { "子孙":"收入来源与业务机会", "兄弟":"竞争、分利与资金消耗", "父母":"合同、单据与经营成本" },
     "求职": { "父母":"简历、资格、通知与聘用文件", "妻财":"薪酬与待遇", "子孙":"个人发挥与工作适应" },
@@ -313,13 +320,6 @@ export function interpretLiuYaoForUser(input: {
     "子女孕育":"这件家庭计划","失物":"寻找失物","其他":"你问的这件事"
   };
   const subject = topicLabel[input.category] ?? "你问的这件事";
-  const toBeginnerLanguage = (item: string) => item
-    .replace(/用神/g, "这件事的关键").replace(/原神/g, "帮助这件事的力量").replace(/忌神/g, "造成阻碍的因素").replace(/仇神/g, "间接阻力")
-    .replace(/月令/g, "当月环境").replace(/日辰/g, "当天状况").replace(/我生/g, "得到帮助").replace(/同我/g, "得到支持").replace(/我克/g, "受到压制")
-    .replace(/回头生/g, "变化后反而得到帮助").replace(/回头克/g, "变化后反而受到压制").replace(/化泄/g, "变化后力量减弱").replace(/化制/g, "变化后受到牵制")
-    .replace(/旬空|静空|动空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击")
-    .replace(/得令/g, "处于有利时令").replace(/季节强度/g, "季节环境力量")
-    .replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱");
   const plainEvidence = (items: string[], empty: string) => items.length
     ? items.slice(0, 2).map(toBeginnerLanguage)
     : [empty];
