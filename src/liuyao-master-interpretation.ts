@@ -17,6 +17,7 @@ export interface LiuYaoMasterInterpretation {
   movingLineMeaning: string[];
   practicalGuidance: string[];
   timingGuidance: string[];
+  topicEvidence: string[];
   limitations: string[];
 }
 
@@ -44,6 +45,7 @@ export function interpretLiuYaoForUser(input: {
     opposingEvidence: [] as string[],
     movingLineMeaning: [] as string[],
     timingGuidance: [] as string[],
+    topicEvidence: [] as string[],
     limitations: [] as string[]
   };
   const profile = getLiuYaoQuestionProfile(input.category);
@@ -159,6 +161,39 @@ export function interpretLiuYaoForUser(input: {
   const useful = ledger.lines.find(line => line.usefulRole === "用神")
     ?? hiddenUseful
     ?? ledger.lines.find(line => line.position === selectedCandidate?.position && line.kin === analysis.input.selectedKin);
+  const topicMeaning: Partial<Record<LiuYaoQuestionCategory, Partial<Record<string, string>>>> = {
+    "求财": { "子孙":"收入来源与业务机会", "兄弟":"竞争、分利与资金消耗", "父母":"合同、单据与经营成本" },
+    "求职": { "父母":"简历、资格、通知与聘用文件", "妻财":"薪酬与待遇", "子孙":"个人发挥与工作适应" },
+    "事业职位": { "父母":"制度、文件与上级安排", "妻财":"资源与经营成果", "兄弟":"同事竞争与团队协作" },
+    "考试学业": { "官鬼":"名次、资格与考核压力", "子孙":"发挥状态与临场表现", "兄弟":"同场竞争" },
+    "婚姻感情": { "官鬼":"关系对象与责任", "兄弟":"外部竞争或关系摩擦", "子孙":"相处感受与关系缓和" },
+    "合作合伙": { "妻财":"出资、利润与分配", "父母":"合同、制度与交付", "官鬼":"责任、风险与约束" },
+    "买卖交易": { "父母":"合同、单据与交付", "兄弟":"竞争、成本与分利", "子孙":"需求、销售渠道与收益来源" },
+    "房屋田宅": { "妻财":"价格、资金与付款", "兄弟":"议价竞争与共同权益", "官鬼":"产权风险与限制条件" },
+    "官非诉讼": { "父母":"证据、文件与程序", "兄弟":"对方立场与争议", "妻财":"费用与赔偿" },
+    "出行": { "子孙":"行程顺畅与舒适度", "官鬼":"阻碍、规则与风险", "妻财":"费用与资源" },
+    "失物": { "父母":"物品属性与存放线索", "子孙":"寻回过程的助力", "兄弟":"遗失、被拿取或竞争线索" },
+    "寻人行人": { "父母":"联络信息与消息", "官鬼":"阻碍与安全顾虑", "子孙":"行程活动线索" },
+    "子女孕育": { "父母":"照护、安排与相关手续", "官鬼":"压力与需留意事项" },
+    "疾病健康": { "子孙":"传统象义中的缓解与照护线索", "父母":"检查、治疗安排与医疗文件" },
+    "其他": { "兄弟":"相关人员或竞争因素", "子孙":"进展与缓解因素", "妻财":"资源与实际成本", "官鬼":"责任与压力" }
+  };
+  const secondaryEntries = (analysis.roleEvidence?.entries ?? [])
+    .filter(entry => entry.source === "明爻" && profile.secondaryKin.includes(entry.kin as typeof profile.primaryKin));
+  const topicEvidence = secondaryEntries.flatMap(entry => {
+    const meaning = topicMeaning[input.category]?.[entry.kin];
+    if (!meaning) return [];
+    const line = analysis.judgementLedger.lines.find(item => item.position === entry.position);
+    if (!line) return [];
+    const signs = [
+      ...(line.moving ? ["该位置正在变化"] : []),
+      ...(line.seasonalStrength === "旺" || line.seasonalStrength === "相" ? ["当下环境对这条线索较有利"] : []),
+      ...(line.seasonalStrength === "囚" || line.seasonalStrength === "死" ? ["当下环境对这条线索较不利"] : []),
+      ...line.movementSignals.filter(signal => /回头生|回头克|化泄|化制|进神|退神/.test(signal)).map(toBeginnerLanguage)
+    ];
+    if (!signs.length) return [];
+    return ["辅助观察" + meaning + "：第" + entry.position + "爻" + signs.join("，") + "。"];
+  }).slice(0, 2);
   const originals = analysis.roleEvidence?.entries.filter(entry => entry.role === "原神") ?? [];
   const taboos = analysis.roleEvidence?.entries.filter(entry => entry.role === "忌神") ?? [];
   const roleSummary = (label: string, entries: typeof originals) => entries.map(entry =>
@@ -315,13 +350,14 @@ export function interpretLiuYaoForUser(input: {
   const movementText = movingSummary.length
     ? "另外，卦中具体变化为：" + movingSummary.join("；") + "。"
     : "目前没有明显发动的爻，判断重点放在关键事项、双方关系及当下条件能否持续。";
+  const topicEvidenceText = topicEvidence.length ? "另外，" + topicEvidence.join("；") : "";
   const plainAnswer = verdict === "偏向有利"
-    ? subject + "目前偏向有利。卦中较明确的帮助是：" + helpfulText + "。 " + lineContext + movementText + "这代表事情具备推进条件，但还不等于结果已经落实；仍要核实对方回应、资源和实际安排。"
+    ? subject + "目前偏向有利。卦中较明确的帮助是：" + helpfulText + "。 " + lineContext + movementText + "这代表事情具备推进条件，但还不等于结果已经落实；仍要核实对方回应、资源和实际安排。" + topicEvidenceText
     : verdict === "偏向受阻"
-      ? subject + "目前偏向受阻。主要压力来自：" + obstacleText + "。 " + lineContext + movementText + "这表示推进时较容易遇到卡点，建议先处理最明显的障碍，再决定是否继续投入时间或成本。"
+      ? subject + "目前偏向受阻。主要压力来自：" + obstacleText + "。 " + lineContext + movementText + "这表示推进时较容易遇到卡点，建议先处理最明显的障碍，再决定是否继续投入时间或成本。" + topicEvidenceText
       : verdict === "吉凶参半"
-        ? subject + "目前利弊并存。较有利的一面是：" + helpfulText + "；需要处理的一面是：" + obstacleText + "。 " + lineContext + movementText + "现阶段适合小步推进、逐项核实，不宜孤注一掷。"
-        : subject + "目前还不能可靠地断定成败，但卦象仍提供了可参考的方向。有利线索：" + helpfulText + "；不利线索：" + obstacleText + "。 " + lineContext + movementText + (unresolvedText ? unresolvedText : "") + "因此暂时只能说明趋势和条件，不能把它说成必成或必败。接下来重点观察现实进展、明确回应，以及承诺是否兑现。";
+        ? subject + "目前利弊并存。较有利的一面是：" + helpfulText + "；需要处理的一面是：" + obstacleText + "。 " + lineContext + movementText + "现阶段适合小步推进、逐项核实，不宜孤注一掷。" + topicEvidenceText
+        : subject + "目前还不能可靠地断定成败，但卦象仍提供了可参考的方向。有利线索：" + helpfulText + "；不利线索：" + obstacleText + "。 " + lineContext + movementText + (unresolvedText ? unresolvedText : "") + "因此暂时只能说明趋势和条件，不能把它说成必成或必败。接下来重点观察现实进展、明确回应，以及承诺是否兑现。" + topicEvidenceText;
 
 
   const why = [
@@ -332,6 +368,7 @@ export function interpretLiuYaoForUser(input: {
     ...analysis.judgementLedger.interactions.slice(0, 5).map(x => "地支关系候选：" + x.relation + "（" + x.positions.join("、") + "爻），" + x.verdict + "；" + x.unresolved.slice(0, 2).join("、")),
     ...analysis.branchFormations.formations.slice(0, 4).map(x => "组合结构：" + x.kind + "（" + x.branches.join("、") + "），" + x.status + "；" + x.cautions[0]),
     ...profile.readingFocus.map(x => "事项取象提示：" + x),
+    ...topicEvidence,
     ...(useful.kin !== profile.primaryKin ? ["当前选定六亲为「" + useful.kin + "」，与此事项常见主用神「" + profile.primaryKin + "」不同；请确认是否因具体问法而调整。"] : []),
     ...roleSummary("原神", originals),
     ...roleSummary("忌神", taboos)
