@@ -297,12 +297,17 @@ export function interpretLiuYaoForUser(input: {
     : selectedCandidate?.source === "伏神"
       ? "代表核心事项的线索目前伏在从下往上第" + selectedCandidate.position + "条线之下，没有直接显现在明面；要结合外部条件和后续变化观察它能否发挥作用。"
       : "";
-  const movingSummary = ledger.lines.filter(line => line.moving).slice(0, 2).map(line =>
-    "从下往上第" + line.position + "条线出现变化" + (line.changedBranch ? "，后续状态也随之改变" : "")
-  );
+  const movingSummary = ledger.lines.filter(line => line.moving).map(line => {
+    const effects = line.movementSignals.filter(signal =>
+      /回头生|回头克|化泄|化制|进神|退神|伏吟|反吟/.test(signal)
+    );
+    const effectText = effects.length ? "，" + effects.slice(0, 2).map(toBeginnerLanguage).join("、") : "";
+    return "第" + line.position + "爻（" + line.kin + "，" + line.branch + "）发动" +
+      (line.changedBranch ? "，变至" + line.changedBranch : "") + effectText;
+  });
   const movementText = movingSummary.length
-    ? "另外，" + movingSummary.join("；") + "。"
-    : "目前没有明显发动的爻，判断重点放在现有条件能否持续。";
+    ? "另外，卦中具体变化为：" + movingSummary.join("；") + "。"
+    : "本卦没有动爻，判断重点放在用神、世应及月日条件能否持续。";
   const plainAnswer = verdict === "偏向有利"
     ? subject + "目前偏向有利。卦中较明确的帮助是：" + helpfulText + "。 " + lineContext + movementText + "这代表事情具备推进条件，但还不等于结果已经落实；仍要核实对方回应、资源和实际安排。"
     : verdict === "偏向受阻"
