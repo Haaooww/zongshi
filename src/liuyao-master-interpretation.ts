@@ -231,14 +231,14 @@ export function interpretLiuYaoForUser(input: {
   // Seasonal strength and the month-element relation can describe the same
   // influence, so they are not counted twice. Require both month and day
   // support/pressure, or an explicit moving-line transformation.
-  // Keep the primary useful-god's own month/day condition separate from
-  // the original/taboo lines. Those are indirect forces: they may assist or
-  // obstruct the matter, but must never be relabelled as direct strength or
-  // direct pressure on the useful god itself.
-  const monthSupport = useful.supportSignals.some(x => /月令五行 (我生|同我)/.test(x));
-  const daySupport = useful.supportSignals.some(x => /日辰五行 (我生|同我)/.test(x));
-  const monthPressure = useful.pressureSignals.some(x => /月令五行克爻/.test(x));
-  const dayPressure = useful.pressureSignals.some(x => /日辰五行克爻/.test(x));
+  const monthSupport = useful.supportSignals.some(x => /月令五行 (我生|同我)/.test(x))
+    || originals.some(entry => entry.monthDayEvidence.some(x => /^月令(我生|同我)$/.test(x)));
+  const daySupport = useful.supportSignals.some(x => /日辰五行 (我生|同我)/.test(x))
+    || originals.some(entry => entry.monthDayEvidence.some(x => /^日辰(我生|同我)$/.test(x)));
+  const monthPressure = useful.pressureSignals.some(x => /月令五行克爻/.test(x))
+    || taboos.some(entry => entry.monthDayEvidence.includes("月令我克"));
+  const dayPressure = useful.pressureSignals.some(x => /日辰五行克爻/.test(x))
+    || taboos.some(entry => entry.monthDayEvidence.includes("日辰我克"));
   // Do not demand BOTH month and day to point in the same direction in every
   // case: that made ordinary charts fall through to 暂不能定 too often.
   // A day-level relation corroborated by the month-season strength (or the
