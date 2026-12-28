@@ -32,6 +32,8 @@ export function interpretLiuYaoForUser(input: {
   question: string;
   category: LiuYaoQuestionCategory;
   analysis: LiuYaoAnalysisReport;
+  hexagramName?: string;
+  changedHexagramName?: string;
 }): LiuYaoMasterInterpretation {
   const { analysis } = input;
   const base = {
@@ -353,10 +355,18 @@ export function interpretLiuYaoForUser(input: {
     ...unresolved.slice(0, 8),
     ...analysis.judgementBoundary.slice(0, 3)
   ]);
+  const hexagramContext = input.hexagramName
+    ? "本卦《" + input.hexagramName + "》" +
+      (input.changedHexagramName && input.changedHexagramName !== input.hexagramName
+        ? "变为《" + input.changedHexagramName + "》；"
+        : "未变；")
+    : "";
+  const completePlainAnswer = hexagramContext + plainAnswer;
+
   return {
     ...base, status: verdict === "暂不能定" ? "NEEDS_MORE_EVIDENCE" : "READY",
     headline: verdict === "偏向有利" ? "整体趋势偏顺" : verdict === "偏向受阻" ? "目前阻力较明显" : verdict === "吉凶参半" ? "有机会，也有需要处理的阻碍" : "暂时无法定成败，但可以看清当前线索",
-    verdict, plainAnswer, why, supportiveEvidence: plainEvidence(support, "目前没有明显的有利迹象。"), opposingEvidence: plainEvidence(pressure, "目前没有明显的阻碍迹象。"),
+    verdict, plainAnswer: completePlainAnswer, why: [ ...(hexagramContext ? [hexagramContext] : []), ...why ], supportiveEvidence: plainEvidence(support, "目前没有明显的有利迹象。"), opposingEvidence: plainEvidence(pressure, "目前没有明显的阻碍迹象。"),
     movingLineMeaning: movingLineMeaning.length ? movingLineMeaning : ["本卦没有动爻，重点观察静卦用神、世应及月日作用。"],
     practicalGuidance, timingGuidance, limitations
   };
