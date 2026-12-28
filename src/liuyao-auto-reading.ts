@@ -26,12 +26,14 @@ export interface AutomaticLiuYaoReading extends LiuYaoMasterInterpretation {
 export function interpretLiuYaoAutomatically(input: {
   question: string;
   category: LiuYaoQuestionCategory;
+  /** Explicit user-selected 六亲 overrides the topic default. */
+  selectedKin?: SixKin;
   chart: LiuYaoChart;
   monthBranch: string;
   dayBranch: string;
   selectedCandidate?: UsefulGodCandidateSelection;
 }): AutomaticLiuYaoReading {
-  const primaryKin: SixKin = getLiuYaoQuestionProfile(input.category).primaryKin;
+  const primaryKin: SixKin = input.selectedKin ?? getLiuYaoQuestionProfile(input.category).primaryKin;
   const candidates = analyzeUsefulGod(input.chart, primaryKin).usefulCandidates;
   const runCandidate = (candidate?: UsefulGodCandidateSelection) => {
     const analysis = analyzeLiuYao({
