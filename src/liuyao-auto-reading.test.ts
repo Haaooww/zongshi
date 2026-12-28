@@ -48,3 +48,26 @@ test("missing primary useful god still produces an overall contextual interpreta
   assert.ok(reading.plainAnswer.length > 0);
   assert.match(reading.plainAnswer, /仍可/);
 });
+
+
+test("respects an explicit useful-god kin instead of silently reverting to the topic default", () => {
+  const bits: Record<string,string> = {"乾":"111","兑":"110","离":"101","震":"100","巽":"011","坎":"010","艮":"001","坤":"000"};
+  const chart = allHexagrams().map(hex => buildLiuYaoChart(bits[hex.lower] + bits[hex.upper])).find(item => {
+    const count = item.lines.filter(line => line.kin === "父母").length +
+      item.hiddenLines.filter(line => line.kin === "父母").length;
+    return count === 1;
+  });
+  assert.ok(chart);
+  const reading = interpretLiuYaoAutomatically({
+    question: "这次求职的合同条件能否落实？",
+    category: "求职",
+    selectedKin: "父母",
+    chart,
+    monthBranch: "寅",
+    dayBranch: "子"
+  });
+  assert.equal(reading.resolution, "AUTO_SINGLE_CANDIDATE");
+  assert.equal(reading.candidateReadings.length, 1);
+  assert.match(reading.why.join("、"), /主用神为第/);
+  assert.match(reading.why.join("、"), /父母/);
+});
