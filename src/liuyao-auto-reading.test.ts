@@ -12,6 +12,7 @@ test("automatically resolves one conventional useful-god candidate without askin
   });
   assert.equal(reading.resolution, "AUTO_SINGLE_CANDIDATE");
   assert.equal(reading.candidateReadings.length, 1);
+  assert.match(reading.plainAnswer, /本卦《乾为天》未变/);
   assert.doesNotMatch(reading.plainAnswer, /请自行选择|必须人工确认/);
 });
 
@@ -70,4 +71,19 @@ test("respects an explicit useful-god kin instead of silently reverting to the t
   assert.equal(reading.candidateReadings.length, 1);
   assert.match(reading.why.join("、"), /主用神为第/);
   assert.match(reading.why.join("、"), /父母/);
+});
+
+
+test("master reading distinguishes the original and changed hexagrams", () => {
+  const chart = buildLiuYaoChart("111111");
+  const reading = interpretLiuYaoAutomatically({
+    question: "这次求财能否落实？",
+    category: "求财",
+    chart,
+    changedHexagramName: "坤为地",
+    monthBranch: "寅",
+    dayBranch: "子"
+  });
+  assert.match(reading.plainAnswer, /本卦《乾为天》变为《坤为地》/);
+  assert.ok(reading.why.some(line => /坤为地/.test(line)));
 });
