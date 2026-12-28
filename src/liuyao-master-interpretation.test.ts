@@ -289,3 +289,24 @@ test("plain answer names the actual moving line and transformation instead of a 
   assert.match(reading.plainAnswer, /具体变化为/);
   assert.match(reading.plainAnswer, /第[1-6]爻/);
 });
+
+
+test("job reading uses the actual document-line movement as topic-specific secondary evidence", () => {
+  const chart = buildLiuYaoChart("111111", "110111");
+  assert.equal(chart.lines.find(line => line.position === 3)?.kin, "父母");
+  const analysis = analyzeLiuYao({
+    chart,
+    monthBranch: "寅",
+    dayBranch: "子",
+    selectedKin: "官鬼",
+    selectedCandidate: { source: "明爻", position: 4 }
+  });
+  const reading = interpretLiuYaoForUser({
+    question: "这次面试能否拿到录取通知？",
+    category: "求职",
+    analysis
+  });
+  assert.match(reading.plainAnswer, /简历、资格、通知与聘用文件/);
+  assert.match(reading.plainAnswer, /第3爻/);
+  assert.ok(reading.why.some(line => /辅助观察简历、资格、通知与聘用文件/.test(line)));
+});
