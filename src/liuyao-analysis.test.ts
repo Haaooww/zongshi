@@ -1,4 +1,5 @@
 import test from "node:test";
+import { auditLiuYaoBranchFormations } from "./liuyao-branch-formations";
 import assert from "node:assert/strict";
 import { analyzeLiuYao } from "./liuyao-analysis";
 import { buildLiuYaoChart } from "./liuyao";
@@ -70,4 +71,22 @@ test("integrated report includes conservative hidden-movement and return-chantin
  assert.equal(report.extendedDynamics.ruleVersion,"liuyao-hidden-movement-and-return-v1");
  assert.equal(report.extendedDynamics.lines.length,6);
  assert.ok(report.extendedDynamics.lines.some(line=>line.staticDayClash==="暗动候选"));
+});
+
+
+test("does not assemble a false formation by mixing original and changed line branches", () => {
+  const chart = {
+    lines: [
+      { position: 1, branch: "申", changing: false, void: false },
+      { position: 2, branch: "子", changing: true, changedBranch: "午", void: false },
+      { position: 3, branch: "戌", changing: true, changedBranch: "辰", void: false },
+      { position: 4, branch: "卯", changing: false, void: false },
+      { position: 5, branch: "巳", changing: false, void: false },
+      { position: 6, branch: "丑", changing: false, void: false }
+    ]
+  };
+  const report = auditLiuYaoBranchFormations(chart, "巳", "酉");
+  assert.equal(report.formations.some(item =>
+    item.kind === "三合局" && item.branches.includes("申") && item.branches.includes("子") && item.branches.includes("辰")
+  ), false);
 });
