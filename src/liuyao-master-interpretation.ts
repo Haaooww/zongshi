@@ -99,6 +99,7 @@ export function interpretLiuYaoForUser(input: {
         ...candidateAuditDescriptions.map(x => "相关候选：" + x),
         "世爻在第" + analysis.shiYing.shi.position + "爻，应爻在第" + analysis.shiYing.ying.position + "爻。",
         ...analysis.shiYing.signals.map(x => "世应关系：" + x),
+    ...analysis.advanceRetreat.entries.map(x => "第" + x.position + "爻动化" + x.kind + "（" + x.originalBranch + "变" + x.changedBranch + "），需结合该爻六亲身份及旺衰判断。"),
         ...movingDescriptions,
         ...profile.readingFocus
       ],
@@ -167,6 +168,7 @@ export function interpretLiuYaoForUser(input: {
     .replace(/回头生/g, "变化后反而得到帮助").replace(/回头克/g, "变化后反而受到压制").replace(/化泄/g, "变化后力量减弱").replace(/化制/g, "变化后受到牵制")
     .replace(/旬空|静空|动空/g, "暂时未落实").replace(/月破/g, "受到当月冲击").replace(/日冲/g, "受到当天冲击")
     .replace(/得令/g, "处于有利时令").replace(/季节强度/g, "季节环境力量")
+    .replace(/进神/g, "发展趋势向前推进").replace(/退神/g, "发展趋势有退缩或减弱迹象")
     .replace(/旺相/g, "力量较足").replace(/休囚/g, "力量偏弱").replace(/旺/g, "较有力").replace(/相/g, "有支持").replace(/囚|死/g, "偏弱");
   const topicMeaning: Partial<Record<LiuYaoQuestionCategory, Partial<Record<string, string>>>> = {
     "求财": { "子孙":"收入来源与业务机会", "兄弟":"竞争、分利与资金消耗", "父母":"合同、单据与经营成本" },
@@ -203,6 +205,8 @@ export function interpretLiuYaoForUser(input: {
   }).slice(0, 2);
   const originals = analysis.roleEvidence?.entries.filter(entry => entry.role === "原神") ?? [];
   const taboos = analysis.roleEvidence?.entries.filter(entry => entry.role === "忌神") ?? [];
+  const advanceAt = (position: number) => analysis.advanceRetreat.entries.find(entry => entry.position === position);
+  const usefulAdvance = advanceAt(useful.position);
   const roleSummary = (label: string, entries: typeof originals) => entries.map(entry =>
     label + "（" + entry.source + "）第" + entry.position + "爻（" + entry.branch + "），" +
     "季令" + entry.seasonalStrength + "；" +
@@ -218,11 +222,13 @@ export function interpretLiuYaoForUser(input: {
   );
   const roleSupports = originals.flatMap(entry => [
     ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["原神第" + entry.position + "爻得令（" + entry.seasonalStrength + "）"] : []),
-    ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "原神第" + entry.position + "爻：" + x)
+    ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "原神第" + entry.position + "爻：" + x),
+    ...(advanceAt(entry.position)?.kind === "进神" ? ["原神第" + entry.position + "爻动化进神"] : [])
   ]);
   const rolePressures = taboos.flatMap(entry => [
     ...(entry.seasonalStrength === "旺" || entry.seasonalStrength === "相" ? ["忌神第" + entry.position + "爻得令（" + entry.seasonalStrength + "）"] : []),
-    ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "忌神第" + entry.position + "爻：" + x)
+    ...entry.movementEvidence.filter(x => /回头生|进神/.test(x)).map(x => "忌神第" + entry.position + "爻：" + x),
+    ...(advanceAt(entry.position)?.kind === "进神" ? ["忌神第" + entry.position + "爻动化进神"] : [])
   ]);
   if (!useful) {
     return {
@@ -238,6 +244,7 @@ export function interpretLiuYaoForUser(input: {
 
   const support = unique([
     ...useful.supportSignals,
+    ...(usefulAdvance?.kind === "进神" ? ["用神动化进神"] : []),
     ...(useful.seasonalStrength === "旺" || useful.seasonalStrength === "相" ? ["用神得月令季节支持（" + useful.seasonalStrength + "）"] : []),
     ...roleSupportDirectEvidence,
     ...roleSupports,
@@ -245,6 +252,7 @@ export function interpretLiuYaoForUser(input: {
   ]);
   const pressure = unique([
     ...useful.pressureSignals,
+    ...(usefulAdvance?.kind === "退神" ? ["用神动化退神"] : []),
     ...(useful.seasonalStrength === "囚" || useful.seasonalStrength === "死" ? ["用神失令（" + useful.seasonalStrength + "）"] : []),
     ...rolePressureDirectEvidence,
     ...rolePressures,
@@ -295,11 +303,13 @@ export function interpretLiuYaoForUser(input: {
   const hasStrongSupport = (monthSupport && daySupport)
     || usefulHasIndependentSupport
     || directSupportSignals.some(x => /回头生/.test(x))
-    || roleSupportMovement.length > 0;
+    || roleSupportMovement.length > 0
+    || usefulAdvance?.kind === "进神";
   const hasStrongPressure = (monthPressure && dayPressure)
     || usefulHasIndependentPressure
     || directPressureSignals.some(x => /回头克|化泄|化制/.test(x))
-    || rolePressureMovement.length > 0;
+    || rolePressureMovement.length > 0
+    || usefulAdvance?.kind === "退神";
   const hasAnySupport = monthSupport || daySupport || useful.supportSignals.some(x => /回头生/.test(x));
   const hasAnyPressure = monthPressure || dayPressure || useful.pressureSignals.some(x => /回头克|化泄|化制/.test(x));
   let verdict: LiuYaoJudgementTone = "暂不能定";
@@ -375,7 +385,7 @@ export function interpretLiuYaoForUser(input: {
   ];
   const movingLineMeaning = ledger.lines.filter(line => line.moving).map(line =>
     "第" + line.position + "爻发动（" + line.kin + "，" + line.branch + "）： " +
-    [...line.movementSignals, ...line.supportSignals, ...line.pressureSignals].join("；") +
+    [...line.movementSignals, ...line.supportSignals, ...line.pressureSignals, ...(advanceAt(line.position) ? ["动化" + advanceAt(line.position)!.kind] : [])].join("；") +
     (line.changedBranch ? "；变至" + line.changedBranch : "")
   );
   const practicalGuidance = [
